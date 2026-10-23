@@ -2,3 +2,103 @@
 node = "26"
 pnpm = "latest"
 snyk = "latest"
+
+[shell_alias]
+cmd = "pnpm run"
+sb = "pnpm run storybook"
+storybook = "pnpm run storybook"
+
+[tasks.cmd]
+description = "Run any package.json script via pnpm (e.g. mise cmd storybook)"
+run = "pnpm run"
+
+[tasks.storybook]
+alias = "sb"
+description = "Launch Storybook dev server on port 6006"
+run = "pnpm run storybook"
+
+[tasks.dev]
+description = "Launch Storybook dev server on port 6006"
+run = "pnpm run dev"
+
+[tasks.build]
+description = "Build library and Storybook static bundle"
+run = "pnpm run build"
+
+[tasks."build:lib"]
+description = "Build library bundle and TypeScript declarations"
+run = "pnpm run build:lib"
+
+[tasks."build:storybook"]
+description = "Build static Storybook bundle"
+run = "pnpm run build:storybook"
+
+[tasks.check]
+description = "Run full lint and test suite"
+run = "pnpm run check"
+
+[tasks."check:quick"]
+alias = "cq"
+description = "Run Tier 1 fast static checks and unit tests"
+run = "pnpm run check:quick"
+
+[tasks."check:commit"]
+alias = "cc"
+description = "Run Tier 2 pre-commit verification gates"
+run = "pnpm run check:commit"
+
+[tasks."check:push"]
+alias = "cp"
+description = "Run Tier 3 full pre-push verification gates"
+run = "pnpm run check:push"
+
+[tasks.lint]
+description = "Run all 20 static analysis checks"
+run = "pnpm run lint"
+
+[tasks."lint:fix"]
+description = "Run ESLint with auto-fix and format codebase"
+run = "pnpm run lint:fix"
+
+[tasks.test]
+description = "Run all 4 test suites (unit, mutation, stories, e2e)"
+run = "pnpm run test"
+
+[tasks."test:quick"]
+alias = "tq"
+description = "Run fast cached unit tests"
+run = "pnpm run test:quick"
+
+[tasks."test:unit"]
+description = "Run unit tests"
+run = "pnpm run test:unit"
+
+[tasks."test:stories"]
+description = "Run Storybook headless browser tests"
+run = "pnpm run test:stories"
+
+[tasks."test:coverage"]
+description = "Run unit tests with 100% coverage enforcement"
+run = "pnpm run test:coverage"
+
+[tasks."test:mutation"]
+description = "Run StrykerJS incremental mutation tests"
+run = "pnpm run test:mutation"
+
+[tasks."test:tdd"]
+description = "Run unit tests in watch mode"
+run = "pnpm run test:tdd"
+
+[tasks."test:e2e"]
+description = "Run Playwright WCAG 2.2 AA E2E tests"
+run = "pnpm run test:e2e"
+
+[tasks.format]
+alias = "fmt"
+description = "Format codebase with Prettier"
+run = "pnpm run format"
+
+[tasks.clean]
+description = "Clean build, cache, and report artifacts"
+run = "pnpm run clean"
+
