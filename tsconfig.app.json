@@ -1,17 +1,15 @@
 {
   "extends": "./tsconfig.json",
   "include": [
-    ".react-router/types/**/*",
     "src/**/*",
     "styled-system/**/*",
     "tests/**/*",
-    "worker-configuration.d.ts",
     "vitest.shims.d.ts"
   ],
   "compilerOptions": {
     "strict": true,
     "incremental": true,
-    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo/cloudflare.tsbuildinfo",
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo/app.tsbuildinfo",
     "allowJs": true,
     "noEmit": true,
     "noUnusedLocals": true,
@@ -25,7 +23,6 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "~/*": ["./src/*"],
       "styled-system/*": ["./styled-system/*"]

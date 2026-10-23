@@ -15,7 +15,7 @@ import strykerConfig from '../../stryker.config.mjs';
 describe('Config Lock Staged Pre-Commit Hook', () => {
   it('blocks commits modifying scripts/, eslint.config.js, commitlint.config.mjs, .dependency-cruiser.cjs, or knip.json without explicit approval', () => {
     for (const protectedFile of [
-      'scripts/lint-routes.ts',
+      'scripts/lint-exports.ts',
       'scripts/eslint/restricted-rules.ts',
       'eslint.config.js',
       'commitlint.config.mjs',
@@ -53,8 +53,8 @@ describe('Strict Conventional Commits & Guardian Type Safety', () => {
     for (const requiredScope of [
       'ui',
       'tokens',
-      'routes',
-      'db',
+      'exports',
+      'lib',
       'i18n',
       'ci',
       'lint',
@@ -106,9 +106,9 @@ describe('TDD Staged Pre-Commit Hook', () => {
     expect(result.pass).toBe(false);
     expect(result.stagedSrcFiles).toContain('src/components/NewFeature.tsx');
 
-    const scriptResult = checkTddStaged(['scripts/lint-routes.ts']);
+    const scriptResult = checkTddStaged(['scripts/lint-exports.ts']);
     expect(scriptResult.pass).toBe(false);
-    expect(scriptResult.stagedSrcFiles).toContain('scripts/lint-routes.ts');
+    expect(scriptResult.stagedSrcFiles).toContain('scripts/lint-exports.ts');
   });
 
   it('allows commits when src or scripts implementation and tests are co-staged', () => {
@@ -119,8 +119,8 @@ describe('TDD Staged Pre-Commit Hook', () => {
     expect(result.pass).toBe(true);
 
     const scriptResult = checkTddStaged([
-      'scripts/lint-routes.ts',
-      'tests/unit/routes.test.ts',
+      'scripts/lint-exports.ts',
+      'tests/unit/exports.test.ts',
     ]);
     expect(scriptResult.pass).toBe(true);
   });
@@ -137,7 +137,7 @@ describe('TDD Staged Pre-Commit Hook', () => {
   it('rejects commits when multiple unrelated src modules are staged with only one unit test', () => {
     const result = checkTddStaged([
       'src/components/FeatureA.tsx',
-      'src/routes/FeatureB.tsx',
+      'src/components/FeatureB.tsx',
       'tests/unit/feature-a.test.ts',
     ]);
     expect(result.pass).toBe(false);

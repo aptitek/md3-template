@@ -79,6 +79,7 @@ describe('Secret Scanner & JSCPD Pipeline Quality Gates', () => {
   it('verifies zero exposed secrets across all repository files', () => {
     const files = collectWorkspaceFiles();
     expect(files.length).toBeGreaterThan(10);
+    expect(files.some((file) => file.endsWith('src/index.ts'))).toBe(true);
     expect(scanFilesForSecrets(files)).toEqual([]);
   });
 

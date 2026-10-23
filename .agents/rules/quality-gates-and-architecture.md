@@ -1,11 +1,11 @@
 ---
 trigger: always_on
-description: Mandatory architectural guardrails, Haskell-grade functional purity rules, and first-time-right quality gate instructions for md3template.
+description: Mandatory architectural guardrails, Haskell-grade functional purity rules, and first-time-right quality gate instructions for the Reapt React component library.
 ---
 
 # Architectural Guardrails & First-Time-Right Quality Gates
 
-This repository (`md3template`) enforces a zero-tolerance, Haskell-grade architectural fortress. Every commit and push is gated by 20 static analysis checks (`pnpm run lint`), strict Conventional Commits (`commitlint.config.mjs`), and 4 test suites (`pnpm run test`: unit 100% coverage, StrykerJS mutation testing `>= 95%`, Storybook browser tests, and Playwright SSR + Storybook WCAG 2.2 AA E2E tests).
+This repository (`reapt`) enforces a zero-tolerance, Haskell-grade architectural fortress for a framework-agnostic React component library. Every commit and push is gated by 20 static analysis checks (`pnpm run lint`), strict Conventional Commits (`commitlint.config.mjs`), and 4 test suites (`pnpm run test`: unit 100% coverage, StrykerJS mutation testing `>= 95%`, Storybook browser tests, and Playwright Storybook WCAG 2.2 AA E2E tests).
 
 Attempting to bypass rules with AST hacks, key permutations, type casts, linter suppression comments, config edits, or tautological tests will immediately fail the build. Follow this guide to write code that passes every quality gate on the first attempt.
 
@@ -26,7 +26,7 @@ Attempting to bypass rules with AST hacks, key permutations, type casts, linter 
    * `scripts/lint-secrets.ts` and `secretlint` scan the workspace for credentials, tokens, and private keys.
    * Error boundaries must never render `error.stack` in production; always guard stack traces behind `isDev = import.meta.env.DEV`.
 5. **Never write lazy or unscoped commit messages (`commitlint.config.mjs`)**:
-   * Every commit message must follow `<type>(<scope>): <subject>` with a non-empty architectural scope (`scope-empty: [2, 'never']`) from `ARCHITECTURAL_SCOPES`: `ui`, `tokens`, `routes`, `db`, `i18n`, `ci`, `lint`, `theme`, `worker`, `test`, `docs`, `deps`, `config`, `security`, `a11y`, `storybook`.
+   * Every commit message must follow `<type>(<scope>): <subject>` with a non-empty architectural scope (`scope-empty: [2, 'never']`) from `ARCHITECTURAL_SCOPES`: `ui`, `tokens`, `exports`, `lib`, `i18n`, `ci`, `lint`, `theme`, `test`, `docs`, `deps`, `config`, `security`, `a11y`, `storybook`.
    * The commit `subject` must be at least **15 characters** (`subject-min-length: [2, 'always', 15]`) and the header at most 100 characters.
 
 ---
@@ -46,7 +46,7 @@ Attempting to bypass rules with AST hacks, key permutations, type casts, linter 
   * Mutating collection methods (`.push()`, `.pop()`, `.shift()`, `.unshift()`, `.splice()`, `.sort()`, `.reverse()`, `.fill()`, `.copyWithin()`) are forbidden in `src/`. Use immutable alternatives (`.toSorted()`, `.toSpliced()`, `.toReversed()`, `.concat()`).
   * `else` and `else if` branches (`IfStatement[alternate!=null]` and `no-else-return`) are forbidden in `src/`. Use early returns or declarative expressions.
 * **Total Functions (Zero Runtime Exceptions in Pure Modules)**:
-  * `throw` (`ThrowStatement`) and `try / catch` (`TryStatement`) are forbidden across `src/` except at the Cloudflare Worker Edge IO boundary (`src/worker.ts`, where `handleFetch` must wrap request execution in `try / catch`).
+  * `throw` (`ThrowStatement`) and `try / catch` (`TryStatement`) are forbidden across `src/`.
 
 ### Lock 2: `strict-i18n-strings` & Translation Entropy (`en` <-> `fr`)
 
@@ -80,20 +80,20 @@ The `m3-tokens/enforce-color-pairing` rule in `scripts/eslint/m3-tokens-plugin.t
   * `inverseSurface` -> `inverseOnSurface`
 * Any mismatched `bg` + `color` pairing on a recipe object or JSX element (e.g., `bg="surfaceContainer" color="onPrimary"`) is immediately rejected.
 
-### Lock 4: `true-atomic-purity` (UI Primitives, Hook Bans & Atomic Design Hierarchy)
+### Lock 4: `true-atomic-purity` (UI Primitives, Hook Bans, Atomic Design Hierarchy & Barrel Exports)
 
 * **Ban on Intrinsic HTML Elements, `<panda.div>`, and `panda('div')` Factories**:
-  * Raw lowercase HTML elements (`<div>`, `<span>`, `<button>`, etc.) are forbidden in JSX except native `<html>`, `<head>`, and `<meta>` in `src/root.tsx` and M3 custom elements (`<m3e-*>`, `<md-*>`).
+  * Raw lowercase HTML elements (`<div>`, `<span>`, `<button>`, etc.) are forbidden in JSX except M3 custom elements (`<m3e-*>`, `<md-*>`).
   * Generic `<panda.div>`, `<panda.span>`, `<panda.button>`, `<panda.meta>`, aliased `<p.div>`, and factory calls `panda('div', ...)` (`CallExpression[callee.name="panda"]`) are strictly forbidden.
   * Use dedicated Panda layout primitives (`<Box>`, `<Flex>`, `<Grid>`, `<Stack>`, `<HStack>`, `<VStack>`, `<Center>`, `<Container>`) from `styled-system/jsx`, semantic landmarks (`<panda.main>`, `<panda.section>`, `<panda.h1>`, `<panda.pre>`, `<panda.code>`), and `@m3e/react` components.
-* **Ban on Imperative Effect Hooks in UI & Routes**:
-  * Importing or calling `useEffect` or `useLayoutEffect` is forbidden across `src/components/**` and `src/routes/**`.
+* **Ban on Imperative Effect Hooks in UI**:
+  * Importing or calling `useEffect` or `useLayoutEffect` is forbidden across `src/components/**`.
 * **Strict Downward Atomic Hierarchy (`eslint-plugin-boundaries` & `.dependency-cruiser.cjs`)**:
   * `src/components/atoms/**`: **100% stateless pure functions**. All React hooks (`useState`, `useReducer`, `useContext`, `useRef`, etc.) are forbidden in `atoms/`. May only import from `tokens`, `theme`, `i18n`, `types`.
-  * `src/components/molecules/**`: May compose `atoms`, `tokens`, `theme`, `i18n`, `types`. Forbidden from importing domain/persistence layers (`src/db/`).
-  * `src/components/organisms/**`: May compose `molecules` and `atoms`. Forbidden from importing `react-router` (navigation/actions must be injected via props or slots).
-  * `src/components/templates/**`: Pure spatial geometry and `ReactNode` slots only. Forbidden from importing `src/i18n/` or `src/db/`.
-  * `src/routes/**`: Orchestrates loaders/actions, high-level i18n, `ErrorBoundary`, and templates/organisms. Forbidden from importing `atoms` or `molecules` directly.
+  * `src/components/molecules/**`: May compose `atoms`, `tokens`, `theme`, `i18n`, `types`.
+  * `src/components/organisms/**`: May compose `molecules` and `atoms`.
+  * `src/components/templates/**`: Pure spatial geometry and `ReactNode` slots only. Forbidden from importing `src/i18n/`.
+  * `src/index.ts` (`lint:exports` via `scripts/lint-exports.ts`): Must explicitly re-export 100% of public components, hooks, tokens, i18n helpers, and TypeScript types in `src/` without wildcard (`export *`) exports.
 
 ### Lock 5: `ast-recipe-dedup` (Commutative Panda CSS Recipe Deduplication)
 
@@ -111,7 +111,7 @@ In `tests/**/*.{ts,tsx}`, `eslint.config.js` and `stryker.config.mjs` forbid:
 * Hollow test blocks without an `expect(...)` call.
 * **Weak or tautological assertions**: `.toBeTruthy()`, `.toBeFalsy()`, `.toBeDefined()`, `.toMatchSnapshot()`, and `.toMatchInlineSnapshot()`. Always assert concrete values (`.toBe()`, `.toEqual()`, `.toStrictEqual()`, `.toContain()`, `.toHaveLength()`).
 * **Module mocking**: `vi.mock()` and `jest.mock()` are forbidden. Test real module compositions or inject dependencies explicitly via function parameters.
-* **Surviving Mutants (`pnpm run test:mutation`)**: StrykerJS (`stryker.config.mjs`) mutates `src/**` with `@stryker-mutator/vitest-runner` and enforces a strict `break: 95` mutation score threshold (currently 100%). Every conditional branch, fallback expression, and status code in `src/` must be killed by a concrete unit test assertion.
+* **Surviving Mutants (`pnpm run test:mutation`)**: StrykerJS (`stryker.config.mjs`) mutates `src/**` with `@stryker-mutator/vitest-runner` and enforces a strict `break: 95` mutation score threshold. Every conditional branch, fallback expression, and status code in `src/` must be killed by a concrete unit test assertion.
 
 ---
 
@@ -145,12 +145,12 @@ All lint, build, and test gates are orchestrated via **Wireit** (`package.json`)
 Use the appropriate tier for your workflow:
 
 1. **Tier 1 — Quick Check for AI Agents & Inner-Loop TDD (`pnpm run check:quick` / `pnpm run test:quick`)**:
-   * Runs fast static checks (`lint:eslint`, `lint:typecheck`, `lint:boundaries`, `lint:routes`, `lint:storybook`, `lint:tdd`, `lint:mdx`) + unit tests (`test:unit`) in a single parallel Wireit graph (~1s cached).
+   * Runs fast static checks (`lint:eslint`, `lint:typecheck`, `lint:boundaries`, `lint:exports`, `lint:storybook`, `lint:tdd`, `lint:mdx`) + unit tests (`test:unit`) in a single parallel Wireit graph (~1s cached).
    * Use `pnpm run test:quick` when you only want to run cached unit tests (`vitest run --project=unit`).
 2. **Tier 2 — Serious Pre-Commit Gate (`pnpm run check:commit`)**:
-   * Automatically runs on `git commit` (`.husky/pre-commit`) alongside `lint-staged`. Executes incremental `tsc`, `depcruise`, `knip`, `jscpd`, `secretlint`, `boundaries`, `routes`, `storybook`, `tdd`, `mdx`, `markdown`, and `test:coverage` (100% unit coverage) in a single parallel Wireit graph (~2s cached).
+   * Automatically runs on `git commit` (`.husky/pre-commit`) alongside `lint-staged`. Executes incremental `tsc`, `depcruise`, `knip`, `jscpd`, `secretlint`, `boundaries`, `exports`, `storybook`, `tdd`, `mdx`, `markdown`, and `test:coverage` (100% unit coverage) in a single parallel Wireit graph (~2s cached).
 3. **Tier 3 — Full Pre-Push & CI Fortress (`pnpm run check:push` / `pnpm run check`)**:
-   * Automatically runs on `git push` (`.husky/pre-push`). Executes all 20 static analysis gates (`pnpm run lint`, including `lint:size`, `lint:deprecated`, and `lint:security`) and all 4 test suites (`pnpm run test`: unit coverage, incremental StrykerJS mutation testing `>= 95%`, Storybook headless Chromium, and Playwright SSR + Storybook axe WCAG 2.2 AA).
+   * Automatically runs on `git push` (`.husky/pre-push`). Executes all 20 static analysis gates (`pnpm run lint`, including `lint:size`, `lint:deprecated`, and `lint:security`) and all 4 test suites (`pnpm run test`: unit coverage, incremental StrykerJS mutation testing `>= 95%`, Storybook headless Chromium, and Playwright Storybook axe WCAG 2.2 AA).
 
 ```bash
 # Rapid iteration during coding (AI agent quick check)

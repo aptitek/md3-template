@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   hasExportedFunction,
-  hasTryCatchInFunction,
   validateStrategicErrorBoundaries,
 } from '../../scripts/lint-error-boundaries.ts';
 import {
@@ -12,85 +11,66 @@ import {
 } from '../../src/components/error-boundary.tsx';
 
 describe('Strategic Error Boundary Component & Validator Gate', () => {
-  it('resolves 404 and 500 route error responses', () => {
-    const route404 = {
-      status: 404,
-      statusText: 'Not Found',
-      internal: true,
-      data: 'Not Found',
-    };
-    const info404 = resolveErrorInfo(route404, 'en');
-    expect(info404.status).toBe(404);
-    expect(info404.message).toBe('404');
-    expect(info404.details).toContain('could not be found');
-
-    const route502 = {
-      status: 502,
-      statusText: 'Bad Gateway',
-      internal: true,
-      data: 'Error',
-    };
-    const info502 = resolveErrorInfo(route502, 'en');
-    expect(info502.status).toBe(502);
-    expect(info502.message).toBe('Error');
-    expect(info502.details).toBe('Bad Gateway');
-
-    const routeEmpty = {
-      status: 500,
-      statusText: '',
-      internal: true,
-      data: 'Error',
-    };
-    const infoEmpty = resolveErrorInfo(routeEmpty, 'en');
-    expect(infoEmpty.message).toBe('Error');
-    expect(infoEmpty.details).toContain('unexpected error');
-  });
-
-  it('resolves Error instances across development and production modes without leaking stack traces in prod', () => {
-    const err = new Error('Database timeout');
-    const defaultDevInfo = resolveErrorInfo(err, 'en');
-    expect(defaultDevInfo.stack).toContain('Database timeout');
+  it('resolves Error instances and empty Error messages across locales and dev/prod modes', () => {
+    const err = new Error('Component timeout');
+    const defaultDevInfo = resolveErrorInfo(err);
+    expect(defaultDevInfo.status).toBe(500);
+    expect(defaultDevInfo.message).toBe('Error');
+    expect(defaultDevInfo.details).toBe('Component timeout');
+    expect(defaultDevInfo.stack).toContain('Component timeout');
 
     const devInfo = resolveErrorInfo(err, 'en', true);
     expect(devInfo.status).toBe(500);
     expect(devInfo.message).toBe('Error');
-    expect(devInfo.details).toBe('Database timeout');
-    expect(devInfo.stack).toContain('Database timeout');
+    expect(devInfo.details).toBe('Component timeout');
+    expect(devInfo.stack).toContain('Component timeout');
 
     const prodInfo = resolveErrorInfo(err, 'en', false);
     expect(prodInfo.status).toBe(500);
     expect(prodInfo.message).toBe('Error');
-    expect(prodInfo.details).toBe('Database timeout');
+    expect(prodInfo.details).toBe('Component timeout');
     expect(prodInfo.stack).toBeUndefined();
 
+    const emptyMessageErr = new Error('');
+    const emptyInfo = resolveErrorInfo(emptyMessageErr, 'en', false);
+    expect(emptyInfo.status).toBe(500);
+    expect(emptyInfo.message).toBe('Error');
+    expect(emptyInfo.details).toBe('An unexpected error occurred.');
+    expect(emptyInfo.stack).toBeUndefined();
+
     const unknownFr = resolveErrorInfo('raw failure', 'fr', false);
+    expect(unknownFr.status).toBe(500);
     expect(unknownFr.message).toBe('Erreur');
     expect(unknownFr.details).toBe('Une erreur inattendue est survenue.');
+    expect(unknownFr.stack).toBeUndefined();
   });
 
   it('renders ErrorBoundaryView and StrategicSectionBoundary with diagnostic attributes and redacts stack in prod', () => {
     const withStackHtml = renderToStaticMarkup(
       <ErrorBoundaryView
         error={new Error('Stack trace check')}
-        boundary="route:home"
+        boundary="component:card"
         isDev={true}
       />
     );
     expect(withStackHtml).toContain('role="alert"');
     expect(withStackHtml).toContain('aria-label="Diagnostic error boundary"');
-    expect(withStackHtml).toContain('data-error-boundary="route:home"');
+    expect(withStackHtml).toContain('data-error-boundary="component:card"');
+    expect(withStackHtml).toContain('data-error-status="500"');
+    expect(withStackHtml).toContain('m3e-card');
     expect(withStackHtml).toContain('md3-surface-card--size_md');
-    expect(withStackHtml).toContain('[route:home]');
+    expect(withStackHtml).toContain('[component:card]');
     expect(withStackHtml).toContain('<pre');
 
     const prodErrorHtml = renderToStaticMarkup(
       <ErrorBoundaryView
         error={new Error('Secret internal stack')}
-        boundary="route:home"
+        boundary="root"
         isDev={false}
+        density="compact"
       />
     );
-    expect(prodErrorHtml).toContain('data-error-boundary="route:home"');
+    expect(prodErrorHtml).toContain('data-error-boundary="root"');
     expect(prodErrorHtml).not.toContain('<pre');
 
     const noStackHtml = renderToStaticMarkup(
@@ -114,33 +94,50 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
     );
     expect(healthySection).toContain('data-boundary-scope="section:cards"');
     expect(healthySection).toContain('Healthy content');
+
+    const failingSection = renderToStaticMarkup(
+      <StrategicSectionBoundary
+        boundary="section:cards"
+        error={new Error('Section crashed')}
+        locale="fr"
+      >
+        Healthy content
+      </StrategicSectionBoundary>
+    );
+    expect(failingSection).toContain('data-error-boundary="section:cards"');
+    expect(failingSection).toContain('Section crashed');
+    expect(failingSection).toContain('Erreur');
   });
 
-  it('validates strategic error boundaries across the repository via lint-error-boundaries.ts', () => {
+  it('validates strategic error boundaries across the component library via lint-error-boundaries.ts', () => {
     const result = validateStrategicErrorBoundaries();
     expect(result.errors).toEqual([]);
-    expect(result.routeCount).toBeGreaterThanOrEqual(1);
+    expect(result.exportedBoundaries).toEqual([
+      'ErrorBoundaryView',
+      'StrategicSectionBoundary',
+      'resolveErrorInfo',
+    ]);
 
     expect(
       hasExportedFunction(
-        'export function ErrorBoundary() {}',
+        'export function ErrorBoundaryView() {}',
         'test.tsx',
-        'ErrorBoundary'
+        'ErrorBoundaryView'
       )
     ).toBe(true);
     expect(
       hasExportedFunction(
-        'export const ErrorBoundary = () => null;',
+        'export const ErrorBoundaryView = () => null;',
         'test.tsx',
-        'ErrorBoundary'
+        'ErrorBoundaryView'
       )
     ).toBe(true);
     expect(
-      hasTryCatchInFunction(
-        'export function handleFetch() { try { return 1; } catch { return 2; } }',
-        'worker.ts',
-        'handleFetch'
+      hasExportedFunction(
+        'function InternalOnly() {}',
+        'test.tsx',
+        'InternalOnly'
       )
-    ).toBe(true);
+    ).toBe(false);
   });
 });

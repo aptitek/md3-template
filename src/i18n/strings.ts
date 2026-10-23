@@ -1,4 +1,4 @@
-import i18next from 'i18next';
+import i18next, { type i18n as I18nInstance } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import {
@@ -6,7 +6,7 @@ import {
   resolveLocale,
   SUPPORTED_LOCALES,
   type Locale,
-} from './locales.ts';
+} from './locales';
 
 export interface A11yDictionary {
   readonly appMain: string;
@@ -22,29 +22,30 @@ export interface A11yDictionary {
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
   en: {
     appMain: 'Main application content',
-    appTitle: 'MD3 Template',
-    appDescription: 'Material Design 3 & React Router Template',
+    appTitle: 'Reapt Component Library',
+    appDescription: 'Material Design 3 & Panda CSS React Component Library',
     errorTitle: 'Error',
     errorBoundaryLabel: 'Diagnostic error boundary',
     notFoundTitle: '404',
-    notFoundDetails: 'The requested page could not be found.',
+    notFoundDetails: 'The requested resource could not be found.',
     unexpectedErrorDetails: 'An unexpected error occurred.',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
-    appTitle: 'Modèle MD3',
-    appDescription: 'Modèle Material Design 3 et React Router',
+    appTitle: 'Bibliothèque de composants Reapt',
+    appDescription:
+      'Bibliothèque de composants React Material Design 3 et Panda CSS',
     errorTitle: 'Erreur',
     errorBoundaryLabel: 'Frontière d’erreur diagnostique',
     notFoundTitle: '404',
-    notFoundDetails: 'La page demandée est introuvable.',
+    notFoundDetails: 'La ressource demandée est introuvable.',
     unexpectedErrorDetails: 'Une erreur inattendue est survenue.',
   },
 } as const;
 
 export type A11yStringKey = keyof A11yDictionary;
 
-export const i18n = i18next.createInstance();
+export const i18n: I18nInstance = i18next.createInstance();
 
 void i18n
   .use(LanguageDetector)

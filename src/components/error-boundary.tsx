@@ -1,12 +1,13 @@
+import { M3eCard } from '@m3e/react/card';
 import type { ReactNode } from 'react';
-import { isRouteErrorResponse } from 'react-router';
 import { sva } from 'styled-system/css';
 import { Box, Container, panda } from 'styled-system/jsx';
 import { surfaceCard } from 'styled-system/recipes';
-import { DEFAULT_LOCALE } from '../i18n/locales.ts';
-import { resolveA11yString } from '../i18n/strings.ts';
+import { DEFAULT_LOCALE } from '../i18n/locales';
+import { resolveA11yString } from '../i18n/strings';
 
-type StrategicBoundaryId = 'root' | `route:${string}` | `section:${string}`;
+export type StrategicBoundaryId =
+  'root' | `section:${string}` | `component:${string}`;
 
 const errorBoundaryRecipe = sva({
   slots: ['root', 'text', 'stackTrace'],
@@ -37,25 +38,6 @@ export interface ErrorInfo {
   readonly stack?: string;
 }
 
-function resolveRouteErrorInfo(
-  error: { readonly status: number; readonly statusText: string },
-  locale: string
-): ErrorInfo {
-  if (error.status === 404) {
-    return {
-      status: 404,
-      message: resolveA11yString(locale, 'notFoundTitle'),
-      details: resolveA11yString(locale, 'notFoundDetails'),
-    };
-  }
-  return {
-    status: error.status,
-    message: resolveA11yString(locale, 'errorTitle'),
-    details:
-      error.statusText || resolveA11yString(locale, 'unexpectedErrorDetails'),
-  };
-}
-
 function resolveErrorInstanceInfo(
   error: Error,
   locale: string,
@@ -64,7 +46,8 @@ function resolveErrorInstanceInfo(
   return {
     status: 500,
     message: resolveA11yString(locale, 'errorTitle'),
-    details: error.message,
+    details:
+      error.message || resolveA11yString(locale, 'unexpectedErrorDetails'),
     stack: isDev ? error.stack : undefined,
   };
 }
@@ -74,9 +57,6 @@ function resolveErrorInfoCore(
   locale: string,
   isDev: boolean
 ): ErrorInfo {
-  if (isRouteErrorResponse(error)) {
-    return resolveRouteErrorInfo(error, locale);
-  }
   if (error instanceof Error) {
     return resolveErrorInstanceInfo(error, locale, isDev);
   }
@@ -100,6 +80,7 @@ export interface ErrorBoundaryViewProps {
   readonly boundary: StrategicBoundaryId;
   readonly locale?: string;
   readonly isDev?: boolean;
+  readonly density?: 'comfortable' | 'compact';
 }
 
 function renderStackTrace(
@@ -114,11 +95,11 @@ function renderStackTrace(
   );
 }
 
-export function ErrorBoundaryView(props: ErrorBoundaryViewProps) {
+export function ErrorBoundaryView(props: ErrorBoundaryViewProps): ReactNode {
   const locale = props.locale ?? DEFAULT_LOCALE;
   const info = resolveErrorInfo(props.error, locale, props.isDev);
   const boundaryBadge = `[${props.boundary}]`;
-  const styles = errorBoundaryRecipe();
+  const styles = errorBoundaryRecipe({ density: props.density });
 
   return (
     <panda.section
@@ -129,19 +110,19 @@ export function ErrorBoundaryView(props: ErrorBoundaryViewProps) {
       className={styles.root}
     >
       <Container>
-        <Box className={surfaceCard({ size: 'md' })}>
+        <M3eCard variant="filled" className={surfaceCard({ size: 'md' })}>
           <Box className={styles.text}>{boundaryBadge}</Box>
           <panda.h1 className={styles.text}>{info.message}</panda.h1>
           <Box className={styles.text}>{info.details}</Box>
           {renderStackTrace(info.stack, styles.stackTrace)}
-        </Box>
+        </M3eCard>
       </Container>
     </panda.section>
   );
 }
 
 export interface StrategicSectionBoundaryProps {
-  readonly boundary: `section:${string}`;
+  readonly boundary: `section:${string}` | `component:${string}`;
   readonly error?: unknown;
   readonly locale?: string;
   readonly children: ReactNode;
@@ -152,7 +133,7 @@ export function StrategicSectionBoundary({
   error,
   locale = DEFAULT_LOCALE,
   children,
-}: StrategicSectionBoundaryProps) {
+}: StrategicSectionBoundaryProps): ReactNode {
   if (error != null) {
     return (
       <ErrorBoundaryView error={error} boundary={boundary} locale={locale} />

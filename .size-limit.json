@@ -1,12 +1,12 @@
 [
   {
-    "name": "Client JS Bundle",
-    "path": "build/client/assets/*.js",
-    "limit": "150 kB"
+    "name": "Library ESM Bundle",
+    "path": "dist/index.js",
+    "limit": "50 kB"
   },
   {
-    "name": "Client CSS Bundle",
-    "path": "build/client/assets/*.css",
+    "name": "Library CSS Bundle",
+    "path": "dist/style.css",
     "limit": "50 kB"
   }
 ]

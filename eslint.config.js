@@ -18,7 +18,6 @@ import { createA11yConfig } from './scripts/eslint/a11y-config.ts';
 import { cssTokensPlugin } from './scripts/eslint/css-tokens-plugin.ts';
 import { m3TokensPlugin } from './scripts/eslint/m3-tokens-plugin.ts';
 import { pandaRecipesPlugin } from './scripts/eslint/panda-recipes-plugin.ts';
-import { reactRouterNestedPlugin } from './scripts/eslint/react-router-nested-plugin.ts';
 import {
   restrictedImportsRule,
   restrictedSyntaxRules,
@@ -33,7 +32,6 @@ export default defineConfig([
     'build',
     'styled-system',
     'storybook-static',
-    '.react-router',
     '.agents',
     'coverage',
     'reports',
@@ -41,10 +39,7 @@ export default defineConfig([
     'test-results',
     'playwright-report',
     '.wireit',
-    '.wrangler',
-    'drizzle',
     'node_modules',
-    'worker-configuration.d.ts',
   ]),
   {
     files: ['**/*.{ts,tsx}'],
@@ -113,7 +108,6 @@ export default defineConfig([
     plugins: {
       'm3-tokens': m3TokensPlugin,
       'panda-recipes': pandaRecipesPlugin,
-      'react-router-nested': reactRouterNestedPlugin,
       'atomic-design': atomicDesign,
       boundaries,
       i18next,
@@ -129,15 +123,12 @@ export default defineConfig([
         { type: 'theme', pattern: 'src/theme' },
         { type: 'i18n', pattern: 'src/i18n' },
         { type: 'types', pattern: 'src/types' },
-        { type: 'db', pattern: 'src/db' },
         { type: 'atoms', pattern: 'src/components/atoms' },
         { type: 'molecules', pattern: 'src/components/molecules' },
         { type: 'organisms', pattern: 'src/components/organisms' },
         { type: 'templates', pattern: 'src/components/templates' },
-        { type: 'pages', pattern: 'src/components/pages' },
         { type: 'components', pattern: 'src/components' },
-        { type: 'routes', pattern: 'src/routes' },
-        { type: 'app', pattern: 'src' },
+        { type: 'lib', pattern: 'src' },
       ],
     },
     rules: {
@@ -160,7 +151,6 @@ export default defineConfig([
       'm3-tokens/enforce-shape-tokens': 'error',
       'm3-tokens/enforce-typography-tokens': 'error',
       'panda-recipes/enforce-recipe-usage': 'error',
-      'react-router-nested/enforce-nested-routes': 'error',
       'i18next/no-literal-string': [
         'error',
         {
@@ -177,11 +167,10 @@ export default defineConfig([
             'molecules',
             ['=organisms', '=components'],
             'templates',
-            ['=routes', 'pages'],
           ],
           pathPatterns: [
-            'src/components/(atoms|molecules|organisms|templates|pages)/',
-            'src/(tokens|i18n|components|routes)/',
+            'src/components/(atoms|molecules|organisms|templates)/',
+            'src/(tokens|i18n|components)/',
           ],
           module: 'strict',
         },
@@ -203,10 +192,6 @@ export default defineConfig([
             {
               from: { element: { type: 'i18n' } },
               allow: { to: { element: { type: ['tokens', 'i18n'] } } },
-            },
-            {
-              from: { element: { type: 'db' } },
-              allow: { to: { element: { type: ['types', 'db'] } } },
             },
             {
               from: { element: { type: 'atoms' } },
@@ -266,7 +251,7 @@ export default defineConfig([
               },
             },
             {
-              from: { element: { type: ['routes', 'pages'] } },
+              from: { element: { type: 'lib' } },
               allow: {
                 to: {
                   element: {
@@ -275,36 +260,12 @@ export default defineConfig([
                       'theme',
                       'i18n',
                       'types',
-                      'db',
-                      'organisms',
-                      'components',
-                      'templates',
-                      'pages',
-                      'routes',
-                    ],
-                  },
-                },
-              },
-            },
-            {
-              from: { element: { type: 'app' } },
-              allow: {
-                to: {
-                  element: {
-                    type: [
-                      'tokens',
-                      'theme',
-                      'i18n',
-                      'types',
-                      'db',
                       'atoms',
                       'molecules',
                       'organisms',
                       'components',
                       'templates',
-                      'pages',
-                      'routes',
-                      'app',
+                      'lib',
                     ],
                   },
                 },
@@ -326,14 +287,14 @@ export default defineConfig([
         {
           selector: ':matches(ThrowStatement, TryStatement)',
           message:
-            'Partial functions (`throw` / `try..catch`) are forbidden in pure UI/route modules. Return an explicit `Result<T, E>` discriminated union instead (IO try/catch is restricted to `src/worker.ts`).',
+            'Partial functions (`throw` / `try..catch`) are forbidden in pure UI modules. Return an explicit `Result<T, E>` discriminated union instead.',
         },
       ],
     },
   },
   {
     files: ['src/**/*.ts'],
-    ignores: ['src/worker.ts', '**/*.stories.ts'],
+    ignores: ['**/*.stories.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -341,7 +302,7 @@ export default defineConfig([
         {
           selector: ':matches(ThrowStatement, TryStatement)',
           message:
-            'Partial functions (`throw` / `try..catch`) are forbidden in pure domain modules. Return an explicit `Result<T, E>` discriminated union instead (IO try/catch is restricted to `src/worker.ts`).',
+            'Partial functions (`throw` / `try..catch`) are forbidden in pure domain modules. Return an explicit `Result<T, E>` discriminated union instead.',
         },
       ],
     },
@@ -357,7 +318,7 @@ export default defineConfig([
         {
           selector: ':matches(ThrowStatement, TryStatement)',
           message:
-            'Partial functions (`throw` / `try..catch`) are forbidden in pure UI/route modules. Return an explicit `Result<T, E>` discriminated union instead (IO try/catch is restricted to `src/worker.ts`).',
+            'Partial functions (`throw` / `try..catch`) are forbidden in pure UI modules. Return an explicit `Result<T, E>` discriminated union instead.',
         },
         {
           selector:
@@ -369,29 +330,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/components/organisms/**/*.{ts,tsx}'],
-    ignores: ['**/*.stories.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'react-router',
-              message:
-                'Organisms must not import `react-router` directly. Inject navigation and actions via props or slots.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: [
-      'src/root.tsx',
-      'src/routes/**/*.{ts,tsx}',
-      'src/components/error-boundary.tsx',
-    ],
+    files: ['src/index.ts', 'src/components/error-boundary.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

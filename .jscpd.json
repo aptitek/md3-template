@@ -6,18 +6,14 @@
   "ignore": [
     "**/node_modules/**",
     "**/styled-system/**",
-    "**/.react-router/**",
     "**/build/**",
     "**/dist/**",
     "**/coverage/**",
     "**/storybook-static/**",
     "**/.agents/**",
     "**/.wireit/**",
-    "**/.wrangler/**",
-    "**/drizzle/**",
     "**/playwright-report/**",
-    "**/test-results/**",
-    "worker-configuration.d.ts"
+    "**/test-results/**"
   ],
   "path": ["src", "tests", "scripts"]
 }

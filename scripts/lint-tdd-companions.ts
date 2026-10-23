@@ -33,17 +33,10 @@ function findSourceFiles(dir: string): string[] {
 
 export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
   {
+    'src/index.ts': ['tests/unit/exports.test.ts'],
     'src/tokens/md3.ts': ['tests/unit/md3-tokens.test.ts'],
-    'src/db/schema.ts': ['tests/unit/db-schema.test.ts'],
-    'src/i18n/locales.ts': [
-      'tests/unit/a11y-enforcement.test.ts',
-      'tests/unit/i18n.test.ts',
-    ],
-    'src/i18n/strings.ts': [
-      'tests/unit/a11y-enforcement.test.ts',
-      'tests/unit/i18n.test.ts',
-    ],
-    'scripts/db-migrate.ts': ['tests/unit/db-schema.test.ts'],
+    'src/i18n/locales.ts': ['tests/unit/a11y-enforcement.test.ts'],
+    'src/i18n/strings.ts': ['tests/unit/a11y-enforcement.test.ts'],
     'scripts/eslint/a11y-config.ts': ['tests/unit/a11y-enforcement.test.ts'],
     'scripts/eslint/ast-helpers.ts': [
       'tests/unit/md3-tokens.test.ts',
@@ -58,9 +51,6 @@ export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
     'scripts/eslint/panda-recipes-plugin.ts': [
       'tests/unit/architecture-enforcement.test.ts',
     ],
-    'scripts/eslint/react-router-nested-plugin.ts': [
-      'tests/unit/routes.test.ts',
-    ],
     'scripts/eslint/restricted-rules.ts': [
       'tests/unit/architecture-enforcement.test.ts',
     ],
@@ -68,10 +58,9 @@ export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
       'tests/unit/security-and-deprecation.test.ts',
     ],
     'scripts/lint-error-boundaries.ts': ['tests/unit/error-boundary.test.tsx'],
+    'scripts/lint-exports.ts': ['tests/unit/exports.test.ts'],
     'scripts/lint-markdown-structure.ts': ['tests/unit/markdown-lint.test.ts'],
     'scripts/lint-mdx-purity.ts': ['tests/unit/markdown-lint.test.ts'],
-    'scripts/lint-routes.ts': ['tests/unit/routes.test.ts'],
-    'scripts/route-ast-helpers.ts': ['tests/unit/routes.test.ts'],
     'scripts/lint-secrets.ts': ['tests/unit/security-and-deprecation.test.ts'],
     'scripts/lint-security.ts': ['tests/unit/security-and-deprecation.test.ts'],
     'scripts/lint-storybook-coverage.ts': [
@@ -79,7 +68,7 @@ export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
     ],
     'scripts/ts-ast-helpers.ts': [
       'tests/unit/storybook-enforcement.test.ts',
-      'tests/unit/routes.test.ts',
+      'tests/unit/exports.test.ts',
     ],
     'scripts/lint-tdd-companions.ts': ['tests/unit/tdd-enforcement.test.ts'],
     'scripts/verify-config-lock.ts': ['tests/unit/tdd-enforcement.test.ts'],

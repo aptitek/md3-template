@@ -153,6 +153,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'appTitle',
       'appDescription',
       'errorTitle',
+      'errorBoundaryLabel',
       'notFoundTitle',
       'notFoundDetails',
       'unexpectedErrorDetails',
@@ -164,6 +165,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
         expect(resolved.length).toBeGreaterThan(0);
       }
     }
+    expect(resolveA11yString('en', 'appTitle')).toBe('Reapt Component Library');
   });
 
   it('falls back to default locale for unknown locales and initializes i18next instance', () => {

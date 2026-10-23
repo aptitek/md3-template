@@ -5,8 +5,8 @@ const meta = {
   title: 'Components/ErrorBoundaryView',
   component: ErrorBoundaryView,
   args: {
-    boundary: 'route:home',
-    error: new Error('Database connection timed out'),
+    boundary: 'component:card',
+    error: new Error('Component render failed'),
     locale: 'en',
   },
 } satisfies Meta<typeof ErrorBoundaryView>;
@@ -14,20 +14,21 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const RouteError: Story = {};
+export const ComponentError: Story = {};
 
 export const RootErrorFrench: Story = {
   args: {
     boundary: 'root',
-    error: new Error('Échec critique du serveur'),
+    error: new Error('Échec critique du composant'),
     locale: 'fr',
   },
 };
 
 export const SectionError: Story = {
   args: {
-    boundary: 'section:home-hero',
+    boundary: 'section:hero',
     error: 'Unexpected payload shape',
     locale: 'en',
+    density: 'compact',
   },
 };

@@ -55,27 +55,15 @@ function startStaticServer(rootDir: string): Promise<{
   });
 }
 
-test.describe('Cloudflare Worker SSR & Storybook E2E WCAG 2.2 AA Gates', () => {
-  test('serves SSR application from Cloudflare Worker preview with valid metadata and zero axe violations', async ({
-    page,
-  }) => {
-    const response = await page.goto('/');
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('main h1')).toContainText('MD3 Template');
-    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
-      'content',
-      'width=device-width, initial-scale=1'
-    );
-
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .include('main')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
+test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA Gates', () => {
+  test('emits ESM library bundle, CSS stylesheet, and TypeScript declarations into dist/', () => {
+    const distDir = resolve(process.cwd(), 'dist');
+    expect(existsSync(resolve(distDir, 'index.js'))).toBe(true);
+    expect(existsSync(resolve(distDir, 'style.css'))).toBe(true);
+    expect(existsSync(resolve(distDir, 'index.d.ts'))).toBe(true);
   });
 
-  test('renders HomeView story in Storybook with zero axe accessibility violations', async ({
+  test('renders ErrorBoundaryView stories in Storybook with zero axe WCAG 2.2 AA accessibility violations', async ({
     page,
   }) => {
     const staticDir = resolve(process.cwd(), 'storybook-static');
@@ -83,18 +71,28 @@ test.describe('Cloudflare Worker SSR & Storybook E2E WCAG 2.2 AA Gates', () => {
 
     try {
       await page.goto(
-        `${baseUrl}/iframe.html?id=routes-homeview--english&viewMode=story`
+        `${baseUrl}/iframe.html?id=components-errorboundaryview--component-error&viewMode=story`
       );
-      await expect(page.locator('#storybook-root h1')).toContainText(
-        'MD3 Template'
-      );
+      await expect(page.locator('#storybook-root h1')).toContainText('Error');
 
-      const accessibilityScanResults = await new AxeBuilder({ page })
+      const enScanResults = await new AxeBuilder({ page })
         .include('#storybook-root')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
 
-      expect(accessibilityScanResults.violations).toEqual([]);
+      expect(enScanResults.violations).toEqual([]);
+
+      await page.goto(
+        `${baseUrl}/iframe.html?id=components-errorboundaryview--root-error-french&viewMode=story`
+      );
+      await expect(page.locator('#storybook-root h1')).toContainText('Erreur');
+
+      const frScanResults = await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+
+      expect(frScanResults.violations).toEqual([]);
     } finally {
       server.close();
     }

@@ -1,18 +1,13 @@
 /// <reference types="vitest/config" />
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cloudflare } from '@cloudflare/vite-plugin';
 import mdx from '@mdx-js/rollup';
-import { reactRouter } from '@react-router/dev/vite';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vite';
 
 const dirname =
   import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
-const isTestOrStorybook =
-  Boolean(process.env.VITEST) ||
-  process.argv.some((arg) => arg.includes('storybook'));
 const isStryker =
   Boolean(process.env.STRYKER_MUTATOR_RUNNER) ||
   process.argv.some((arg) => arg.includes('stryker')) ||
@@ -46,37 +41,32 @@ export default defineConfig({
           },
         ]
       : []),
-    ...(!isTestOrStorybook
-      ? [
-          cloudflare({
-            viteEnvironment: {
-              name: 'ssr',
-            },
-          }),
-          reactRouter(),
-        ]
-      : []),
   ],
-  environments: {
-    ssr: {
-      resolve: {
-        conditions: ['workerd', 'worker', 'node', 'module'],
-      },
-    },
-  },
   resolve: {
     tsconfigPaths: true,
     alias: {
       'styled-system': path.resolve(dirname, './styled-system'),
       '~': path.resolve(dirname, './src'),
-      ...(isStryker
-        ? {
-            'virtual:react-router/server-build': path.resolve(
-              dirname,
-              './tests/mocks/server-build.ts'
-            ),
-          }
-        : {}),
+    },
+  },
+  build: {
+    lib: {
+      entry: path.resolve(dirname, 'src/index.ts'),
+      name: 'Reapt',
+      formats: ['es'],
+      fileName: () => 'index.js',
+      cssFileName: 'style',
+    },
+    rollupOptions: {
+      external: [
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        /^@m3e\//,
+        /^i18next/,
+        'react-i18next',
+      ],
     },
   },
   test: {
@@ -86,12 +76,8 @@ export default defineConfig({
           testTimeout: 15000,
           include: [
             'tests/unit/a11y-enforcement.test.ts',
-            'tests/unit/db-schema.test.ts',
             'tests/unit/error-boundary.test.tsx',
-            'tests/unit/home.test.tsx',
-            'tests/unit/layout.test.tsx',
-            'tests/unit/root.test.tsx',
-            'tests/unit/worker.test.ts',
+            'tests/unit/exports.test.ts',
           ],
           environment: 'node',
         }
@@ -101,6 +87,7 @@ export default defineConfig({
             reporter: ['text', 'json-summary', 'html'],
             include: ['src/**/*.{ts,tsx}'],
             exclude: [
+              'src/index.ts',
               'src/**/*.d.ts',
               'src/**/*.stories.{ts,tsx}',
               'src/types/**',
@@ -122,10 +109,6 @@ export default defineConfig({
                 alias: {
                   'styled-system': path.resolve(dirname, './styled-system'),
                   '~': path.resolve(dirname, './src'),
-                  'virtual:react-router/server-build': path.resolve(
-                    dirname,
-                    './tests/mocks/server-build.ts'
-                  ),
                 },
               },
               test: {

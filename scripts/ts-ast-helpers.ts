@@ -10,6 +10,12 @@ export interface StoryAstCollection {
   csfError: string | null;
 }
 
+export interface BarrelAstInfo {
+  readonly hasCssImport: boolean;
+  readonly hasWildcardExport: boolean;
+  readonly exportedSymbols: ReadonlySet<string>;
+}
+
 export function unwrapExpression(expr: ts.Expression): ts.Expression {
   let current = expr;
   while (
@@ -22,50 +28,79 @@ export function unwrapExpression(expr: ts.Expression): ts.Expression {
   return current;
 }
 
-export function findDefaultExportArray(
-  sf: ts.SourceFile
-): ts.ArrayLiteralExpression | null {
-  let defaultArray: ts.ArrayLiteralExpression | null = null;
-  ts.forEachChild(sf, (node) => {
-    if (ts.isExportAssignment(node) && !node.isExportEquals) {
-      const unwrapped = unwrapExpression(node.expression);
-      if (ts.isArrayLiteralExpression(unwrapped)) {
-        defaultArray = unwrapped;
-      }
-    }
-  });
-  return defaultArray;
-}
-
-export function moduleRendersOutlet(
-  sourceText: string,
-  fileName = 'layout.tsx'
-): boolean {
-  const sf = ts.createSourceFile(
-    fileName,
-    sourceText,
-    ts.ScriptTarget.Latest,
-    true
-  );
-  let hasOutletJsx = false;
-  function visit(node: ts.Node): void {
-    if (
-      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
-      ts.isIdentifier(node.tagName) &&
-      node.tagName.text === 'Outlet'
-    ) {
-      hasOutletJsx = true;
-      return;
-    }
-    ts.forEachChild(node, visit);
-  }
-  visit(sf);
-  return hasOutletJsx;
-}
-
 export function hasModifierKind(node: ts.Node, kind: ts.SyntaxKind): boolean {
   if (!ts.canHaveModifiers(node)) return false;
   return ts.getModifiers(node)?.some((m) => m.kind === kind) ?? false;
+}
+
+const NAMED_EXPORT_DECLARATION_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.FunctionDeclaration,
+  ts.SyntaxKind.InterfaceDeclaration,
+  ts.SyntaxKind.TypeAliasDeclaration,
+  ts.SyntaxKind.ClassDeclaration,
+]);
+
+function getDeclaredExportName(node: ts.Node): string | undefined {
+  if (!NAMED_EXPORT_DECLARATION_KINDS.has(node.kind)) return undefined;
+  const namedNode = node as ts.NamedDeclaration;
+  return namedNode.name && ts.isIdentifier(namedNode.name)
+    ? namedNode.name.text
+    : undefined;
+}
+
+function collectDeclarationExportNames(node: ts.Node, names: string[]): void {
+  if (!hasModifierKind(node, ts.SyntaxKind.ExportKeyword)) return;
+  const directName = getDeclaredExportName(node);
+  if (directName) {
+    names.push(directName);
+    return;
+  }
+  if (ts.isVariableStatement(node)) {
+    for (const decl of node.declarationList.declarations) {
+      if (ts.isIdentifier(decl.name)) {
+        names.push(decl.name.text);
+      }
+    }
+  }
+}
+
+export function extractModuleExports(sourceFile: ts.SourceFile): string[] {
+  const names: string[] = [];
+  ts.forEachChild(sourceFile, (node) => {
+    if (
+      ts.isExportDeclaration(node) &&
+      node.exportClause &&
+      ts.isNamedExports(node.exportClause)
+    ) {
+      for (const spec of node.exportClause.elements) {
+        names.push(spec.name.text);
+      }
+      return;
+    }
+    collectDeclarationExportNames(node, names);
+  });
+  return names;
+}
+
+export function extractBarrelAstInfo(sourceFile: ts.SourceFile): BarrelAstInfo {
+  let hasCssImport = false;
+  let hasWildcardExport = false;
+  const exportedSymbols = new Set<string>(extractModuleExports(sourceFile));
+
+  ts.forEachChild(sourceFile, (node) => {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === './index.css'
+    ) {
+      hasCssImport = true;
+    }
+    if (ts.isExportDeclaration(node) && !node.exportClause) {
+      hasWildcardExport = true;
+    }
+  });
+
+  return { hasCssImport, hasWildcardExport, exportedSymbols };
 }
 
 export function hasJsxSyntax(sourceFile: ts.SourceFile): boolean {

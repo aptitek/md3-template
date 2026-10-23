@@ -5,9 +5,7 @@ const PRETTIER_CACHE_ARGS =
 
 export default {
   '*.{js,mjs,cjs,jsx,ts,tsx}': (filenames) => {
-    const files = filenames.filter(
-      (f) => !f.includes('.agents/') && !f.endsWith('worker-configuration.d.ts')
-    );
+    const files = filenames.filter((f) => !f.includes('.agents/'));
     if (!files.length) return [];
 
     const commands = [

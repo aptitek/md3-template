@@ -1,39 +1,19 @@
 #!/usr/bin/env node
 /**
- * Strategic Error Boundary Validator
+ * Strategic Error Boundary Validator for Component Library
  *
- * Enforces that error boundaries exist at every strategic architectural level:
- * 1. Edge / Worker (`src/worker.ts`): try/catch boundary with `boundary: 'worker'` diagnostic payload.
- * 2. Root Application (`src/root.tsx`): exported `ErrorBoundary` with `boundary="root"`.
- * 3. Route Modules (`src/routes/*.tsx`): every route exports `ErrorBoundary` with `boundary="route:<name>"`.
- * 4. Section / Component Boundary (`src/components/error-boundary.tsx`): exports `ErrorBoundaryView` & `StrategicSectionBoundary` with `role="alert"` and `data-error-boundary`.
+ * Enforces that:
+ * 1. `src/components/error-boundary.tsx` exists and exports `ErrorBoundaryView`,
+ *    `StrategicSectionBoundary`, and `resolveErrorInfo`.
+ * 2. `ErrorBoundaryView` renders `role="alert"` and `data-error-boundary` diagnostic attributes,
+ *    and guards stack traces behind `isDev`.
+ * 3. `src/index.ts` re-exports the strategic error boundary primitives for consuming React apps.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import ts from 'typescript';
-
-function isRouteModuleFile(entry: string): boolean {
-  return (
-    entry.endsWith('.tsx') &&
-    !entry.endsWith('.stories.tsx') &&
-    !entry.endsWith('.test.tsx') &&
-    !entry.endsWith('.spec.tsx')
-  );
-}
-
-function findRouteFiles(dir: string, files: string[] = []): string[] {
-  if (!existsSync(dir)) return files;
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) {
-      findRouteFiles(full, files);
-    } else if (isRouteModuleFile(entry)) {
-      files.push(full);
-    }
-  }
-  return files;
-}
+import { extractBarrelAstInfo } from './ts-ast-helpers.ts';
 
 function hasExportModifier(node: ts.Node): boolean {
   if (!ts.canHaveModifiers(node)) return false;
@@ -78,54 +58,11 @@ export function hasExportedFunction(
   return found;
 }
 
-export function hasTryCatchInFunction(
-  sourceText: string,
-  fileName: string,
-  functionName: string
-): boolean {
-  const sf = ts.createSourceFile(
-    fileName,
-    sourceText,
-    ts.ScriptTarget.Latest,
-    true
-  );
-  let hasTry = false;
-
-  function checkTry(node: ts.Node): void {
-    if (ts.isTryStatement(node) && node.catchClause) {
-      hasTry = true;
-      return;
-    }
-    ts.forEachChild(node, checkTry);
-  }
-
-  ts.forEachChild(sf, (node) => {
-    if (ts.isFunctionDeclaration(node) && node.name?.text === functionName) {
-      checkTry(node);
-    }
-  });
-
-  return hasTry;
-}
-
-function checkWorkerBoundary(rootDir: string, errors: string[]): void {
-  const workerPath = resolve(rootDir, 'src/worker.ts');
-  if (!existsSync(workerPath)) {
-    errors.push('❌ [Error Boundaries] Missing src/worker.ts');
-    return;
-  }
-  const workerContent = readFileSync(workerPath, 'utf-8');
-  if (!hasTryCatchInFunction(workerContent, 'src/worker.ts', 'handleFetch')) {
-    errors.push(
-      "❌ [Error Boundaries] 'src/worker.ts' must wrap 'handleFetch' in a try/catch edge boundary."
-    );
-  }
-  if (!workerContent.includes("boundary: 'worker'")) {
-    errors.push(
-      "❌ [Error Boundaries] 'src/worker.ts' must include diagnostic `boundary: 'worker'` in error payload."
-    );
-  }
-}
+const REQUIRED_BOUNDARY_EXPORTS = [
+  'ErrorBoundaryView',
+  'StrategicSectionBoundary',
+  'resolveErrorInfo',
+] as const;
 
 function checkComponentBoundary(rootDir: string, errors: string[]): void {
   const componentBoundaryPath = resolve(
@@ -139,11 +76,7 @@ function checkComponentBoundary(rootDir: string, errors: string[]): void {
     return;
   }
   const compContent = readFileSync(componentBoundaryPath, 'utf-8');
-  for (const fn of [
-    'ErrorBoundaryView',
-    'StrategicSectionBoundary',
-    'resolveErrorInfo',
-  ]) {
+  for (const fn of REQUIRED_BOUNDARY_EXPORTS) {
     if (
       !hasExportedFunction(compContent, 'src/components/error-boundary.tsx', fn)
     ) {
@@ -160,43 +93,31 @@ function checkComponentBoundary(rootDir: string, errors: string[]): void {
       '❌ [Error Boundaries] \'src/components/error-boundary.tsx\' must render `role="alert"` and `data-error-boundary` attributes.'
     );
   }
+  if (!compContent.includes('isDev ? error.stack : undefined')) {
+    errors.push(
+      "❌ [Error Boundaries] 'src/components/error-boundary.tsx' must redact `error.stack` when `isDev` is false."
+    );
+  }
 }
 
-function checkRootBoundary(rootDir: string, errors: string[]): void {
-  const rootPath = resolve(rootDir, 'src/root.tsx');
-  if (!existsSync(rootPath)) {
-    errors.push('❌ [Error Boundaries] Missing src/root.tsx');
+function checkBarrelBoundaryExports(rootDir: string, errors: string[]): void {
+  const indexPath = resolve(rootDir, 'src/index.ts');
+  if (!existsSync(indexPath)) {
+    errors.push('❌ [Error Boundaries] Missing src/index.ts');
     return;
   }
-  const rootContent = readFileSync(rootPath, 'utf-8');
-  if (!hasExportedFunction(rootContent, 'src/root.tsx', 'ErrorBoundary')) {
-    errors.push(
-      "❌ [Error Boundaries] 'src/root.tsx' must export 'ErrorBoundary'."
-    );
-  }
-  if (!rootContent.includes('boundary="root"')) {
-    errors.push(
-      '❌ [Error Boundaries] \'src/root.tsx\' ErrorBoundary must attribute `boundary="root"`.'
-    );
-  }
-}
-
-function checkRouteBoundaries(
-  rootDir: string,
-  routeFiles: readonly string[],
-  errors: string[]
-): void {
-  for (const routeFile of routeFiles) {
-    const rel = relative(rootDir, routeFile);
-    const routeContent = readFileSync(routeFile, 'utf-8');
-    if (!hasExportedFunction(routeContent, rel, 'ErrorBoundary')) {
+  const indexContent = readFileSync(indexPath, 'utf-8');
+  const sf = ts.createSourceFile(
+    'src/index.ts',
+    indexContent,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  const { exportedSymbols } = extractBarrelAstInfo(sf);
+  for (const fn of REQUIRED_BOUNDARY_EXPORTS) {
+    if (!exportedSymbols.has(fn)) {
       errors.push(
-        `❌ [Error Boundaries] Route '${rel}' must export a dedicated 'ErrorBoundary' to isolate route failures.`
-      );
-    }
-    if (!/boundary="route:[a-z0-9-]+"/.test(routeContent)) {
-      errors.push(
-        `❌ [Error Boundaries] Route '${rel}' ErrorBoundary must specify \`boundary="route:<name>"\` for fast fault localization.`
+        `❌ [Error Boundaries] 'src/index.ts' must re-export '${fn}'.`
       );
     }
   }
@@ -205,23 +126,18 @@ function checkRouteBoundaries(
 export function validateStrategicErrorBoundaries(
   rootDir: string = process.cwd()
 ): {
-  readonly routeCount: number;
+  readonly exportedBoundaries: readonly string[];
   readonly errors: string[];
 } {
   const errors: string[] = [];
-  checkWorkerBoundary(rootDir, errors);
   checkComponentBoundary(rootDir, errors);
-  checkRootBoundary(rootDir, errors);
+  checkBarrelBoundaryExports(rootDir, errors);
 
-  const routesDir = resolve(rootDir, 'src/routes');
-  const routeFiles = findRouteFiles(routesDir);
-  checkRouteBoundaries(rootDir, routeFiles, errors);
-
-  return { routeCount: routeFiles.length, errors };
+  return { exportedBoundaries: REQUIRED_BOUNDARY_EXPORTS, errors };
 }
 
 function runCli(): void {
-  const { routeCount, errors } = validateStrategicErrorBoundaries();
+  const { exportedBoundaries, errors } = validateStrategicErrorBoundaries();
 
   if (errors.length > 0) {
     for (const err of errors) {
@@ -231,7 +147,7 @@ function runCli(): void {
   }
 
   console.log(
-    `✅ Strategic error boundaries verified across Worker, Root, Section, and ${routeCount} route module(s).`
+    `✅ Strategic error boundaries verified across Component & Library Barrel (${exportedBoundaries.join(', ')}).`
   );
 }
 

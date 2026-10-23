@@ -1,23 +1,37 @@
 {
-  "name": "md3template",
-  "private": true,
+  "name": "reapt",
+  "version": "0.1.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css",
+    "dist/style.css"
+  ],
   "engines": {
     "node": ">=26.0.0"
   },
   "scripts": {
-    "dev": "react-router dev",
+    "dev": "storybook dev -p 6006",
     "storybook": "storybook dev -p 6006",
     "build": "wireit",
-    "build:app": "wireit",
+    "build:lib": "wireit",
     "build:storybook": "wireit",
     "typecheck": "pnpm run lint:typecheck",
-    "deploy": "pnpm run build:app && wrangler deploy",
-    "preview": "pnpm run build:app && vite preview",
-    "cf-typegen": "wrangler types",
-    "postinstall": "wrangler types",
     "codegen:panda": "wireit",
-    "codegen:types": "wireit",
     "check": "wireit",
     "check:quick": "wireit",
     "check:commit": "wireit",
@@ -40,7 +54,7 @@
     "lint:tdd": "wireit",
     "lint:storybook": "wireit",
     "lint:boundaries": "wireit",
-    "lint:routes": "wireit",
+    "lint:exports": "wireit",
     "lint:size": "wireit",
     "lint:fix": "wireit",
     "test": "wireit",
@@ -51,14 +65,10 @@
     "test:mutation": "wireit",
     "test:tdd": "vitest --project=unit --watch",
     "test:e2e": "wireit",
-    "db:generate": "drizzle-kit generate",
-    "db:check": "wireit",
-    "db:migrate": "wireit",
-    "db:migrate:prod": "node scripts/db-migrate.ts --remote",
     "format": "prettier --write --cache --cache-location node_modules/.cache/prettier/.prettiercache --cache-strategy metadata .",
     "format:check": "prettier --check --cache --cache-location node_modules/.cache/prettier/.prettiercache --cache-strategy metadata .",
     "clean": "wireit",
-    "prepare": "panda codegen && wrangler types && react-router typegen && husky"
+    "prepare": "panda codegen && husky"
   },
   "wireit": {
     "codegen:panda": {
@@ -72,42 +82,27 @@
         "styled-system/**"
       ]
     },
-    "codegen:types": {
-      "command": "wrangler types && react-router typegen",
-      "files": [
-        "wrangler.jsonc",
-        "react-router.config.ts",
-        "src/routes.ts",
-        "package.json"
-      ],
-      "output": [
-        "worker-configuration.d.ts",
-        ".react-router/types/**"
-      ]
-    },
     "build": {
       "dependencies": [
-        "build:app",
+        "build:lib",
         "build:storybook"
       ]
     },
-    "build:app": {
-      "command": "react-router build",
+    "build:lib": {
+      "command": "vite build && tsc -p tsconfig.lib.json",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*",
         "vite.config.ts",
-        "react-router.config.ts",
-        "wrangler.jsonc",
         "tsconfig.json",
-        "tsconfig.cloudflare.json",
+        "tsconfig.app.json",
+        "tsconfig.lib.json",
         "package.json"
       ],
       "output": [
-        "build/**"
+        "dist/**"
       ]
     },
     "build:storybook": {
@@ -142,15 +137,14 @@
         "lint:tdd",
         "lint:storybook",
         "lint:boundaries",
-        "lint:routes",
+        "lint:exports",
         "lint:size"
       ]
     },
     "lint:eslint": {
       "command": "eslint --cache --cache-location node_modules/.cache/eslint/ --cache-strategy metadata --max-warnings 0 .",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*",
@@ -179,8 +173,7 @@
     "lint:knip": {
       "command": "knip --cache --cache-location node_modules/.cache/knip/",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*",
@@ -196,14 +189,13 @@
     "lint:depcruise": {
       "command": "depcruise src scripts --config .dependency-cruiser.cjs --cache node_modules/.cache/dependency-cruiser --cache-strategy content",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*",
         "scripts/**/*",
         ".dependency-cruiser.cjs",
-        "tsconfig.cloudflare.json",
+        "tsconfig.app.json",
         "package.json"
       ],
       "output": []
@@ -253,17 +245,17 @@
       "output": []
     },
     "lint:typecheck": {
-      "command": "tsc --noEmit --incremental -p tsconfig.cloudflare.json && tsc --noEmit --incremental -p tsconfig.node.json",
+      "command": "tsc --noEmit --incremental -p tsconfig.app.json && tsc --noEmit --incremental -p tsconfig.node.json && tsc --noEmit -p tsconfig.lib.json",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*",
         "tests/**/*",
         "scripts/**/*",
         "tsconfig.json",
-        "tsconfig.cloudflare.json",
+        "tsconfig.app.json",
+        "tsconfig.lib.json",
         "tsconfig.node.json",
         "package.json"
       ],
@@ -282,6 +274,7 @@
       "command": "node scripts/lint-mdx-purity.ts",
       "files": [
         "**/*.mdx",
+        "src/i18n/strings.ts",
         "scripts/lint-mdx-purity.ts"
       ],
       "output": []
@@ -316,17 +309,17 @@
       "command": "node scripts/lint-error-boundaries.ts",
       "files": [
         "src/**/*",
-        "scripts/lint-error-boundaries.ts"
+        "scripts/lint-error-boundaries.ts",
+        "scripts/ts-ast-helpers.ts"
       ],
       "output": []
     },
-    "lint:routes": {
-      "command": "node scripts/lint-routes.ts",
+    "lint:exports": {
+      "command": "node scripts/lint-exports.ts",
       "files": [
-        "src/routes.ts",
-        "src/routes/**/*",
-        "scripts/lint-routes.ts",
-        "scripts/route-ast-helpers.ts",
+        "src/**/*",
+        "package.json",
+        "scripts/lint-exports.ts",
         "scripts/ts-ast-helpers.ts"
       ],
       "output": []
@@ -334,10 +327,10 @@
     "lint:size": {
       "command": "size-limit",
       "dependencies": [
-        "build:app"
+        "build:lib"
       ],
       "files": [
-        "build/client/assets/**/*",
+        "dist/**/*",
         ".size-limit.json",
         "package.json"
       ],
@@ -356,7 +349,7 @@
         "lint:eslint",
         "lint:typecheck",
         "lint:boundaries",
-        "lint:routes",
+        "lint:exports",
         "lint:storybook",
         "lint:tdd",
         "lint:mdx",
@@ -371,7 +364,7 @@
         "lint:jscpd",
         "lint:secrets",
         "lint:boundaries",
-        "lint:routes",
+        "lint:exports",
         "lint:storybook",
         "lint:tdd",
         "lint:mdx",
@@ -401,8 +394,7 @@
     "test:unit": {
       "command": "vitest run --project=unit",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*.{ts,tsx,js,jsx}",
@@ -417,8 +409,7 @@
     "test:coverage": {
       "command": "vitest run --coverage --project=unit",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*.{ts,tsx,js,jsx}",
@@ -435,8 +426,7 @@
     "test:mutation": {
       "command": "stryker run",
       "dependencies": [
-        "codegen:panda",
-        "codegen:types"
+        "codegen:panda"
       ],
       "files": [
         "src/**/*.{ts,tsx}",
@@ -444,9 +434,8 @@
         "!src/**/*.d.ts",
         "!src/types/**",
         "!src/tokens/**",
-        "!src/routes.ts",
-        "tests/unit/{a11y-enforcement,db-schema,error-boundary,home,layout,root,worker}.test.{ts,tsx}",
-        "tests/mocks/**/*.ts",
+        "!src/index.ts",
+        "tests/unit/{a11y-enforcement,error-boundary,exports}.test.{ts,tsx}",
         "stryker.config.mjs",
         "vite.config.ts",
         "tsconfig.json",
@@ -474,7 +463,7 @@
     "test:e2e": {
       "command": "playwright test",
       "dependencies": [
-        "build:app",
+        "build:lib",
         "build:storybook"
       ],
       "files": [
@@ -484,49 +473,23 @@
       ],
       "output": []
     },
-    "db:check": {
-      "command": "drizzle-kit check",
-      "files": [
-        "src/db/**/*",
-        "drizzle/**/*",
-        "drizzle.config.ts",
-        "package.json"
-      ],
-      "output": []
-    },
-    "db:migrate": {
-      "command": "node scripts/db-migrate.ts",
-      "files": [
-        "src/db/**/*",
-        "drizzle/**/*",
-        "drizzle.config.ts",
-        "wrangler.jsonc",
-        "scripts/db-migrate.ts",
-        "package.json"
-      ],
-      "output": []
-    },
     "clean": {
-      "command": "rm -rf dist build .react-router storybook-static coverage reports .stryker-tmp test-results playwright-report .wireit node_modules/.cache styled-system"
+      "command": "rm -rf dist build storybook-static coverage reports .stryker-tmp test-results playwright-report .wireit node_modules/.cache styled-system"
     }
   },
   "dependencies": {
     "@m3e/react": "^2.10.1",
-    "drizzle-orm": "1.0.0-rc.4",
     "i18next": "^26.5.2",
     "i18next-browser-languagedetector": "^8.2.1",
-    "isbot": "^5.1.36",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-i18next": "^17.1.0",
-    "react-router": "^8.4.0",
-    "zod": "^4.6.7"
+    "react-i18next": "^17.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0 || ^19.0.0",
+    "react-dom": ">=18.0.0 || ^19.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@chromatic-com/storybook": "^5.5.1",
-    "@cloudflare/vite-plugin": "^1.64.0",
-    "@cloudflare/workers-types": "^5.20261018.1",
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
@@ -537,7 +500,6 @@
     "@pandacss/eslint-plugin": "^2.2.0",
     "@pandacss/preset-base": "2.2.0",
     "@playwright/test": "^1.64.1",
-    "@react-router/dev": "^8.4.0",
     "@secretlint/secretlint-rule-preset-recommend": "^13.0.7",
     "@size-limit/file": "^14.2.0",
     "@sonar/scan": "^5.0.2",
@@ -554,7 +516,6 @@
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
     "dependency-cruiser": "^18.6.0",
-    "drizzle-kit": "1.0.0-rc.4",
     "eslint": "^10.13.0",
     "eslint-import-resolver-node": "^0.4.0",
     "eslint-plugin-atomic-design": "^2.0.0",
@@ -572,6 +533,8 @@
     "lint-staged": "^17.6.0",
     "playwright": "^1.64.1",
     "prettier": "^3.9.10",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
     "remark-cli": "^12.0.1",
     "remark-lint": "^10.0.1",
     "remark-preset-lint-consistent": "^6.0.1",
@@ -583,8 +546,7 @@
     "typescript-eslint": "^8.71.2",
     "vite": "^8.0.3",
     "vitest": "^5.0.5",
-    "wireit": "^0.14.13",
-    "wrangler": "^4.151.1"
+    "wireit": "^0.14.13"
   },
   "packageManager": "pnpm@12.14.0"
 }

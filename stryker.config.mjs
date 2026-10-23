@@ -1,7 +1,7 @@
 /**
  * StrykerJS Mutation Testing Configuration
- * Enforces a >= 95% mutation score threshold across application logic, routes,
- * components, i18n, database schema, and Cloudflare Worker boundaries.
+ * Enforces a >= 95% mutation score threshold across component library logic,
+ * strategic error boundaries, and i18n layers.
  */
 export default {
   testRunner: 'vitest',
@@ -20,8 +20,6 @@ export default {
     'playwright-report',
     'test-results',
     '.wireit',
-    '.wrangler',
-    '.react-router',
     '.agents',
   ],
   mutate: [
@@ -30,7 +28,7 @@ export default {
     '!src/**/*.d.ts',
     '!src/types/**',
     '!src/tokens/**',
-    '!src/routes.ts',
+    '!src/index.ts',
   ],
   ignoreStatic: true,
   incremental: true,

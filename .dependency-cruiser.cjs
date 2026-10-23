@@ -20,8 +20,8 @@ module.exports = {
           '(^|/)[.][^/]+[.](?:js|cjs|mjs|ts|cts|mts|json)$',
           '[.]d[.]ts$',
           '(^|/)tsconfig.*[.]json$',
-          '(^|/)(?:vite|playwright|react-router|panda|eslint|commitlint|drizzle)[.]config[.](?:js|cjs|mjs|ts|cts|mts|json)$',
-          '^src/(?:worker[.]ts|root[.]tsx|routes[.]ts|routes/.*[.]tsx|tokens/.*[.]ts|db/.*[.]ts|.*[.]stories[.]tsx)$',
+          '(^|/)(?:vite|playwright|panda|eslint|commitlint)[.]config[.](?:js|cjs|mjs|ts|cts|mts|json)$',
+          '^src/(?:index[.]ts|tokens/.*[.]ts|.*[.]stories[.]tsx)$',
           '^tests/',
           '^scripts/',
         ],
@@ -69,7 +69,6 @@ module.exports = {
       from: {},
       to: {
         couldNotResolve: true,
-        pathNot: ['^virtual:react-router/', '^cloudflare:', '[+]types/'],
       },
     },
     {
@@ -78,7 +77,7 @@ module.exports = {
       from: {},
       to: {
         moreThanOneDependencyType: true,
-        dependencyTypesNot: ['type-only'],
+        dependencyTypesNot: ['type-only', 'npm-peer'],
       },
     },
     {
@@ -99,14 +98,14 @@ module.exports = {
       },
       to: {
         dependencyTypes: ['npm-dev'],
-        dependencyTypesNot: ['type-only'],
+        dependencyTypesNot: ['type-only', 'npm-peer'],
         pathNot: ['node_modules/@types/'],
       },
     },
     {
       name: 'tokens-independence',
       severity: 'error',
-      comment: 'Design tokens must not depend on UI, routes, or i18n layers.',
+      comment: 'Design tokens must not depend on UI or i18n layers.',
       from: { path: '^src/tokens/' },
       to: { path: '^src/(?!tokens/)' },
     },
@@ -120,50 +119,37 @@ module.exports = {
     {
       name: 'atomic-atoms-hierarchy',
       severity: 'error',
-      comment:
-        'Atoms must not import from molecules, organisms, templates, pages, or routes.',
+      comment: 'Atoms must not import from molecules, organisms, or templates.',
       from: { path: '^src/components/atoms/' },
       to: {
-        path: '^src/(?:components/(?:molecules|organisms|templates|pages)/|routes/)',
+        path: '^src/components/(?:molecules|organisms|templates)/',
       },
     },
     {
       name: 'atomic-molecules-hierarchy',
       severity: 'error',
-      comment:
-        'Molecules must not import from organisms, templates, pages, routes, or db.',
+      comment: 'Molecules must not import from organisms or templates.',
       from: { path: '^src/components/molecules/' },
       to: {
-        path: '^src/(?:components/(?:organisms|templates|pages)/|routes/|db/)',
+        path: '^src/components/(?:organisms|templates)/',
       },
     },
     {
       name: 'atomic-organisms-hierarchy',
       severity: 'error',
-      comment: 'Organisms must not import from templates, pages, or routes.',
+      comment: 'Organisms must not import from templates.',
       from: { path: '^src/components/organisms/' },
       to: {
-        path: '^src/(?:components/(?:templates|pages)/|routes/)',
+        path: '^src/components/templates/',
       },
     },
     {
       name: 'atomic-templates-hierarchy',
       severity: 'error',
-      comment:
-        'Templates must not import from pages, routes, i18n, or db (pure spatial slots only).',
+      comment: 'Templates must not import from i18n (pure spatial slots only).',
       from: { path: '^src/components/templates/' },
       to: {
-        path: '^src/(?:components/pages/|routes/|i18n/|db/)',
-      },
-    },
-    {
-      name: 'routes-hierarchy',
-      severity: 'error',
-      comment:
-        'Routes must orchestrate templates/organisms and must not directly import atoms or molecules.',
-      from: { path: '^src/routes/' },
-      to: {
-        path: '^src/components/(?:atoms|molecules)/',
+        path: '^src/i18n/',
       },
     },
     {
@@ -180,18 +166,11 @@ module.exports = {
       path: ['node_modules', 'styled-system'],
     },
     exclude: {
-      path: [
-        'styled-system',
-        '.react-router',
-        '.wrangler',
-        'drizzle',
-        'build',
-        'coverage',
-      ],
+      path: ['styled-system', 'dist', 'build', 'coverage'],
     },
     tsPreCompilationDeps: true,
     tsConfig: {
-      fileName: 'tsconfig.cloudflare.json',
+      fileName: 'tsconfig.app.json',
     },
     enhancedResolveOptions: {
       exportsFields: ['exports'],

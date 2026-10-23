@@ -3,9 +3,7 @@
   "include": [
     "vite.config.ts",
     "playwright.config.ts",
-    "react-router.config.ts",
     "panda.config.ts",
-    "drizzle.config.ts",
     "src/tokens/md3.ts",
     "src/types/**/*.d.ts",
     "scripts/**/*",

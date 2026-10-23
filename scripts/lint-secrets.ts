@@ -28,15 +28,12 @@ const IGNORED_PATH_SEGMENTS: readonly string[] = [
   'build/',
   'styled-system/',
   'storybook-static/',
-  '.react-router/',
   '.agents/',
   'coverage/',
   'test-results/',
   'playwright-report/',
   '.wireit/',
-  '.wrangler/',
   'pnpm-lock.yaml',
-  'worker-configuration.d.ts',
 ];
 
 const SCANNED_EXTENSIONS =
@@ -142,7 +139,6 @@ const WORKSPACE_SCAN_DIRS: readonly string[] = [
   'scripts',
   '.storybook',
   '.github',
-  'drizzle',
 ];
 
 function collectSubdirFiles(
