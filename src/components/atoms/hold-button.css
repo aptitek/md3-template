@@ -1,0 +1,40 @@
+.hold_button {
+  display: inline-flex;
+  position: relative;
+  vertical-align: middle;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  --hold-duration: 1000ms;
+  --hold-retract-duration: 350ms;
+  --hold-border-width: 3px;
+  --hold-border-color: var(--theme-secondary);
+  --m3e-button-outline-color: var(--hold-border-color);
+}
+
+.hold_button[data-holding='true'],
+.hold_button[data-completed='true'] {
+  --m3e-button-outline-thickness: var(--hold-border-width, 3px);
+}
+
+.hold_button[data-shaking='true'] {
+  animation: hold-button-shake 400ms var(--motion-ease);
+}
+
+@keyframes hold-button-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-1.5deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(1.2deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-0.8deg);
+  }
+  80% {
+    transform: translateX(3px) rotate(0.6deg);
+  }
+}

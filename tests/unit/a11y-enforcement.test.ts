@@ -159,6 +159,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'unexpectedErrorDetails',
       'switchLabel',
       'accordeonLabel',
+      'holdButtonLabel',
     ];
 
     for (const loc of SUPPORTED_LOCALES) {
@@ -177,6 +178,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'accordeonLabel')).toBe(
       'Région pliable en accordéon 3D'
+    );
+    expect(resolveA11yString('en', 'holdButtonLabel')).toBe(
+      'Hold to confirm action'
+    );
+    expect(resolveA11yString('fr', 'holdButtonLabel')).toBe(
+      'Maintenir pour valider cette opération'
     );
   });
 

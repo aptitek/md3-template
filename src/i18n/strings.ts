@@ -19,6 +19,7 @@ export interface A11yDictionary {
   readonly unexpectedErrorDetails: string;
   readonly switchLabel: string;
   readonly accordeonLabel: string;
+  readonly holdButtonLabel: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -33,6 +34,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     unexpectedErrorDetails: 'An unexpected error occurred.',
     switchLabel: 'Toggle switch',
     accordeonLabel: 'Interactive 3D accordion region',
+    holdButtonLabel: 'Hold to confirm action',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -46,6 +48,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     unexpectedErrorDetails: 'Une erreur inattendue est survenue.',
     switchLabel: 'Interrupteur à bascule',
     accordeonLabel: 'Région pliable en accordéon 3D',
+    holdButtonLabel: 'Maintenir pour valider cette opération',
   },
 } as const;
 

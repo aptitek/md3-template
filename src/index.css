@@ -1,3 +1,4 @@
 @import './theme/theme.css';
 @import './components/atoms/accordeon.css';
+@import './components/atoms/hold-button.css';
 @layer reset, base, tokens, recipes, utilities;

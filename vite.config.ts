@@ -79,6 +79,7 @@ export default defineConfig({
             'tests/unit/accordeon.test.tsx',
             'tests/unit/error-boundary.test.tsx',
             'tests/unit/exports.test.ts',
+            'tests/unit/hold-button.test.tsx',
             'tests/unit/switch.test.tsx',
           ],
           environment: 'node',
@@ -125,6 +126,13 @@ export default defineConfig({
             },
             {
               extends: true,
+              optimizeDeps: {
+                include: [
+                  '@m3e/react/button',
+                  '@m3e/react/icon',
+                  '@m3e/react/switch',
+                ],
+              },
               plugins: [
                 storybookTest({
                   configDir: path.join(dirname, '.storybook'),

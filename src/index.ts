@@ -7,6 +7,13 @@ export type {
   AccordeonKeyEvent,
   AccordeonProps,
 } from './components/atoms/accordeon';
+export { HoldButton } from './components/atoms/hold-button';
+export type {
+  HoldButtonBorderWidth,
+  HoldButtonEvent,
+  HoldButtonHost,
+  HoldButtonProps,
+} from './components/atoms/hold-button';
 export { Switch } from './components/atoms/switch';
 export type {
   SwitchHost,
