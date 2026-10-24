@@ -158,6 +158,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'notFoundDetails',
       'unexpectedErrorDetails',
       'switchLabel',
+      'accordeonLabel',
     ];
 
     for (const loc of SUPPORTED_LOCALES) {
@@ -170,6 +171,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('en', 'switchLabel')).toBe('Toggle switch');
     expect(resolveA11yString('fr', 'switchLabel')).toBe(
       'Interrupteur à bascule'
+    );
+    expect(resolveA11yString('en', 'accordeonLabel')).toBe(
+      'Interactive 3D accordion region'
+    );
+    expect(resolveA11yString('fr', 'accordeonLabel')).toBe(
+      'Région pliable en accordéon 3D'
     );
   });
 

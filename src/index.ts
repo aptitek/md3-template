@@ -1,6 +1,12 @@
 import './index.css';
 
 // Components & Strategic Error Boundaries
+export { Accordeon } from './components/atoms/accordeon';
+export type {
+  AccordeonHost,
+  AccordeonKeyEvent,
+  AccordeonProps,
+} from './components/atoms/accordeon';
 export { Switch } from './components/atoms/switch';
 export type {
   SwitchHost,

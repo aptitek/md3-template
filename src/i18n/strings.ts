@@ -18,6 +18,7 @@ export interface A11yDictionary {
   readonly notFoundDetails: string;
   readonly unexpectedErrorDetails: string;
   readonly switchLabel: string;
+  readonly accordeonLabel: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -31,6 +32,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     notFoundDetails: 'The requested resource could not be found.',
     unexpectedErrorDetails: 'An unexpected error occurred.',
     switchLabel: 'Toggle switch',
+    accordeonLabel: 'Interactive 3D accordion region',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -43,6 +45,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     notFoundDetails: 'La ressource demandée est introuvable.',
     unexpectedErrorDetails: 'Une erreur inattendue est survenue.',
     switchLabel: 'Interrupteur à bascule',
+    accordeonLabel: 'Région pliable en accordéon 3D',
   },
 } as const;
 

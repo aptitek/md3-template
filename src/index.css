@@ -1,2 +1,3 @@
 @import './theme/theme.css';
+@import './components/atoms/accordeon.css';
 @layer reset, base, tokens, recipes, utilities;

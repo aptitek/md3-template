@@ -76,6 +76,7 @@ export default defineConfig({
           testTimeout: 15000,
           include: [
             'tests/unit/a11y-enforcement.test.ts',
+            'tests/unit/accordeon.test.tsx',
             'tests/unit/error-boundary.test.tsx',
             'tests/unit/exports.test.ts',
             'tests/unit/switch.test.tsx',
