@@ -7,7 +7,8 @@ const meta = {
   args: {
     variant: 'filled',
     size: 'medium',
-    shape: 'rounded',
+    shape: 'pill',
+    targetShape: 'sunny',
     holdingTime: 1000,
     retractDuration: 350,
     borderWidth: 'thick',
@@ -32,6 +33,8 @@ export const LargeTonalWithIcons: Story = {
   args: {
     variant: 'tonal',
     size: 'large',
+    shape: '4-sided-cookie',
+    targetShape: '4-leaf-clover',
     icon: 'touch_app',
     trailingIcon: 'check',
   },
@@ -40,6 +43,8 @@ export const LargeTonalWithIcons: Story = {
 export const QuickHoldFrench: Story = {
   args: {
     variant: 'elevated',
+    shape: 'arch',
+    targetShape: 'burst',
     holdingTime: 500,
     retractDuration: 200,
     locale: 'fr',

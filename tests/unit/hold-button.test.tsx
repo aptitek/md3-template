@@ -48,6 +48,7 @@ function createMockHoldHost(baseElement: Element | null = null): {
 } {
   const vars: Record<string, string> = {};
   const attrs = new Map<string, string>([
+    ['data-shape', 'pill'],
     ['data-holding', 'false'],
     ['data-completed', 'false'],
     ['data-shaking', 'false'],
@@ -88,12 +89,13 @@ function readBorderWidthVar(borderWidth?: HoldButtonBorderWidth): string {
   return mock.getVars()['--hold-border-width'];
 }
 
-describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
+describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -109,10 +111,11 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
     expect(readBorderWidthVar(-4)).toBe('0px');
   });
 
-  it('renders M3eButton directly without wrapper ghost elements and resolves default and custom props', () => {
+  it('renders M3eButton directly with resolved M3 shape aliases and morphs targetShape on hold', () => {
     const defaultHtml = renderToStaticMarkup(<HoldButton />);
     expect(defaultHtml).toContain('m3e-button');
     expect(defaultHtml).toContain('class="hold_button"');
+    expect(defaultHtml).toContain('data-shape="pill"');
     expect(defaultHtml).toContain('data-holding="false"');
     expect(defaultHtml).toContain('data-disabled="false"');
     expect(defaultHtml).toContain('data-testid="me3-hold-button"');
@@ -121,6 +124,23 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
     expect(defaultHtml).not.toContain('hold-button-icon');
     expect(defaultHtml).not.toContain('hold-button-trailing-icon');
     expect(defaultHtml).not.toContain('<svg');
+
+    expect(
+      renderToStaticMarkup(<HoldButton shape="4-leaf-clover" />)
+    ).toContain('data-shape="4-leaf-clover"');
+    expect(renderToStaticMarkup(<HoldButton shape="sunny" />)).toContain(
+      'data-shape="sunny"'
+    );
+
+    const morphEl = HoldButton({
+      shape: '4-sided-cookie',
+      targetShape: '4-leaf-clover',
+    });
+    const morphMock = createMockHoldHost();
+    morphEl.props.onPointerDown?.({ button: 0, currentTarget: morphMock.host });
+    expect(morphMock.getAttr('data-shape')).toBe('4-leaf-clover');
+    morphEl.props.onPointerUp?.({ currentTarget: morphMock.host });
+    expect(morphMock.getAttr('data-shape')).toBe('4-sided-cookie');
 
     const customFrHtml = renderToStaticMarkup(
       <HoldButton
@@ -136,6 +156,7 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
       />
     );
     expect(customFrHtml).toContain('id="confirm-delete"');
+    expect(customFrHtml).toContain('data-shape="square"');
     expect(customFrHtml).toContain('data-disabled="true"');
     expect(customFrHtml).toContain('data-testid="fr-hold-btn"');
     expect(customFrHtml).toContain(
@@ -162,7 +183,7 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
     expect(customNodeHtml).toContain('data-custom="end-done"');
   });
 
-  it('applies CSS custom properties and upgrades <m3e-button> shadowRoot `.base` border styles idempotently', async () => {
+  it('applies radial cone CSS custom properties and extracts M3eShape polygon clip-paths into `.base` and `.wrapper`', async () => {
     const defaultEl = HoldButton({});
     defaultEl.props.ref?.(null);
 
@@ -175,36 +196,62 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
       '--hold-duration': '1000ms',
       '--hold-retract-duration': '350ms',
       '--hold-border-width': '3px',
+      '--hold-border-color': 'var(--theme-secondary)',
     });
     expect(mockHost.getQueriedSelectors()).toEqual(['.base', '.base']);
     expect(mockBase.isUpgraded()).toBe(true);
     expect(mockBase.getInsertCount()).toBe(1);
     expect(mockBase.getInsertPos()).toBe('afterbegin');
     expect(mockBase.getInsertedHtml()).toContain(
-      '.base{border-style:solid;border-width:0px'
+      'background-image:conic-gradient(from 0deg,var(--hold-border-color,var(--theme-secondary)) var(--hold-angle,0deg),var(--_hold-rest,transparent) 0deg)'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host([data-holding="true"]) .base{border-width:var(--hold-border-width,3px)'
+      ':host([data-holding="true"]) .base{--hold-angle:360deg'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host([data-completed="true"]) .base{border-width:var(--hold-border-width,3px)'
+      ':host([data-completed="true"]) .base{--hold-angle:360deg}'
     );
 
+    vi.stubGlobal('customElements', {
+      get: (tag: string) =>
+        tag === 'm3e-shape'
+          ? {
+              styles: [
+                'base-css',
+                [
+                  ':host([name="sunny"]) .wrapper{clip-path:polygon(0% 0%)}',
+                  ':host([name="arch"]) .wrapper{clip-path:polygon(1% 1%)}',
+                ],
+              ],
+            }
+          : undefined,
+    });
+
+    const shapeBase = createMockBase(false);
+    const shapeHost = createMockHoldHost(shapeBase.element);
     const customEl = HoldButton({
       holdingTime: 600,
       retractDuration: 200,
       borderWidth: 'heavy',
+      borderColor: 'var(--theme-error)',
     });
-    const alreadyUpgradedBase = createMockBase(true);
-    const customHost = createMockHoldHost(alreadyUpgradedBase.element);
-    customEl.props.ref?.(customHost.host);
-    await customHost.host.updateComplete;
+    customEl.props.ref?.(shapeHost.host);
+    await shapeHost.host.updateComplete;
 
-    expect(customHost.getVars()).toEqual({
+    expect(shapeHost.getVars()).toEqual({
       '--hold-duration': '600ms',
       '--hold-retract-duration': '200ms',
       '--hold-border-width': '4px',
+      '--hold-border-color': 'var(--theme-error)',
     });
+    expect(shapeBase.getInsertedHtml()).toContain(
+      ':host([data-shape="sunny"]) .base,:host([data-shape="sunny"]) .wrapper{clip-path:polygon(0% 0%)}:host([data-shape="arch"]) .base,:host([data-shape="arch"]) .wrapper{clip-path:polygon(1% 1%)}'
+    );
+
+    const alreadyUpgradedBase = createMockBase(true);
+    const upgradedHost = createMockHoldHost(alreadyUpgradedBase.element);
+    customEl.props.ref?.(upgradedHost.host);
+    await upgradedHost.host.updateComplete;
     expect(alreadyUpgradedBase.getInsertCount()).toBe(0);
 
     const deferredBase = createMockBase(false);
@@ -234,6 +281,8 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
 
     const el = HoldButton({
       holdingTime: 800,
+      shape: '4-sided-cookie',
+      targetShape: 'sunny',
       onHoldComplete: () => {
         completedCount += 1;
       },
@@ -247,8 +296,9 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
     el.props.onPointerDown?.({ button: 2, currentTarget: mock.host });
     expect(mock.getAttr('data-holding')).toBe('false');
 
-    // Primary pointer down starts hold
+    // Primary pointer down starts hold and morphs shape
     el.props.onPointerDown?.({ button: 0, currentTarget: mock.host });
+    expect(mock.getAttr('data-shape')).toBe('sunny');
     expect(mock.getAttr('data-holding')).toBe('true');
     expect(mock.getAttr('data-completed')).toBe('false');
 
@@ -263,6 +313,7 @@ describe('HoldButton Atom (Native Border Manipulation on M3eButton)', () => {
     expect(completedCount).toBe(1);
     expect(mock.getAttr('data-holding')).toBe('false');
     expect(mock.getAttr('data-completed')).toBe('true');
+    expect(mock.getAttr('data-shape')).toBe('sunny');
 
     // Releasing pointer after completion does not trigger shake or onBriefPress
     el.props.onPointerUp?.({ currentTarget: mock.host });

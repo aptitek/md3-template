@@ -130,6 +130,7 @@ export default defineConfig({
                 include: [
                   '@m3e/react/button',
                   '@m3e/react/icon',
+                  '@m3e/react/shape',
                   '@m3e/react/switch',
                 ],
               },
