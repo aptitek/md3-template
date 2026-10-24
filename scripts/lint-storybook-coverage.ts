@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Storybook Component Coverage & Strict CSF3 Format Validator
- * Enforces that 100% of React components in src/ have dedicated Storybook stories
- * and that every story file strictly follows Component Story Format 3 (CSF3).
+ * Storybook Component Coverage, Atomic Hierarchy & Strict CSF3 Format Validator
+ * Enforces that 100% of React components in src/ live inside a canonical Atomic Design
+ * layer (atoms, molecules, organisms, templates), have dedicated Storybook stories,
+ * and strictly follow Component Story Format 3 (CSF3).
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -36,6 +37,15 @@ const IGNORED_PATTERNS: readonly RegExp[] = [
   /\.(test|spec)\.(ts|tsx)$/,
   /\.d\.ts$/,
 ];
+
+const ATOMIC_COMPONENT_PATH_REGEX =
+  /^src\/components\/(?:atoms|molecules|organisms|templates)\/.+\.tsx$/;
+
+export function isValidAtomicComponentPath(relPath: string): boolean {
+  const normalized = relPath.replaceAll('\\', '/');
+  if (!normalized.startsWith('src/components/')) return true;
+  return ATOMIC_COMPONENT_PATH_REGEX.test(normalized);
+}
 
 export function isIgnored(filePath: string): boolean {
   return IGNORED_PATTERNS.some((pattern) => pattern.test(filePath));
@@ -168,6 +178,39 @@ function verifyExtraStoryFiles(
   }
 }
 
+function verifySingleComponentStory(
+  rootDir: string,
+  componentPath: string,
+  state: {
+    readonly checkedStories: Set<string>;
+    readonly verified: VerifiedComponentStory[];
+    readonly errors: string[];
+  }
+): void {
+  const rel = relative(rootDir, componentPath).replaceAll('\\', '/');
+  if (!isValidAtomicComponentPath(rel)) {
+    state.errors.push(
+      `❌ [Atomic Hierarchy] Component '${rel}' must reside inside 'src/components/(atoms|molecules|organisms|templates)/'.`
+    );
+  }
+  const expectedStory = componentPath.replace(/\.tsx$/, '.stories.tsx');
+  const relStory = relative(rootDir, expectedStory).replaceAll('\\', '/');
+  state.checkedStories.add(expectedStory);
+
+  const storyResult = validateStoryFile(expectedStory);
+  if (!storyResult.valid) {
+    state.errors.push(
+      `❌ [Storybook CSF3] Component '${rel}' lacks valid CSF3 story at '${relStory}': ${storyResult.error ?? 'Unknown error'}`
+    );
+    return;
+  }
+  state.verified.push({
+    component: rel,
+    story: relStory,
+    stories: storyResult.namedStories ?? [],
+  });
+}
+
 export function validateStorybookCoverage(rootDir: string = process.cwd()): {
   readonly componentFiles: string[];
   readonly verified: VerifiedComponentStory[];
@@ -181,23 +224,11 @@ export function validateStorybookCoverage(rootDir: string = process.cwd()): {
   const checkedStories = new Set<string>();
 
   for (const componentPath of componentFiles) {
-    const rel = relative(rootDir, componentPath);
-    const expectedStory = componentPath.replace(/\.tsx$/, '.stories.tsx');
-    const relStory = relative(rootDir, expectedStory);
-    checkedStories.add(expectedStory);
-
-    const storyResult = validateStoryFile(expectedStory);
-    if (!storyResult.valid) {
-      errors.push(
-        `❌ [Storybook CSF3] Component '${rel}' lacks valid CSF3 story at '${relStory}': ${storyResult.error ?? 'Unknown error'}`
-      );
-    } else {
-      verified.push({
-        component: rel,
-        story: relStory,
-        stories: storyResult.namedStories ?? [],
-      });
-    }
+    verifySingleComponentStory(rootDir, componentPath, {
+      checkedStories,
+      verified,
+      errors,
+    });
   }
 
   verifyExtraStoryFiles({ rootDir, checkedStories }, allStoryFiles, errors);

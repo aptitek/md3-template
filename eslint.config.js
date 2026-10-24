@@ -127,7 +127,6 @@ export default defineConfig([
         { type: 'molecules', pattern: 'src/components/molecules' },
         { type: 'organisms', pattern: 'src/components/organisms' },
         { type: 'templates', pattern: 'src/components/templates' },
-        { type: 'components', pattern: 'src/components' },
         { type: 'lib', pattern: 'src' },
       ],
     },
@@ -150,6 +149,7 @@ export default defineConfig([
       'm3-tokens/enforce-motion-tokens': 'error',
       'm3-tokens/enforce-shape-tokens': 'error',
       'm3-tokens/enforce-typography-tokens': 'error',
+      'm3-tokens/enforce-exhaustive-themes': 'error',
       'panda-recipes/enforce-recipe-usage': 'error',
       'i18next/no-literal-string': [
         'error',
@@ -162,15 +162,16 @@ export default defineConfig([
         {
           levels: [
             'tokens',
+            '=theme',
             '=i18n',
             'atoms',
             'molecules',
-            ['=organisms', '=components'],
+            '=organisms',
             'templates',
           ],
           pathPatterns: [
             'src/components/(atoms|molecules|organisms|templates)/',
-            'src/(tokens|i18n|components)/',
+            'src/(tokens|theme|i18n)/',
           ],
           module: 'strict',
         },
@@ -214,7 +215,7 @@ export default defineConfig([
               },
             },
             {
-              from: { element: { type: ['organisms', 'components'] } },
+              from: { element: { type: 'organisms' } },
               allow: {
                 to: {
                   element: {
@@ -226,7 +227,6 @@ export default defineConfig([
                       'atoms',
                       'molecules',
                       'organisms',
-                      'components',
                     ],
                   },
                 },
@@ -244,7 +244,6 @@ export default defineConfig([
                       'atoms',
                       'molecules',
                       'organisms',
-                      'components',
                     ],
                   },
                 },
@@ -263,7 +262,6 @@ export default defineConfig([
                       'atoms',
                       'molecules',
                       'organisms',
-                      'components',
                       'templates',
                       'lib',
                     ],
@@ -330,7 +328,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/index.ts', 'src/components/error-boundary.tsx'],
+    files: ['src/index.ts', 'src/components/organisms/error-boundary.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },
@@ -342,7 +340,6 @@ export default defineConfig([
         'error',
         { max: 256, skipBlankLines: true, skipComments: true },
       ],
-      'm3-tokens/no-hardcoded-colors': 'off',
       'm3-tokens/enforce-motion-tokens': 'off',
       'm3-tokens/enforce-shape-tokens': 'off',
     },
@@ -372,14 +369,7 @@ export default defineConfig([
       'css-tokens/no-raw-font-family': 'error',
       'css-tokens/no-tailwind-directives': 'error',
       'css-tokens/enforce-theme': 'error',
-    },
-  },
-  {
-    files: ['src/theme/**/*.css'],
-    rules: {
-      'css-tokens/no-raw-colors': 'off',
-      'css-tokens/no-raw-font-family': 'off',
-      'css-tokens/enforce-theme': 'off',
+      'css-tokens/enforce-exhaustive-themes': 'error',
     },
   },
   ...storybook.configs['flat/recommended'],

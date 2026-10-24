@@ -1,18 +1,21 @@
 /**
  * Canonical Theme System Variables
  *
- * Defines the complete CSS custom properties dictionary for the application,
- * strictly synchronized with src/tokens/md3.ts and Solarized color harmonies
- * with zero pure white (#ffffff), zero pure black (#000000), and zero M3e fallbacks.
+ * Defines the complete, exhaustive CSS custom properties dictionary for the application,
+ * strictly synchronized with src/tokens/md3.ts and src/theme/theme-engine.ts across
+ * orthogonal themes (`solarized`, `debug`) and color modes (`light`, `dark`).
  */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Typography */
   --font-title: 'Milkshake', cursive, sans-serif;
   --font-body: 'Recursive', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-family-title: var(--font-title);
+  --font-family-body: var(--font-body);
+  --font-family-mono: var(--font-mono);
   --font-size-base: 16px;
   --font-size-min: 12px;
   --line-height-relaxed: 1.68;
@@ -34,6 +37,20 @@
   --colors-blue: #268bd2;
   --colors-cyan: #2aa198;
   --colors-green: #859900;
+
+  /* Canonical Bright Neon Debug Palette Tokens */
+  --colors-neon-void: #0a001a;
+  --colors-neon-abyss: #140033;
+  --colors-neon-indigo: #1f004d;
+  --colors-neon-violet: #2d006b;
+  --colors-neon-lime: #39ff14;
+  --colors-neon-cyan: #00f5ff;
+  --colors-neon-yellow: #fff01f;
+  --colors-neon-magenta: #ff2a85;
+  --colors-neon-orange: #ff5f1f;
+  --colors-neon-pink: #ff66cc;
+  --colors-neon-aqua: #00ffcc;
+  --colors-neon-laser: #ccff00;
 
   /* Geometry (Synchronized with md3Tokens.radii) */
   --radius-none: 0px;
@@ -57,85 +74,308 @@
   --spacing-lg: 24px;
   --spacing-xl: 32px;
 
-  /* Default Light Theme (Solarized Light — synchronized with md3SemanticTokens) */
-  --theme-primary: #859900;
-  --theme-on-primary: #002b36;
-  --theme-primary-container: rgba(133, 153, 0, 0.14);
-  --theme-on-primary-container: #073642;
-
-  --theme-secondary: #d33682;
-  --theme-on-secondary: #fdf6e3;
-  --theme-secondary-container: #d33682;
-  --theme-on-secondary-container: #fdf6e3;
-
-  --theme-tertiary: #268bd2;
-  --theme-on-tertiary: #002b36;
-  --theme-tertiary-container: rgba(38, 139, 210, 0.14);
-  --theme-on-tertiary-container: #073642;
-
-  --theme-error: #dc322f;
-  --theme-on-error: #fdf6e3;
-  --theme-error-container: rgba(220, 50, 47, 0.14);
-  --theme-on-error-container: #073642;
-
-  --theme-background: #fdf6e3;
-  --theme-on-background: #073642;
-  --theme-surface: #eee8d5;
-  --theme-on-surface: #073642;
-  --theme-surface-variant: #eee8d5;
-  --theme-on-surface-variant: #586e75;
-  --theme-surface-dim: #eee8d5;
-  --theme-surface-bright: #fdf6e3;
-  --theme-surface-container-lowest: #fdf6e3;
-  --theme-surface-container-low: #eee8d5;
-  --theme-surface-container: #eee8d5;
-  --theme-surface-container-high: rgba(7, 54, 66, 0.06);
-  --theme-surface-container-highest: rgba(7, 54, 66, 0.1);
-
-  --theme-outline: rgba(7, 54, 66, 0.2);
-  --theme-outline-variant: rgba(7, 54, 66, 0.1);
-  --theme-shadow: rgba(7, 54, 66, 0.25);
-  --theme-scrim: rgba(0, 43, 54, 0.6);
-  --theme-inverse-surface: #073642;
-  --theme-inverse-on-surface: #fdf6e3;
-  --theme-inverse-primary: #859900;
-  --theme-surface-tint: var(--theme-primary);
-
-  /* MD3 Bridge Mappings */
+  /* Exhaustive MD3 Bridge Mappings */
   --md-sys-color-primary: var(--theme-primary);
   --md-sys-color-on-primary: var(--theme-on-primary);
-  --md-sys-color-surface: var(--theme-surface);
-  --md-sys-color-on-surface: var(--theme-on-surface);
+  --md-sys-color-primary-container: var(--theme-primary-container);
+  --md-sys-color-on-primary-container: var(--theme-on-primary-container);
+  --md-sys-color-secondary: var(--theme-secondary);
+  --md-sys-color-on-secondary: var(--theme-on-secondary);
+  --md-sys-color-secondary-container: var(--theme-secondary-container);
+  --md-sys-color-on-secondary-container: var(--theme-on-secondary-container);
+  --md-sys-color-tertiary: var(--theme-tertiary);
+  --md-sys-color-on-tertiary: var(--theme-on-tertiary);
+  --md-sys-color-tertiary-container: var(--theme-tertiary-container);
+  --md-sys-color-on-tertiary-container: var(--theme-on-tertiary-container);
+  --md-sys-color-error: var(--theme-error);
+  --md-sys-color-on-error: var(--theme-on-error);
+  --md-sys-color-error-container: var(--theme-error-container);
+  --md-sys-color-on-error-container: var(--theme-on-error-container);
+  --md-sys-color-warning: var(--theme-warning);
+  --md-sys-color-on-warning: var(--theme-on-warning);
+  --md-sys-color-warning-container: var(--theme-warning-container);
+  --md-sys-color-on-warning-container: var(--theme-on-warning-container);
+  --md-sys-color-info: var(--theme-info);
+  --md-sys-color-on-info: var(--theme-on-info);
+  --md-sys-color-info-container: var(--theme-info-container);
+  --md-sys-color-on-info-container: var(--theme-on-info-container);
   --md-sys-color-background: var(--theme-background);
   --md-sys-color-on-background: var(--theme-on-background);
+  --md-sys-color-surface: var(--theme-surface);
+  --md-sys-color-on-surface: var(--theme-on-surface);
+  --md-sys-color-surface-variant: var(--theme-surface-variant);
+  --md-sys-color-on-surface-variant: var(--theme-on-surface-variant);
+  --md-sys-color-surface-dim: var(--theme-surface-dim);
+  --md-sys-color-surface-bright: var(--theme-surface-bright);
+  --md-sys-color-surface-container-lowest: var(
+    --theme-surface-container-lowest
+  );
+  --md-sys-color-surface-container-low: var(--theme-surface-container-low);
+  --md-sys-color-surface-container: var(--theme-surface-container);
+  --md-sys-color-surface-container-high: var(--theme-surface-container-high);
+  --md-sys-color-surface-container-highest: var(
+    --theme-surface-container-highest
+  );
   --md-sys-color-outline: var(--theme-outline);
+  --md-sys-color-outline-variant: var(--theme-outline-variant);
+  --md-sys-color-shadow: var(--theme-shadow);
+  --md-sys-color-scrim: var(--theme-scrim);
+  --md-sys-color-inverse-surface: var(--theme-inverse-surface);
+  --md-sys-color-inverse-on-surface: var(--theme-inverse-on-surface);
+  --md-sys-color-inverse-primary: var(--theme-inverse-primary);
+  --md-sys-color-surface-tint: var(--theme-surface-tint);
 
-  /* Panda CSS Bridge Mappings */
+  /* Exhaustive Panda CSS Semantic Color Bridge Mappings */
   --colors-primary: var(--theme-primary);
   --colors-on-primary: var(--theme-on-primary);
+  --colors-primary-container: var(--theme-primary-container);
+  --colors-on-primary-container: var(--theme-on-primary-container);
+  --colors-secondary: var(--theme-secondary);
+  --colors-on-secondary: var(--theme-on-secondary);
+  --colors-secondary-container: var(--theme-secondary-container);
+  --colors-on-secondary-container: var(--theme-on-secondary-container);
+  --colors-tertiary: var(--theme-tertiary);
+  --colors-on-tertiary: var(--theme-on-tertiary);
+  --colors-tertiary-container: var(--theme-tertiary-container);
+  --colors-on-tertiary-container: var(--theme-on-tertiary-container);
+  --colors-error: var(--theme-error);
+  --colors-on-error: var(--theme-on-error);
+  --colors-error-container: var(--theme-error-container);
+  --colors-on-error-container: var(--theme-on-error-container);
+  --colors-warning: var(--theme-warning);
+  --colors-on-warning: var(--theme-on-warning);
+  --colors-warning-container: var(--theme-warning-container);
+  --colors-on-warning-container: var(--theme-on-warning-container);
+  --colors-info: var(--theme-info);
+  --colors-on-info: var(--theme-on-info);
+  --colors-info-container: var(--theme-info-container);
+  --colors-on-info-container: var(--theme-on-info-container);
   --colors-background: var(--theme-background);
   --colors-on-background: var(--theme-on-background);
   --colors-surface: var(--theme-surface);
   --colors-on-surface: var(--theme-on-surface);
+  --colors-surface-variant: var(--theme-surface-variant);
+  --colors-on-surface-variant: var(--theme-on-surface-variant);
+  --colors-surface-dim: var(--theme-surface-dim);
+  --colors-surface-bright: var(--theme-surface-bright);
+  --colors-surface-container-lowest: var(--theme-surface-container-lowest);
+  --colors-surface-container-low: var(--theme-surface-container-low);
+  --colors-surface-container: var(--theme-surface-container);
+  --colors-surface-container-high: var(--theme-surface-container-high);
+  --colors-surface-container-highest: var(--theme-surface-container-highest);
   --colors-outline: var(--theme-outline);
+  --colors-outline-variant: var(--theme-outline-variant);
+  --colors-shadow: var(--theme-shadow);
+  --colors-scrim: var(--theme-scrim);
+  --colors-inverse-surface: var(--theme-inverse-surface);
+  --colors-inverse-on-surface: var(--theme-inverse-on-surface);
+  --colors-inverse-primary: var(--theme-inverse-primary);
+  --colors-surface-tint: var(--theme-surface-tint);
 }
 
-:root[data-theme='dark'] {
+:root,
+:root[data-theme='solarized'],
+:root[data-theme='solarized'][data-color-mode='light'] {
+  color-scheme: light;
+  --theme-primary: var(--colors-green);
+  --theme-primary-container: var(--colors-base2);
+  --theme-on-primary: var(--colors-base03);
+  --theme-on-primary-container: var(--colors-base03);
+  --theme-secondary: var(--colors-magenta);
+  --theme-secondary-container: var(--colors-base2);
+  --theme-on-secondary: var(--colors-base3);
+  --theme-on-secondary-container: var(--colors-base02);
+  --theme-tertiary: var(--colors-blue);
+  --theme-tertiary-container: var(--colors-base2);
+  --theme-on-tertiary: var(--colors-base3);
+  --theme-on-tertiary-container: var(--colors-base02);
+  --theme-error: var(--colors-red);
+  --theme-error-container: var(--colors-base2);
+  --theme-on-error: var(--colors-base3);
+  --theme-on-error-container: var(--colors-base03);
+  --theme-warning: var(--colors-yellow);
+  --theme-warning-container: var(--colors-base2);
+  --theme-on-warning: var(--colors-base03);
+  --theme-on-warning-container: var(--colors-base03);
+  --theme-info: var(--colors-cyan);
+  --theme-info-container: var(--colors-base2);
+  --theme-on-info: var(--colors-base03);
+  --theme-on-info-container: var(--colors-base03);
+  --theme-background: var(--colors-base3);
+  --theme-on-background: var(--colors-base02);
+  --theme-surface: var(--colors-base2);
+  --theme-on-surface: var(--colors-base02);
+  --theme-surface-variant: var(--colors-base2);
+  --theme-on-surface-variant: var(--colors-base02);
+  --theme-surface-dim: var(--colors-base2);
+  --theme-surface-bright: var(--colors-base3);
+  --theme-surface-container-lowest: var(--colors-base3);
+  --theme-surface-container-low: var(--colors-base2);
+  --theme-surface-container: var(--colors-base2);
+  --theme-surface-container-high: var(--colors-base2);
+  --theme-surface-container-highest: var(--colors-base2);
+  --theme-outline: var(--colors-base01);
+  --theme-outline-variant: var(--colors-base00);
+  --theme-shadow: var(--colors-base02);
+  --theme-scrim: var(--colors-base03);
+  --theme-inverse-surface: var(--colors-base02);
+  --theme-inverse-on-surface: var(--colors-base3);
+  --theme-inverse-primary: var(--colors-green);
+  --theme-surface-tint: var(--colors-green);
+}
+
+:root[data-theme='solarized'][data-color-mode='dark'],
+:root:not([data-theme])[data-color-mode='dark'] {
   color-scheme: dark;
   --theme-background: var(--colors-base03);
   --theme-on-background: var(--colors-base3);
   --theme-surface: var(--colors-base02);
   --theme-on-surface: var(--colors-base3);
+  --theme-surface-variant: var(--colors-base02);
   --theme-on-surface-variant: var(--colors-base1);
-  --theme-outline: rgba(147, 161, 161, 0.22);
+  --theme-surface-dim: var(--colors-base03);
+  --theme-surface-bright: var(--colors-base02);
+  --theme-surface-container-lowest: var(--colors-base03);
+  --theme-surface-container-low: var(--colors-base03);
+  --theme-surface-container: var(--colors-base02);
+  --theme-surface-container-high: var(--colors-base02);
+  --theme-surface-container-highest: var(--colors-base02);
+  --theme-outline: var(--colors-base1);
+  --theme-outline-variant: var(--colors-base0);
+  --theme-shadow: var(--colors-base03);
+  --theme-scrim: var(--colors-base03);
+  --theme-inverse-surface: var(--colors-base2);
+  --theme-inverse-on-surface: var(--colors-base02);
+  --theme-inverse-primary: var(--colors-green);
+  --theme-surface-tint: var(--colors-green);
+  --theme-info-container: var(--colors-base02);
+  --theme-info: var(--colors-cyan);
+  --theme-on-info-container: var(--colors-base3);
+  --theme-on-info: var(--colors-base03);
+  --theme-warning-container: var(--colors-base02);
+  --theme-warning: var(--colors-yellow);
+  --theme-on-warning-container: var(--colors-base3);
+  --theme-on-warning: var(--colors-base03);
+  --theme-error-container: var(--colors-base02);
+  --theme-error: var(--colors-red);
+  --theme-on-error-container: var(--colors-base3);
+  --theme-on-error: var(--colors-base3);
+  --theme-tertiary-container: var(--colors-base02);
+  --theme-tertiary: var(--colors-blue);
+  --theme-on-tertiary-container: var(--colors-base3);
+  --theme-on-tertiary: var(--colors-base03);
+  --theme-secondary-container: var(--colors-base02);
+  --theme-secondary: var(--colors-magenta);
+  --theme-on-secondary-container: var(--colors-base3);
+  --theme-on-secondary: var(--colors-base3);
+  --theme-primary-container: var(--colors-base02);
+  --theme-primary: var(--colors-green);
+  --theme-on-primary-container: var(--colors-base3);
+  --theme-on-primary: var(--colors-base03);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --theme-background: #002b36;
-    --theme-on-background: #fdf6e3;
-    --theme-surface: #073642;
-    --theme-on-surface: #fdf6e3;
-  }
+:root[data-theme='debug'],
+:root[data-theme='debug'][data-color-mode='light'] {
+  color-scheme: light;
+  --theme-primary: var(--colors-neon-void);
+  --theme-primary-container: var(--colors-neon-lime);
+  --theme-on-primary: var(--colors-neon-lime);
+  --theme-on-primary-container: var(--colors-neon-void);
+  --theme-secondary: var(--colors-neon-abyss);
+  --theme-secondary-container: var(--colors-neon-cyan);
+  --theme-on-secondary: var(--colors-neon-cyan);
+  --theme-on-secondary-container: var(--colors-neon-void);
+  --theme-tertiary: var(--colors-neon-indigo);
+  --theme-tertiary-container: var(--colors-neon-aqua);
+  --theme-on-tertiary: var(--colors-neon-yellow);
+  --theme-on-tertiary-container: var(--colors-neon-void);
+  --theme-error: var(--colors-neon-void);
+  --theme-error-container: var(--colors-neon-laser);
+  --theme-on-error: var(--colors-neon-yellow);
+  --theme-on-error-container: var(--colors-neon-void);
+  --theme-warning: var(--colors-neon-abyss);
+  --theme-warning-container: var(--colors-neon-yellow);
+  --theme-on-warning: var(--colors-neon-yellow);
+  --theme-on-warning-container: var(--colors-neon-void);
+  --theme-info: var(--colors-neon-void);
+  --theme-info-container: var(--colors-neon-cyan);
+  --theme-on-info: var(--colors-neon-cyan);
+  --theme-on-info-container: var(--colors-neon-void);
+  --theme-background: var(--colors-neon-yellow);
+  --theme-on-background: var(--colors-neon-void);
+  --theme-surface: var(--colors-neon-laser);
+  --theme-on-surface: var(--colors-neon-void);
+  --theme-surface-variant: var(--colors-neon-aqua);
+  --theme-on-surface-variant: var(--colors-neon-abyss);
+  --theme-surface-dim: var(--colors-neon-cyan);
+  --theme-surface-bright: var(--colors-neon-yellow);
+  --theme-surface-container-lowest: var(--colors-neon-yellow);
+  --theme-surface-container-low: var(--colors-neon-laser);
+  --theme-surface-container: var(--colors-neon-aqua);
+  --theme-surface-container-high: var(--colors-neon-cyan);
+  --theme-surface-container-highest: var(--colors-neon-lime);
+  --theme-outline: var(--colors-neon-void);
+  --theme-outline-variant: var(--colors-neon-abyss);
+  --theme-shadow: var(--colors-neon-void);
+  --theme-scrim: var(--colors-neon-void);
+  --theme-inverse-surface: var(--colors-neon-void);
+  --theme-inverse-on-surface: var(--colors-neon-yellow);
+  --theme-inverse-primary: var(--colors-neon-lime);
+  --theme-surface-tint: var(--colors-neon-void);
+}
+
+:root[data-theme='debug'][data-color-mode='dark'] {
+  color-scheme: dark;
+  --theme-background: var(--colors-neon-void);
+  --theme-on-background: var(--colors-neon-lime);
+  --theme-surface: var(--colors-neon-abyss);
+  --theme-on-surface: var(--colors-neon-lime);
+  --theme-surface-variant: var(--colors-neon-indigo);
+  --theme-on-surface-variant: var(--colors-neon-aqua);
+  --theme-surface-dim: var(--colors-neon-void);
+  --theme-surface-bright: var(--colors-neon-violet);
+  --theme-surface-container-lowest: var(--colors-neon-void);
+  --theme-surface-container-low: var(--colors-neon-abyss);
+  --theme-surface-container: var(--colors-neon-abyss);
+  --theme-surface-container-high: var(--colors-neon-indigo);
+  --theme-surface-container-highest: var(--colors-neon-violet);
+  --theme-outline: var(--colors-neon-cyan);
+  --theme-outline-variant: var(--colors-neon-pink);
+  --theme-shadow: var(--colors-neon-void);
+  --theme-scrim: var(--colors-neon-void);
+  --theme-inverse-surface: var(--colors-neon-lime);
+  --theme-inverse-on-surface: var(--colors-neon-void);
+  --theme-inverse-primary: var(--colors-neon-magenta);
+  --theme-surface-tint: var(--colors-neon-lime);
+  --theme-info-container: var(--colors-neon-abyss);
+  --theme-info: var(--colors-neon-cyan);
+  --theme-on-info-container: var(--colors-neon-cyan);
+  --theme-on-info: var(--colors-neon-void);
+  --theme-warning-container: var(--colors-neon-abyss);
+  --theme-warning: var(--colors-neon-orange);
+  --theme-on-warning-container: var(--colors-neon-yellow);
+  --theme-on-warning: var(--colors-neon-void);
+  --theme-error-container: var(--colors-neon-abyss);
+  --theme-error: var(--colors-neon-magenta);
+  --theme-on-error-container: var(--colors-neon-magenta);
+  --theme-on-error: var(--colors-neon-void);
+  --theme-tertiary-container: var(--colors-neon-abyss);
+  --theme-tertiary: var(--colors-neon-cyan);
+  --theme-on-tertiary-container: var(--colors-neon-cyan);
+  --theme-on-tertiary: var(--colors-neon-void);
+  --theme-secondary-container: var(--colors-neon-indigo);
+  --theme-secondary: var(--colors-neon-pink);
+  --theme-on-secondary-container: var(--colors-neon-pink);
+  --theme-on-secondary: var(--colors-neon-void);
+  --theme-primary-container: var(--colors-neon-abyss);
+  --theme-primary: var(--colors-neon-lime);
+  --theme-on-primary-container: var(--colors-neon-lime);
+  --theme-on-primary: var(--colors-neon-void);
+}
+
+:root,
+body {
+  background-color: var(--theme-background);
+  color: var(--theme-on-background);
+  font-family: var(--font-family-body), sans-serif;
 }

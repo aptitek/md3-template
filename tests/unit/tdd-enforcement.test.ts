@@ -162,6 +162,9 @@ describe('TDD Test Companion Verification', () => {
     const { errors, sourceFiles } = validateAllCompanions();
     expect(errors).toHaveLength(0);
     expect(sourceFiles.length).toBeGreaterThan(0);
+    expect(findCompanionForFile('src/theme/theme-engine.ts')).toBe(
+      'tests/unit/md3-tokens.test.ts'
+    );
   });
 
   it('detects missing companion for un-tested module path', () => {

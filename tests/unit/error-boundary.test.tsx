@@ -8,7 +8,7 @@ import {
   ErrorBoundaryView,
   resolveErrorInfo,
   StrategicSectionBoundary,
-} from '../../src/components/error-boundary.tsx';
+} from '../../src/components/organisms/error-boundary.tsx';
 
 describe('Strategic Error Boundary Component & Validator Gate', () => {
   it('resolves Error instances and empty Error messages across locales and dev/prod modes', () => {
@@ -45,7 +45,7 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
     expect(unknownFr.stack).toBeUndefined();
   });
 
-  it('renders ErrorBoundaryView and StrategicSectionBoundary with diagnostic attributes and redacts stack in prod', () => {
+  it('renders ErrorBoundaryView and StrategicSectionBoundary with severity variants, diagnostic attributes, and redacts stack in prod', () => {
     const withStackHtml = renderToStaticMarkup(
       <ErrorBoundaryView
         error={new Error('Stack trace check')}
@@ -57,35 +57,38 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
     expect(withStackHtml).toContain('aria-label="Diagnostic error boundary"');
     expect(withStackHtml).toContain('data-error-boundary="component:card"');
     expect(withStackHtml).toContain('data-error-status="500"');
+    expect(withStackHtml).toContain('data-error-severity="error"');
     expect(withStackHtml).toContain('m3e-card');
     expect(withStackHtml).toContain('md3-surface-card--size_md');
     expect(withStackHtml).toContain('[component:card]');
     expect(withStackHtml).toContain('<pre');
 
-    const prodErrorHtml = renderToStaticMarkup(
+    const warningHtml = renderToStaticMarkup(
       <ErrorBoundaryView
-        error={new Error('Secret internal stack')}
-        boundary="root"
+        error={new Error('Degraded latency')}
+        boundary="section:metrics"
+        severity="warning"
         isDev={false}
         density="compact"
       />
     );
-    expect(prodErrorHtml).toContain('data-error-boundary="root"');
-    expect(prodErrorHtml).not.toContain('<pre');
+    expect(warningHtml).toContain('data-error-boundary="section:metrics"');
+    expect(warningHtml).toContain('data-error-severity="warning"');
+    expect(warningHtml).not.toContain('<pre');
 
-    const noStackHtml = renderToStaticMarkup(
+    const infoHtml = renderToStaticMarkup(
       <ErrorBoundaryView
         error="String failure"
         boundary="section:widget"
         locale="fr"
+        severity="info"
       />
     );
-    expect(noStackHtml).toContain('data-error-boundary="section:widget"');
-    expect(noStackHtml).toContain(
-      'aria-label="Frontière d’erreur diagnostique"'
-    );
-    expect(noStackHtml).toContain('Erreur');
-    expect(noStackHtml).not.toContain('<pre');
+    expect(infoHtml).toContain('data-error-boundary="section:widget"');
+    expect(infoHtml).toContain('data-error-severity="info"');
+    expect(infoHtml).toContain('aria-label="Frontière d’erreur diagnostique"');
+    expect(infoHtml).toContain('Erreur');
+    expect(infoHtml).not.toContain('<pre');
 
     const healthySection = renderToStaticMarkup(
       <StrategicSectionBoundary boundary="section:cards">
@@ -100,11 +103,13 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
         boundary="section:cards"
         error={new Error('Section crashed')}
         locale="fr"
+        severity="warning"
       >
         Healthy content
       </StrategicSectionBoundary>
     );
     expect(failingSection).toContain('data-error-boundary="section:cards"');
+    expect(failingSection).toContain('data-error-severity="warning"');
     expect(failingSection).toContain('Section crashed');
     expect(failingSection).toContain('Erreur');
   });

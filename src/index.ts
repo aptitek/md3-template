@@ -1,17 +1,25 @@
 import './index.css';
 
 // Components & Strategic Error Boundaries
+export { Switch } from './components/atoms/switch';
+export type {
+  SwitchHost,
+  SwitchIconsMode,
+  SwitchProps,
+  SwitchShadowRoot,
+} from './components/atoms/switch';
 export {
   ErrorBoundaryView,
   resolveErrorInfo,
   StrategicSectionBoundary,
-} from './components/error-boundary';
+} from './components/organisms/error-boundary';
 export type {
   ErrorBoundaryViewProps,
   ErrorInfo,
+  ErrorSeverity,
   StrategicBoundaryId,
   StrategicSectionBoundaryProps,
-} from './components/error-boundary';
+} from './components/organisms/error-boundary';
 
 // Internationalization (i18n)
 export {
@@ -24,10 +32,43 @@ export type { Locale } from './i18n/locales';
 export { A11Y_STRINGS, i18n, resolveA11yString } from './i18n/strings';
 export type { A11yDictionary, A11yStringKey } from './i18n/strings';
 
-// Material Design 3 & Solarized Design Tokens
+// Multi-Theme Engine
 export {
+  applyTheme,
+  debugTheme,
+  defineTheme,
+  getThemeDefinition,
+  getThemePaletteHexes,
+  resolveThemeMode,
+  resolveThemeName,
+  solarizedTheme,
+  THEMES,
+  toThemeCssVariables,
+} from './theme/theme-engine';
+
+// Material Design 3, Solarized & Debug Neon Design Tokens
+export {
+  debugNeonPalette,
+  DEFAULT_THEME,
+  DEFAULT_THEME_MODE,
   md3Breakpoints,
   md3Recipes,
   md3SemanticTokens,
   md3Tokens,
+  solarizedPalette,
+  STANDARD_SEMANTIC_TOKENS,
+  THEME_MODES,
+  THEME_NAMES,
+} from './tokens/md3';
+export type {
+  DebugNeonColorHex,
+  HexPalette,
+  SemanticColorToken,
+  SolarizedColorHex,
+  ThemeDefinition,
+  ThemeInput,
+  ThemeMode,
+  ThemeName,
+  ThemeSemanticPalette,
+  ThemeTargetElement,
 } from './tokens/md3';

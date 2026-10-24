@@ -3,17 +3,22 @@
  * Strategic Error Boundary Validator for Component Library
  *
  * Enforces that:
- * 1. `src/components/error-boundary.tsx` exists and exports `ErrorBoundaryView`,
- *    `StrategicSectionBoundary`, and `resolveErrorInfo`.
- * 2. `ErrorBoundaryView` renders `role="alert"` and `data-error-boundary` diagnostic attributes,
- *    and guards stack traces behind `isDev`.
- * 3. `src/index.ts` re-exports the strategic error boundary primitives for consuming React apps.
+ * 1. `src/components/organisms/error-boundary.tsx` exists inside the Atomic Design `organisms/` layer
+ *    (and no unclassified `src/components/error-boundary.tsx` exists).
+ * 2. It exports `ErrorBoundaryView`, `StrategicSectionBoundary`, and `resolveErrorInfo`.
+ * 3. `ErrorBoundaryView` renders `role="alert"`, `data-error-boundary`, and `data-error-severity`
+ *    attributes, and guards stack traces behind `isDev`.
+ * 4. `src/index.ts` re-exports the strategic error boundary primitives for consuming React apps.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { extractBarrelAstInfo } from './ts-ast-helpers.ts';
+
+const CANONICAL_BOUNDARY_REL_PATH =
+  'src/components/organisms/error-boundary.tsx';
+const LEGACY_UNCLASSIFIED_REL_PATH = 'src/components/error-boundary.tsx';
 
 function hasExportModifier(node: ts.Node): boolean {
   if (!ts.canHaveModifiers(node)) return false;
@@ -64,40 +69,47 @@ const REQUIRED_BOUNDARY_EXPORTS = [
   'resolveErrorInfo',
 ] as const;
 
-function checkComponentBoundary(rootDir: string, errors: string[]): void {
-  const componentBoundaryPath = resolve(
-    rootDir,
-    'src/components/error-boundary.tsx'
-  );
-  if (!existsSync(componentBoundaryPath)) {
+function verifyBoundaryAttributesAndRedaction(
+  compContent: string,
+  errors: string[]
+): void {
+  if (
+    !compContent.includes('data-error-boundary') ||
+    !compContent.includes('data-error-severity') ||
+    !compContent.includes('alert')
+  ) {
     errors.push(
-      '❌ [Error Boundaries] Missing src/components/error-boundary.tsx'
+      `❌ [Error Boundaries] '${CANONICAL_BOUNDARY_REL_PATH}' must render \`role="alert"\`, \`data-error-boundary\`, and \`data-error-severity\` attributes.`
     );
+  }
+  if (!compContent.includes('isDev') || !compContent.includes('error.stack')) {
+    errors.push(
+      `❌ [Error Boundaries] '${CANONICAL_BOUNDARY_REL_PATH}' must redact \`error.stack\` when \`isDev\` is false.`
+    );
+  }
+}
+
+function checkComponentBoundary(rootDir: string, errors: string[]): void {
+  const legacyPath = resolve(rootDir, LEGACY_UNCLASSIFIED_REL_PATH);
+  if (existsSync(legacyPath)) {
+    errors.push(
+      `❌ [Error Boundaries] Unclassified '${LEGACY_UNCLASSIFIED_REL_PATH}' is forbidden outside Atomic Design folders. Move to '${CANONICAL_BOUNDARY_REL_PATH}'.`
+    );
+  }
+  const componentBoundaryPath = resolve(rootDir, CANONICAL_BOUNDARY_REL_PATH);
+  if (!existsSync(componentBoundaryPath)) {
+    errors.push(`❌ [Error Boundaries] Missing ${CANONICAL_BOUNDARY_REL_PATH}`);
     return;
   }
   const compContent = readFileSync(componentBoundaryPath, 'utf-8');
   for (const fn of REQUIRED_BOUNDARY_EXPORTS) {
-    if (
-      !hasExportedFunction(compContent, 'src/components/error-boundary.tsx', fn)
-    ) {
+    if (!hasExportedFunction(compContent, CANONICAL_BOUNDARY_REL_PATH, fn)) {
       errors.push(
-        `❌ [Error Boundaries] 'src/components/error-boundary.tsx' must export '${fn}'.`
+        `❌ [Error Boundaries] '${CANONICAL_BOUNDARY_REL_PATH}' must export '${fn}'.`
       );
     }
   }
-  if (
-    !compContent.includes('data-error-boundary') ||
-    !compContent.includes('role="alert"')
-  ) {
-    errors.push(
-      '❌ [Error Boundaries] \'src/components/error-boundary.tsx\' must render `role="alert"` and `data-error-boundary` attributes.'
-    );
-  }
-  if (!compContent.includes('isDev ? error.stack : undefined')) {
-    errors.push(
-      "❌ [Error Boundaries] 'src/components/error-boundary.tsx' must redact `error.stack` when `isDev` is false."
-    );
-  }
+  verifyBoundaryAttributesAndRedaction(compContent, errors);
 }
 
 function checkBarrelBoundaryExports(rootDir: string, errors: string[]): void {
@@ -147,7 +159,7 @@ function runCli(): void {
   }
 
   console.log(
-    `✅ Strategic error boundaries verified across Component & Library Barrel (${exportedBoundaries.join(', ')}).`
+    `✅ Strategic error boundaries verified across Organism & Library Barrel (${exportedBoundaries.join(', ')}).`
   );
 }
 

@@ -6,6 +6,7 @@ import {
   hasExportedComponent,
   isComponentFile,
   isIgnored,
+  isValidAtomicComponentPath,
   validateStorybookCoverage,
   validateStoryFile,
   validateStorySource,
@@ -14,20 +15,31 @@ import {
 describe('Storybook Coverage & Strict CSF3 Format Enforcement', () => {
   const eslint = new ESLint({ overrideConfigFile: 'eslint.config.js' });
 
-  it('validates that 100% of repository components have valid CSF3 Storybook stories', () => {
+  it('validates that 100% of repository components reside in atomic subfolders and have valid CSF3 Storybook stories', () => {
     const { errors, verified, componentFiles } = validateStorybookCoverage();
     expect(errors).toHaveLength(0);
     expect(componentFiles.length).toBeGreaterThanOrEqual(1);
     expect(verified.length).toBe(componentFiles.length);
 
     const componentNames = verified.map((v) => v.component);
-    expect(componentNames).toContain('src/components/error-boundary.tsx');
+    expect(componentNames).toContain(
+      'src/components/organisms/error-boundary.tsx'
+    );
+    expect(
+      isValidAtomicComponentPath('src/components/organisms/error-boundary.tsx')
+    ).toBe(true);
+    expect(isValidAtomicComponentPath('src/components/atoms/switch.tsx')).toBe(
+      true
+    );
+    expect(
+      isValidAtomicComponentPath('src/components/error-boundary.tsx')
+    ).toBe(false);
   });
 
   it('correctly identifies React component files vs non-component files, including separate export { MyView } clauses', () => {
-    expect(isComponentFile(resolve('src/components/error-boundary.tsx'))).toBe(
-      true
-    );
+    expect(
+      isComponentFile(resolve('src/components/organisms/error-boundary.tsx'))
+    ).toBe(true);
     expect(isComponentFile(resolve('src/index.ts'))).toBe(false);
     expect(isComponentFile(resolve('src/tokens/md3.ts'))).toBe(false);
 
@@ -42,18 +54,25 @@ describe('Storybook Coverage & Strict CSF3 Format Enforcement', () => {
 
   it('filters out ignored paths like main, stories, tests, and d.ts', () => {
     expect(isIgnored('src/main.tsx')).toBe(true);
-    expect(isIgnored('src/components/error-boundary.stories.tsx')).toBe(true);
-    expect(isIgnored('src/components/error-boundary.test.tsx')).toBe(true);
+    expect(
+      isIgnored('src/components/organisms/error-boundary.stories.tsx')
+    ).toBe(true);
+    expect(isIgnored('src/components/organisms/error-boundary.test.tsx')).toBe(
+      true
+    );
     expect(isIgnored('src/types/mdx.d.ts')).toBe(true);
-    expect(isIgnored('src/components/error-boundary.tsx')).toBe(false);
+    expect(isIgnored('src/components/organisms/error-boundary.tsx')).toBe(
+      false
+    );
   });
 
   it('validates CSF3 structure on real stories', () => {
     const boundaryStory = validateStoryFile(
-      resolve('src/components/error-boundary.stories.tsx')
+      resolve('src/components/organisms/error-boundary.stories.tsx')
     );
     expect(boundaryStory.valid).toBe(true);
     expect(boundaryStory.namedStories).toContain('ComponentError');
+    expect(boundaryStory.namedStories).toContain('InfoBoundary');
     expect(boundaryStory.namedStories).toContain('RootErrorFrench');
     expect(boundaryStory.namedStories).toContain('SectionError');
   });

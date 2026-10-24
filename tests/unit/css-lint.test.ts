@@ -5,7 +5,7 @@ import { cssTokensPlugin } from '../../scripts/eslint/css-tokens-plugin.ts';
 const eslint = new ESLint({ overrideConfigFile: 'eslint.config.js' });
 
 describe('CSS Component Overrides', () => {
-  it('exports all 7 CSS token enforcement rules in cssTokensPlugin', () => {
+  it('exports all 8 CSS token enforcement rules in cssTokensPlugin', () => {
     expect(Object.keys(cssTokensPlugin.rules ?? {})).toEqual([
       'no-unscoped-component-override',
       'no-scoped-important',
@@ -14,6 +14,7 @@ describe('CSS Component Overrides', () => {
       'no-raw-font-family',
       'no-tailwind-directives',
       'enforce-theme',
+      'enforce-exhaustive-themes',
     ]);
   });
   it('rejects direct unscoped overrides of native MD3 components', async () => {
@@ -152,15 +153,18 @@ describe('CSS Directives & Production Styles', () => {
     ).toBe(true);
   });
 
-  it('validates that production src/index.css passes cleanly', async () => {
-    const results = await eslint.lintFiles(['src/index.css']);
-    const msgs = results[0]?.messages ?? [];
+  it('validates that production src/index.css and src/theme/theme.css pass cleanly', async () => {
+    const results = await eslint.lintFiles([
+      'src/index.css',
+      'src/theme/theme.css',
+    ]);
+    const msgs = results.flatMap((r) => r.messages);
     expect(msgs).toHaveLength(0);
   });
 });
 
-describe('CSS Theme Enforcement', () => {
-  it('enforces theme variables and forbids raw color fallbacks via enforce-theme', async () => {
+describe('CSS Theme Enforcement & Exhaustive Theme Coverage', () => {
+  it('enforces theme variables, forbids raw color fallbacks, and enforces exhaustive theme selectors', async () => {
     const badCode = `
 .bad-theme-box {
   color: var(--custom-unknown-color);
@@ -182,6 +186,32 @@ describe('CSS Theme Enforcement', () => {
       badMsgs.some((m) =>
         m.includes(
           'Raw color fallback "#859900" detected inside theme variable'
+        )
+      )
+    ).toBe(true);
+
+    const partialThemeCss = `
+:root[data-theme='light'] {
+  --colors-base03: #ffffff;
+  --theme-primary: var(--colors-green);
+}
+`;
+    const partialResults = await eslint.lintText(partialThemeCss, {
+      filePath: 'src/theme/partial.css',
+    });
+    const partialMsgs = partialResults[0]?.messages.map((m) => m.message) ?? [];
+    expect(partialMsgs.some((m) => m.includes('Raw color "#ffffff"'))).toBe(
+      true
+    );
+    expect(
+      partialMsgs.some((m) =>
+        m.includes('is not exhaustive over standard semantic tokens')
+      )
+    ).toBe(true);
+    expect(
+      partialMsgs.some((m) =>
+        m.includes(
+          'Theme stylesheet is missing required theme mode definitions: solarized, debug, dark'
         )
       )
     ).toBe(true);

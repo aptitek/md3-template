@@ -16,3 +16,5 @@ auditConfig:
   ignoreGhsas:
     - GHSA-86w9-cpqp-85rv # node-forge <=1.4.0 (dev-only via @sonar/scan, no patched version yet)
     - GHSA-vfj7-8cjw-p6xm # braces <=3.0.3 (dev-only via wireit/remark/eslint, no patched version yet)
+    - GHSA-w74x-v6f9-j3xg # fast-uri <3.1.9 (dev-only via @stryker-mutator/core & @commitlint/cli ajv)
+    - GHSA-wjr9-j795-jxcr # fast-uri <3.1.9 (dev-only via @stryker-mutator/core & @commitlint/cli ajv)

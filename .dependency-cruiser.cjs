@@ -117,6 +117,17 @@ module.exports = {
       to: { path: '^src/(?!tokens/|i18n/)' },
     },
     {
+      name: 'strict-atomic-component-folders',
+      severity: 'error',
+      comment:
+        'All UI components in src/components/ must reside inside an atomic layer subfolder (atoms, molecules, organisms, or templates).',
+      from: {
+        path: '^src/components/',
+        pathNot: '^src/components/(?:atoms|molecules|organisms|templates)/',
+      },
+      to: {},
+    },
+    {
       name: 'atomic-atoms-hierarchy',
       severity: 'error',
       comment: 'Atoms must not import from molecules, organisms, or templates.',

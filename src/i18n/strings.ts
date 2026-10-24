@@ -17,6 +17,7 @@ export interface A11yDictionary {
   readonly notFoundTitle: string;
   readonly notFoundDetails: string;
   readonly unexpectedErrorDetails: string;
+  readonly switchLabel: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -29,6 +30,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     notFoundTitle: '404',
     notFoundDetails: 'The requested resource could not be found.',
     unexpectedErrorDetails: 'An unexpected error occurred.',
+    switchLabel: 'Toggle switch',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -40,6 +42,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     notFoundTitle: '404',
     notFoundDetails: 'La ressource demandée est introuvable.',
     unexpectedErrorDetails: 'Une erreur inattendue est survenue.',
+    switchLabel: 'Interrupteur à bascule',
   },
 } as const;
 

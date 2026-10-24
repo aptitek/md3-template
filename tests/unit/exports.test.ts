@@ -7,8 +7,16 @@ import {
 } from '../../scripts/lint-exports.ts';
 import {
   A11Y_STRINGS,
+  applyTheme,
+  debugNeonPalette,
+  debugTheme,
   DEFAULT_LOCALE,
+  DEFAULT_THEME,
+  DEFAULT_THEME_MODE,
+  defineTheme,
   ErrorBoundaryView,
+  getThemeDefinition,
+  getThemePaletteHexes,
   i18n,
   isSupportedLocale,
   md3Breakpoints,
@@ -18,17 +26,87 @@ import {
   resolveA11yString,
   resolveErrorInfo,
   resolveLocale,
+  resolveThemeMode,
+  resolveThemeName,
+  solarizedPalette,
+  solarizedTheme,
+  STANDARD_SEMANTIC_TOKENS,
   StrategicSectionBoundary,
   SUPPORTED_LOCALES,
+  Switch,
+  THEME_MODES,
+  THEME_NAMES,
+  THEMES,
+  toThemeCssVariables,
 } from '../../src/index.ts';
 
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
-  it('re-exports all components, error boundaries, i18n helpers, and MD3 tokens from src/index.ts', () => {
+  it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
+    expect(typeof Switch).toBe('function');
     expect(typeof ErrorBoundaryView).toBe('function');
     expect(typeof StrategicSectionBoundary).toBe('function');
     expect(typeof resolveErrorInfo).toBe('function');
+    expect(typeof defineTheme).toBe('function');
+    expect(typeof applyTheme).toBe('function');
+    expect(typeof getThemeDefinition).toBe('function');
+    expect(typeof getThemePaletteHexes).toBe('function');
+    expect(typeof toThemeCssVariables).toBe('function');
     expect(DEFAULT_LOCALE).toBe('en');
     expect(SUPPORTED_LOCALES).toEqual(['en', 'fr']);
+    expect(THEME_NAMES).toEqual(['solarized', 'debug']);
+    expect(THEME_MODES).toEqual(['light', 'dark']);
+    expect(DEFAULT_THEME).toBe('solarized');
+    expect(DEFAULT_THEME_MODE).toBe('light');
+    expect(resolveThemeName('debug')).toBe('debug');
+    expect(resolveThemeName('solarized')).toBe('solarized');
+    expect(resolveThemeName('other')).toBe('solarized');
+    expect(resolveThemeMode('dark')).toBe('dark');
+    expect(resolveThemeMode('light')).toBe('light');
+    expect(resolveThemeMode('other')).toBe('light');
+    expect(getThemeDefinition('solarized')).toBe(solarizedTheme);
+    expect(getThemeDefinition('debug')).toBe(debugTheme);
+    expect(getThemeDefinition(debugTheme)).toBe(debugTheme);
+    expect(getThemePaletteHexes('debug')).toContain('#39ff14');
+    expect(
+      toThemeCssVariables('solarized')['--theme-on-primary-container']
+    ).toBe('#002b36');
+    expect(
+      toThemeCssVariables('debug', 'dark')['--theme-on-primary-container']
+    ).toBe('#39ff14');
+    const attrs: Record<string, string> = {};
+    const props: Record<string, string> = {};
+    const mockTarget = {
+      setAttribute(k: string, v: string) {
+        attrs[k] = v;
+      },
+      style: {
+        setProperty(k: string, v: string) {
+          props[k] = v;
+        },
+      },
+    };
+    const custom = defineTheme({
+      name: 'neon-test',
+      label: 'Neon Test',
+      palette: debugNeonPalette,
+      modes: debugTheme.modes,
+    });
+    const defaultVars = applyTheme(mockTarget, 'solarized');
+    expect(attrs['data-theme']).toBe('solarized');
+    expect(attrs['data-color-mode']).toBe('light');
+    expect(props['color-scheme']).toBe('light');
+    expect(defaultVars['--theme-background']).toBe('#fdf6e3');
+    const customVars = applyTheme(mockTarget, custom, 'dark');
+    expect(attrs['data-theme']).toBe('neon-test');
+    expect(attrs['data-color-mode']).toBe('dark');
+    expect(props['color-scheme']).toBe('dark');
+    expect(props['--theme-primary']).toBe('#39ff14');
+    expect(customVars['--theme-background']).toBe('#0a001a');
+    expect(THEMES.solarized).toBe(solarizedTheme);
+    expect(THEMES.debug).toBe(debugTheme);
+    expect(STANDARD_SEMANTIC_TOKENS.length).toBe(45);
+    expect(solarizedPalette.base3).toBe('#fdf6e3');
+    expect(debugNeonPalette.neonLime).toBe('#39ff14');
     expect(isSupportedLocale('fr')).toBe(true);
     expect(resolveLocale('unknown')).toBe('en');
     expect(resolveLocale('fr')).toBe('fr');
@@ -37,7 +115,9 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(A11Y_STRINGS.fr.errorTitle).toBe('Erreur');
     expect(md3Breakpoints.sm).toBe('600px');
     expect(md3Tokens.radii.medium.value).toBe('12px');
-    expect(md3SemanticTokens.colors.primary.value.base).toBe('#859900');
+    expect(md3SemanticTokens.colors.primary.value.base).toBe(
+      'var(--theme-primary)'
+    );
     expect(md3Recipes.surfaceCard.className).toBe('md3-surface-card');
   });
 
@@ -45,19 +125,21 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     const result = validateLibraryExports();
     expect(result.errors).toEqual([]);
     expect(result.moduleCount).toBeGreaterThanOrEqual(4);
-    expect(result.exportedSymbolCount).toBeGreaterThanOrEqual(15);
+    expect(result.exportedSymbolCount).toBeGreaterThanOrEqual(20);
   });
 
   it('identifies ignored library module paths vs public implementation modules', () => {
     expect(isIgnoredLibraryModule('src/index.ts')).toBe(true);
     expect(
-      isIgnoredLibraryModule('src/components/error-boundary.stories.tsx')
+      isIgnoredLibraryModule(
+        'src/components/organisms/error-boundary.stories.tsx'
+      )
     ).toBe(true);
     expect(isIgnoredLibraryModule('src/components/Button.test.tsx')).toBe(true);
     expect(isIgnoredLibraryModule('src/types/material-web.d.ts')).toBe(true);
-    expect(isIgnoredLibraryModule('src/components/error-boundary.tsx')).toBe(
-      false
-    );
+    expect(
+      isIgnoredLibraryModule('src/components/organisms/error-boundary.tsx')
+    ).toBe(false);
     expect(isIgnoredLibraryModule('src/tokens/md3.ts')).toBe(false);
   });
 

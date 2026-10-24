@@ -2,7 +2,17 @@ import { createServer, type Server } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import {
+  getThemePaletteHexes,
+  toThemeCssVariables,
+} from '../../src/theme/theme-engine.ts';
+import {
+  THEME_MODES,
+  THEME_NAMES,
+  type ThemeMode,
+  type ThemeName,
+} from '../../src/tokens/md3.ts';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -13,6 +23,30 @@ const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
 };
+
+interface StorybookIndexEntry {
+  readonly id: string;
+  readonly type: string;
+  readonly title: string;
+  readonly name: string;
+}
+
+const THEME_MODE_COMBINATIONS: ReadonlyArray<{
+  readonly theme: ThemeName;
+  readonly mode: ThemeMode;
+}> = THEME_NAMES.flatMap((theme) =>
+  THEME_MODES.map((mode) => ({ theme, mode }))
+);
+
+function getAllStorybookStories(staticDir: string): StorybookIndexEntry[] {
+  const indexJsonPath = resolve(staticDir, 'index.json');
+  const raw = JSON.parse(readFileSync(indexJsonPath, 'utf-8')) as {
+    readonly entries?: Readonly<Record<string, StorybookIndexEntry>>;
+  };
+  return Object.values(raw.entries ?? {}).filter(
+    (entry) => entry.type === 'story'
+  );
+}
 
 function resolveStaticFilePath(
   normalizedRoot: string,
@@ -55,7 +89,120 @@ function startStaticServer(rootDir: string): Promise<{
   });
 }
 
-test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA Gates', () => {
+async function auditStoryPaletteAndContrast(
+  page: Page,
+  storyId: string,
+  target: { readonly theme: ThemeName; readonly mode: ThemeMode }
+): Promise<string[]> {
+  const allowedHexes = getThemePaletteHexes(target.theme).map((h) =>
+    h.toLowerCase()
+  );
+  const cssVars = toThemeCssVariables(target.theme, target.mode);
+  return page.evaluate(
+    ({
+      activeTheme,
+      activeMode,
+      allowedPalette,
+      themeVars,
+      currentStoryId,
+    }) => {
+      document.documentElement.dataset.theme = activeTheme;
+      document.documentElement.dataset.colorMode = activeMode;
+      document.documentElement.style.setProperty('color-scheme', activeMode);
+      for (const [k, v] of Object.entries(themeVars)) {
+        document.documentElement.style.setProperty(k, v);
+      }
+      const allowedSet = new Set(allowedPalette);
+
+      const toHexByte = (n: number): string =>
+        Math.max(0, Math.min(255, Math.round(n)))
+          .toString(16)
+          .padStart(2, '0');
+
+      const parseNumericChannels = (
+        nums: number[],
+        scale: number
+      ): string | null => {
+        if (nums.length < 3) return null;
+        if (nums.length >= 4 && nums[3] === 0) return null;
+        return `#${toHexByte(nums[0] * scale)}${toHexByte(nums[1] * scale)}${toHexByte(nums[2] * scale)}`;
+      };
+
+      const parseComputedColorToHex = (raw: string): string | null => {
+        const val = raw.trim().toLowerCase();
+        if (!val || val === 'none' || val === 'transparent') return null;
+        const nums = (val.match(/[\d.]+/g) ?? []).map(Number);
+        if (val.startsWith('rgb')) return parseNumericChannels(nums, 1);
+        if (val.startsWith('color(srgb')) {
+          return parseNumericChannels(nums, 255);
+        }
+        return val;
+      };
+
+      const collectElements = (root: ParentNode): Element[] => {
+        const result: Element[] = [];
+        for (const el of Array.from(root.querySelectorAll('*'))) {
+          result.push(el);
+          if (el.shadowRoot) result.push(...collectElements(el.shadowRoot));
+        }
+        return result;
+      };
+
+      const getElementColorEntries = (
+        el: Element
+      ): Array<[string, string | null]> => {
+        const style = globalThis.getComputedStyle(el);
+        const entries: Array<[string, string]> = [
+          ['color', style.color],
+          ['backgroundColor', style.backgroundColor],
+        ];
+        if (style.borderTopStyle !== 'none' && style.borderTopWidth !== '0px') {
+          entries.push(['borderTopColor', style.borderTopColor]);
+        }
+        if (el instanceof SVGElement) {
+          entries.push(['fill', style.fill], ['stroke', style.stroke]);
+        }
+        return entries.map(([k, v]) => [k, parseComputedColorToHex(v)]);
+      };
+
+      const formatViolation = (
+        tag: string,
+        propName: string,
+        hex: string | null
+      ): string | null => {
+        if (!hex || allowedSet.has(hex)) return null;
+        const kind =
+          hex === '#ffffff' || hex === '#000000'
+            ? 'Forbidden pure white/black'
+            : 'Non-theme color';
+        return `[${currentStoryId}][${activeTheme}:${activeMode}] ${kind} ${hex} on <${tag}>.${propName}`;
+      };
+
+      const rootEl = document.querySelector('#storybook-root');
+      const allElements = [
+        document.documentElement,
+        document.body,
+        ...(rootEl ? collectElements(rootEl) : []),
+      ];
+
+      return allElements.flatMap((el) => {
+        const tag = el.tagName.toLowerCase();
+        return getElementColorEntries(el)
+          .map(([propName, hex]) => formatViolation(tag, propName, hex))
+          .filter((msg): msg is string => Boolean(msg));
+      });
+    },
+    {
+      activeTheme: target.theme,
+      activeMode: target.mode,
+      allowedPalette: allowedHexes,
+      themeVars: cssVars,
+      currentStoryId: storyId,
+    }
+  );
+}
+
+test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palette Gates', () => {
   test('emits ESM library bundle, CSS stylesheet, and TypeScript declarations into dist/', () => {
     const distDir = resolve(process.cwd(), 'dist');
     expect(existsSync(resolve(distDir, 'index.js'))).toBe(true);
@@ -63,36 +210,37 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA Gates', () =>
     expect(existsSync(resolve(distDir, 'index.d.ts'))).toBe(true);
   });
 
-  test('renders ErrorBoundaryView stories in Storybook with zero axe WCAG 2.2 AA accessibility violations', async ({
+  test('verifies all Storybook stories across debug and solarized themes (light and dark modes) for WCAG 2.2 AA contrast and zero non-theme or pure white/black colors', async ({
     page,
   }) => {
     const staticDir = resolve(process.cwd(), 'storybook-static');
+    const stories = getAllStorybookStories(staticDir);
+    expect(stories.length).toBeGreaterThanOrEqual(7);
+
     const { server, baseUrl } = await startStaticServer(staticDir);
 
     try {
-      await page.goto(
-        `${baseUrl}/iframe.html?id=components-errorboundaryview--component-error&viewMode=story`
-      );
-      await expect(page.locator('#storybook-root h1')).toContainText('Error');
+      for (const story of stories) {
+        for (const target of THEME_MODE_COMBINATIONS) {
+          await page.goto(
+            `${baseUrl}/iframe.html?id=${story.id}&viewMode=story&theme=${target.theme}&mode=${target.mode}&globals=theme:${target.theme};colorMode:${target.mode}`
+          );
+          await expect(page.locator('#storybook-root')).toBeAttached();
 
-      const enScanResults = await new AxeBuilder({ page })
-        .include('#storybook-root')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
+          const paletteViolations = await auditStoryPaletteAndContrast(
+            page,
+            story.id,
+            target
+          );
+          expect(paletteViolations).toEqual([]);
 
-      expect(enScanResults.violations).toEqual([]);
-
-      await page.goto(
-        `${baseUrl}/iframe.html?id=components-errorboundaryview--root-error-french&viewMode=story`
-      );
-      await expect(page.locator('#storybook-root h1')).toContainText('Erreur');
-
-      const frScanResults = await new AxeBuilder({ page })
-        .include('#storybook-root')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-
-      expect(frScanResults.violations).toEqual([]);
+          const axeResults = await new AxeBuilder({ page })
+            .include('#storybook-root')
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(axeResults.violations).toEqual([]);
+        }
+      }
     } finally {
       server.close();
     }

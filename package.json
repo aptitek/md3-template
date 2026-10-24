@@ -435,7 +435,7 @@
         "!src/types/**",
         "!src/tokens/**",
         "!src/index.ts",
-        "tests/unit/{a11y-enforcement,error-boundary,exports}.test.{ts,tsx}",
+        "tests/unit/{a11y-enforcement,error-boundary,exports,switch}.test.{ts,tsx}",
         "stryker.config.mjs",
         "vite.config.ts",
         "tsconfig.json",

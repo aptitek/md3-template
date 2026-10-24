@@ -34,6 +34,7 @@ function findSourceFiles(dir: string): string[] {
 export const EXPLICIT_COMPANIONS: Readonly<Record<string, readonly string[]>> =
   {
     'src/index.ts': ['tests/unit/exports.test.ts'],
+    'src/theme/theme-engine.ts': ['tests/unit/md3-tokens.test.ts'],
     'src/tokens/md3.ts': ['tests/unit/md3-tokens.test.ts'],
     'src/i18n/locales.ts': ['tests/unit/a11y-enforcement.test.ts'],
     'src/i18n/strings.ts': ['tests/unit/a11y-enforcement.test.ts'],

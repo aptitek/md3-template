@@ -6,6 +6,8 @@ import type { Rule } from 'eslint';
 export interface EstreeAstNode {
   readonly type: string;
   readonly name?: string | EstreeAstNode;
+  readonly id?: EstreeAstNode;
+  readonly init?: EstreeAstNode;
   readonly value?: unknown;
   readonly key?: EstreeAstNode;
   readonly expression?: EstreeAstNode;
@@ -40,6 +42,29 @@ export interface PropTarget {
   readonly val: unknown;
   readonly targetNode: EstreeAstNode;
 }
+
+export const SOLARIZED_HEX_COLORS: ReadonlySet<string> = new Set(
+  '#002b36,#073642,#586e75,#657b83,#839496,#93a1a1,#eee8d5,#fdf6e3,#b58900,#cb4b16,#dc322f,#d33682,#6c71c4,#268bd2,#2aa198,#859900'.split(
+    ','
+  )
+);
+
+export const DEBUG_NEON_HEX_COLORS: ReadonlySet<string> = new Set(
+  '#0a001a,#140033,#1f004d,#2d006b,#39ff14,#00f5ff,#fff01f,#ff2a85,#ff5f1f,#ff66cc,#00ffcc,#ccff00'.split(
+    ','
+  )
+);
+
+export const STANDARD_SEMANTIC_COLOR_TOKENS: readonly string[] =
+  'primary,onPrimary,primaryContainer,onPrimaryContainer,secondary,onSecondary,secondaryContainer,onSecondaryContainer,tertiary,onTertiary,tertiaryContainer,onTertiaryContainer,error,onError,errorContainer,onErrorContainer,warning,onWarning,warningContainer,onWarningContainer,info,onInfo,infoContainer,onInfoContainer,surface,onSurface,surfaceVariant,onSurfaceVariant,surfaceDim,surfaceBright,surfaceContainerLowest,surfaceContainerLow,surfaceContainer,surfaceContainerHigh,surfaceContainerHighest,outline,outlineVariant,shadow,scrim,inverseSurface,inverseOnSurface,inversePrimary,background,onBackground,surfaceTint'.split(
+    ','
+  );
+
+export const REQUIRED_THEME_CONDITIONS: readonly string[] = [
+  'base',
+  '_light',
+  '_dark',
+];
 
 export function getPropertyKeyName(node: EstreeAstNode): string {
   const key = node.key;
@@ -139,6 +164,10 @@ export const MD3_COLOR_PAIRINGS: Readonly<Record<string, readonly string[]>> = {
   tertiaryContainer: ['onTertiaryContainer'],
   error: ['onError'],
   errorContainer: ['onErrorContainer'],
+  warning: ['onWarning'],
+  warningContainer: ['onWarningContainer'],
+  info: ['onInfo'],
+  infoContainer: ['onInfoContainer'],
   background: ['onBackground'],
   surface: ['onSurface', 'onSurfaceVariant'],
   surfaceDim: ['onSurface', 'onSurfaceVariant'],

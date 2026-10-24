@@ -7,6 +7,7 @@
 import type { ESLint } from 'eslint';
 import {
   ALLOWED_COLOR_IDS,
+  checkExhaustiveCssRule,
   checkRuleSelectors,
   checkThemeChildNode,
   COLOR_FUNCS,
@@ -15,6 +16,7 @@ import {
   type CssRuleContext,
   getDeclarationValueChildren,
   getNodeName,
+  isAllowedPaletteHexDeclaration,
   isColorProperty,
   isOverrideSelector,
   isUniversalSelector,
@@ -24,12 +26,6 @@ const TRANSITION_PROPS: ReadonlySet<string> = new Set([
   'transition',
   'transition-property',
 ]);
-
-function hasAllIdentifier(node: CssAstNode): boolean {
-  return getDeclarationValueChildren(node).some(
-    (c) => c.type === 'Identifier' && getNodeName(c).toLowerCase() === 'all'
-  );
-}
 
 function checkTransitionDeclaration(
   node: CssAstNode,
@@ -41,9 +37,10 @@ function checkTransitionDeclaration(
     if (currentRuleIsUniversal) {
       context.report({ node, messageId: 'noUniversalTransition' });
     }
-    if (hasAllIdentifier(node)) {
-      context.report({ node, messageId: 'noTransitionAll' });
-    }
+    const hasAll = getDeclarationValueChildren(node).some(
+      (c) => c.type === 'Identifier' && getNodeName(c).toLowerCase() === 'all'
+    );
+    if (hasAll) context.report({ node, messageId: 'noTransitionAll' });
     return;
   }
   if (prop === 'animation' && currentRuleIsUniversal) {
@@ -51,11 +48,39 @@ function checkTransitionDeclaration(
   }
 }
 
+function reportRawColor(
+  ctx: CssRuleContext,
+  node: CssAstNode,
+  value: string
+): void {
+  ctx.report({ node, messageId: 'noRawColor', data: { value } });
+}
+
+function checkCustomPropertyRawColor(
+  node: CssAstNode,
+  prop: string,
+  context: CssRuleContext
+): void {
+  const rawText = node.value
+    ? context.sourceCode.getText(node.value as object).trim()
+    : '';
+  const hexMatch = /#[0-9a-fA-F]{3,8}\b/.exec(rawText);
+  if (hexMatch && !isAllowedPaletteHexDeclaration(prop, hexMatch[0])) {
+    reportRawColor(context, node, hexMatch[0]);
+  }
+  const fnMatch = /\b(rgba?|hsla?|oklch|lab|lch)\s*\(/i.exec(rawText);
+  if (fnMatch) reportRawColor(context, node, `${fnMatch[1]}(...)`);
+}
+
 function checkRawColorDeclaration(
   node: CssAstNode,
   context: CssRuleContext
 ): void {
   const prop = node.property?.toLowerCase() ?? '';
+  if (prop.startsWith('--')) {
+    checkCustomPropertyRawColor(node, prop, context);
+    return;
+  }
   if (!COLOR_PROPS.has(prop)) return;
   for (const child of getDeclarationValueChildren(node)) {
     const idName = getNodeName(child);
@@ -63,199 +88,173 @@ function checkRawColorDeclaration(
       child.type === 'Identifier' &&
       !ALLOWED_COLOR_IDS.has(idName.toLowerCase())
     ) {
-      context.report({
-        node: child,
-        messageId: 'noRawColor',
-        data: { value: idName },
-      });
+      reportRawColor(context, child, idName);
     }
   }
+}
+
+function defineCssRule(
+  messages: Readonly<Record<string, string>>,
+  create: (
+    context: CssRuleContext
+  ) => Readonly<Record<string, (node: CssAstNode) => void>>
+) {
+  return { meta: { type: 'problem', messages }, create };
 }
 
 export const cssTokensPlugin = {
   meta: { name: 'eslint-plugin-css-tokens' },
   rules: {
-    'no-unscoped-component-override': {
-      meta: {
-        type: 'problem',
-        messages: {
-          unscopedComponent:
-            'Direct override of native component "<{{name}}>" is forbidden. Let native MD3 styles shine through, or scope with "[data-override]" or ".override-*".',
-          unscopedPart:
-            'Direct override of component shadow part "::part({{name}})" is forbidden. Scope with "[data-override]" or ".override-*".',
+    'no-unscoped-component-override': defineCssRule(
+      {
+        unscopedComponent:
+          'Direct override of native component "<{{name}}>" is forbidden. Let native MD3 styles shine through, or scope with "[data-override]" or ".override-*".',
+        unscopedPart:
+          'Direct override of component shadow part "::part({{name}})" is forbidden. Scope with "[data-override]" or ".override-*".',
+      },
+      (context) => ({
+        Rule: (node) => checkRuleSelectors(node, context),
+      })
+    ),
+    'no-scoped-important': defineCssRule(
+      {
+        noImportant:
+          'Anti-pattern "!important" is forbidden. Component styles must shine through without brute-force overrides. Overrides must be explicitly scoped via "[data-override]" or ".override-*".',
+      },
+      (context) => ({
+        Rule(node) {
+          if (node.prelude?.children?.some(isOverrideSelector)) return;
+          for (const d of node.block?.children ?? []) {
+            if (d.important)
+              context.report({ node: d, messageId: 'noImportant' });
+          }
         },
+      })
+    ),
+    'no-raw-colors': defineCssRule(
+      {
+        noRawColor:
+          'Raw color "{{value}}" detected in CSS. Use canonical Solarized/Neon palette variables or semantic design tokens (var(--...)) instead.',
       },
-      create(context: CssRuleContext) {
-        return {
-          Rule(node: CssAstNode) {
-            checkRuleSelectors(node, context);
-          },
-        };
-      },
-    },
-    'no-scoped-important': {
-      meta: {
-        type: 'problem',
-        messages: {
-          noImportant:
-            'Anti-pattern "!important" is forbidden. Component styles must shine through without brute-force overrides. Overrides must be explicitly scoped via "[data-override]" or ".override-*".',
+      (context) => ({
+        Declaration: (node) => checkRawColorDeclaration(node, context),
+        Hash(node) {
+          const val = typeof node.value === 'string' ? node.value : '';
+          reportRawColor(context, node, `#${val}`);
         },
-      },
-      create(context: CssRuleContext) {
-        let currentRuleHasOverride = false;
-        return {
-          Rule(node: CssAstNode) {
-            currentRuleHasOverride =
-              node.prelude?.children?.some(isOverrideSelector) ?? false;
-          },
-          'Rule:exit'() {
-            currentRuleHasOverride = false;
-          },
-          Declaration(node: CssAstNode) {
-            if (node.important && !currentRuleHasOverride) {
-              context.report({ node, messageId: 'noImportant' });
-            }
-          },
-        };
-      },
-    },
-    'no-raw-colors': {
-      meta: {
-        type: 'problem',
-        messages: {
-          noRawColor:
-            'Raw color "{{value}}" detected in CSS. Use design tokens or CSS custom properties (var(--...)) instead.',
+        Function(node) {
+          const fnName = getNodeName(node);
+          if (COLOR_FUNCS.has(fnName.toLowerCase())) {
+            reportRawColor(context, node, `${fnName}(...)`);
+          }
         },
+      })
+    ),
+    'no-unperformant-transitions': defineCssRule(
+      {
+        noTransitionAll:
+          'Anti-pattern "transition: all" detected. Explicitly list animated properties (e.g. opacity, transform) to prevent layout thrashing.',
+        noUniversalTransition:
+          'Universal selector "*" cannot have transitions or animations. This degrades rendering performance and triggers layout thrashing.',
       },
-      create(context: CssRuleContext) {
-        return {
-          Hash(node: CssAstNode) {
-            const val = typeof node.value === 'string' ? node.value : '';
+      (context) => ({
+        Rule(node) {
+          const isUniv =
+            node.prelude?.children?.some(isUniversalSelector) ?? false;
+          for (const d of node.block?.children ?? []) {
+            checkTransitionDeclaration(d, isUniv, context);
+          }
+        },
+      })
+    ),
+    'no-raw-font-family': defineCssRule(
+      {
+        noRawFont:
+          'Raw font-family "{{value}}" detected. Use design tokens (var(--font-family-*)) instead.',
+      },
+      (context) => ({
+        Declaration(node) {
+          const prop = node.property?.toLowerCase() ?? '';
+          if (prop !== 'font-family' || !node.value) return;
+          const text = context.sourceCode.getText(node.value as object).trim();
+          if (
+            !text.includes('var(') &&
+            !['inherit', 'initial', 'unset', 'system-ui'].includes(text)
+          ) {
             context.report({
               node,
-              messageId: 'noRawColor',
-              data: { value: `#${val}` },
+              messageId: 'noRawFont',
+              data: { value: text },
             });
-          },
-          Function(node: CssAstNode) {
-            const fnName = getNodeName(node);
-            if (COLOR_FUNCS.has(fnName.toLowerCase())) {
+          }
+        },
+      })
+    ),
+    'no-tailwind-directives': defineCssRule(
+      {
+        noTailwind:
+          'Tailwind directive "@{{name}}" is forbidden. This project enforces Panda CSS and Material Design 3 tokens.',
+        noTailwindImport:
+          'Importing Tailwind CSS is forbidden. This project enforces Panda CSS and Material Design 3 tokens.',
+      },
+      (context) => ({
+        Atrule(node) {
+          const name = getNodeName(node).toLowerCase();
+          if (name === 'theme' || name === 'apply') {
+            context.report({ node, messageId: 'noTailwind', data: { name } });
+          } else if (
+            name === 'import' &&
+            node.prelude &&
+            /tailwind/i.test(context.sourceCode.getText(node.prelude))
+          ) {
+            context.report({ node, messageId: 'noTailwindImport' });
+          }
+        },
+      })
+    ),
+    'enforce-theme': defineCssRule(
+      {
+        invalidThemeColor:
+          'Color "{{value}}" does not conform to the theme system. Use pure Solarized theme variables (var(--theme-*), var(--colors-*), var(--md-sys-color-*), var(--m3e-*)) or allowed keywords (transparent, currentColor, inherit).',
+        rawColorFallback:
+          'Raw color fallback "{{value}}" detected inside theme variable. Remove raw fallbacks to ensure 100% pure Solarized theme adherence.',
+      },
+      (context) => ({
+        Declaration(node) {
+          const prop = node.property?.toLowerCase();
+          if (!prop || !isColorProperty(prop)) return;
+          for (const child of getDeclarationValueChildren(node)) {
+            checkThemeChildNode(child, prop, context);
+          }
+        },
+      })
+    ),
+    'enforce-exhaustive-themes': defineCssRule(
+      {
+        missingThemeTokens:
+          'Theme selector "{{selector}}" is not exhaustive over standard semantic tokens. Missing: {{missing}}.',
+        missingThemeMode:
+          'Theme stylesheet is missing required theme mode definitions: {{modes}}.',
+      },
+      (context) => {
+        const seenModes = new Set<string>();
+        return {
+          Rule: (node) => checkExhaustiveCssRule(node, context, seenModes),
+          'StyleSheet:exit'(node) {
+            if (seenModes.size === 0) return;
+            const missing = ['solarized', 'debug', 'light', 'dark'].filter(
+              (m) => !seenModes.has(m)
+            );
+            if (missing.length > 0) {
               context.report({
                 node,
-                messageId: 'noRawColor',
-                data: { value: `${fnName}(...)` },
+                messageId: 'missingThemeMode',
+                data: { modes: missing.join(', ') },
               });
             }
           },
-          Declaration(node: CssAstNode) {
-            checkRawColorDeclaration(node, context);
-          },
         };
-      },
-    },
-    'no-unperformant-transitions': {
-      meta: {
-        type: 'problem',
-        messages: {
-          noTransitionAll:
-            'Anti-pattern "transition: all" detected. Explicitly list animated properties (e.g. opacity, transform) to prevent layout thrashing.',
-          noUniversalTransition:
-            'Universal selector "*" cannot have transitions or animations. This degrades rendering performance and triggers layout thrashing.',
-        },
-      },
-      create(context: CssRuleContext) {
-        let currentRuleIsUniversal = false;
-        return {
-          Rule(node: CssAstNode) {
-            currentRuleIsUniversal =
-              node.prelude?.children?.some(isUniversalSelector) ?? false;
-          },
-          'Rule:exit'() {
-            currentRuleIsUniversal = false;
-          },
-          Declaration(node: CssAstNode) {
-            checkTransitionDeclaration(node, currentRuleIsUniversal, context);
-          },
-        };
-      },
-    },
-    'no-raw-font-family': {
-      meta: {
-        type: 'problem',
-        messages: {
-          noRawFont:
-            'Raw font-family "{{value}}" detected. Use design tokens (var(--font-family-*)) instead.',
-        },
-      },
-      create(context: CssRuleContext) {
-        return {
-          Declaration(node: CssAstNode) {
-            const prop = node.property?.toLowerCase() ?? '';
-            if (prop !== 'font-family' || !node.value) return;
-            const text = context.sourceCode
-              .getText(node.value as object)
-              .trim();
-            if (
-              !text.includes('var(') &&
-              !['inherit', 'initial', 'unset', 'system-ui'].includes(text)
-            ) {
-              context.report({
-                node,
-                messageId: 'noRawFont',
-                data: { value: text },
-              });
-            }
-          },
-        };
-      },
-    },
-    'no-tailwind-directives': {
-      meta: {
-        type: 'problem',
-        messages: {
-          noTailwind:
-            'Tailwind directive "@{{name}}" is forbidden. This project enforces Panda CSS and Material Design 3 tokens.',
-          noTailwindImport:
-            'Importing Tailwind CSS is forbidden. This project enforces Panda CSS and Material Design 3 tokens.',
-        },
-      },
-      create(context: CssRuleContext) {
-        return {
-          Atrule(node: CssAstNode) {
-            const name = getNodeName(node).toLowerCase();
-            if (name === 'theme' || name === 'apply') {
-              context.report({ node, messageId: 'noTailwind', data: { name } });
-            } else if (name === 'import' && node.prelude) {
-              const text = context.sourceCode.getText(node.prelude);
-              if (/tailwind/i.test(text)) {
-                context.report({ node, messageId: 'noTailwindImport' });
-              }
-            }
-          },
-        };
-      },
-    },
-    'enforce-theme': {
-      meta: {
-        type: 'problem',
-        messages: {
-          invalidThemeColor:
-            'Color "{{value}}" does not conform to the theme system. Use pure Solarized theme variables (var(--theme-*), var(--colors-*), var(--md-sys-color-*), var(--m3e-*)) or allowed keywords (transparent, currentColor, inherit).',
-          rawColorFallback:
-            'Raw color fallback "{{value}}" detected inside theme variable. Remove raw fallbacks to ensure 100% pure Solarized theme adherence.',
-        },
-      },
-      create(context: CssRuleContext) {
-        return {
-          Declaration(node: CssAstNode) {
-            const prop = node.property?.toLowerCase();
-            if (!prop || !isColorProperty(prop)) return;
-            for (const child of getDeclarationValueChildren(node)) {
-              checkThemeChildNode(child, prop, context);
-            }
-          },
-        };
-      },
-    },
+      }
+    ),
   },
 } as unknown as ESLint.Plugin;

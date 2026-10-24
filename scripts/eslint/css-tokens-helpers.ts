@@ -1,6 +1,11 @@
 /**
  * Typed AST Helpers for Material Design 3 CSS Token & Native Preservation Plugin
  */
+import {
+  DEBUG_NEON_HEX_COLORS,
+  SOLARIZED_HEX_COLORS,
+  STANDARD_SEMANTIC_COLOR_TOKENS,
+} from './ast-helpers.ts';
 
 export interface CssAstNode {
   readonly type: string;
@@ -9,6 +14,7 @@ export interface CssAstNode {
   readonly property?: string;
   readonly important?: boolean;
   readonly prelude?: { readonly children?: readonly CssAstNode[] };
+  readonly block?: { readonly children?: readonly CssAstNode[] };
   readonly children?: readonly CssAstNode[];
 }
 
@@ -23,63 +29,22 @@ export interface CssRuleContext {
   }): void;
 }
 
-export const COLOR_FUNCS: ReadonlySet<string> = new Set([
-  'rgb',
-  'rgba',
-  'hsl',
-  'hsla',
-  'hwb',
-  'lab',
-  'lch',
-  'oklab',
-  'oklch',
-  'color',
-]);
+export const COLOR_FUNCS: ReadonlySet<string> = new Set(
+  'rgb,rgba,hsl,hsla,hwb,lab,lch,oklab,oklch,color'.split(',')
+);
 
-export const COLOR_PROPS: ReadonlySet<string> = new Set([
-  'color',
-  'background-color',
-  'border-color',
-  'outline-color',
-  'fill',
-  'stroke',
-]);
+export const COLOR_PROPS: ReadonlySet<string> = new Set(
+  'color,background-color,border-color,outline-color,fill,stroke'.split(',')
+);
 
-export const ALLOWED_COLOR_IDS: ReadonlySet<string> = new Set([
-  'transparent',
-  'currentcolor',
-  'inherit',
-  'initial',
-  'unset',
-  'none',
-]);
+export const ALLOWED_COLOR_IDS: ReadonlySet<string> = new Set(
+  'transparent,currentcolor,inherit,initial,unset,none'.split(',')
+);
 
-const THEME_TOKEN_PREFIXES: readonly string[] = [
-  '--theme-',
-  '--colors-',
-  '--md-sys-color-',
-  '--m3e-',
-  '--fancy-switch-',
-  '--switch-',
-  '--vertical-nav-bar-',
-  '--vertical-app-bar-',
-  '--map-pin-',
-  '--ticker-',
-  '--print-page-',
-  '--shape-',
-  '--number-picker-',
-  '--email-field-',
-  '--segmented-chip-',
-  '--pill-chip-',
-  '--hold-button-',
-  '--hold-',
-  '--mesh-',
-  '--holo-',
-  '--aurora-',
-  '--color-',
-  '--social-',
-  '--shadows-',
-];
+const THEME_TOKEN_PREFIXES: readonly string[] =
+  '--theme-,--colors-,--md-sys-color-,--m3e-,--fancy-switch-,--switch-,--vertical-nav-bar-,--vertical-app-bar-,--map-pin-,--ticker-,--print-page-,--shape-,--number-picker-,--email-field-,--segmented-chip-,--pill-chip-,--hold-button-,--hold-,--mesh-,--holo-,--aurora-,--color-,--social-,--shadows-'.split(
+    ','
+  );
 
 export function getNodeName(node: CssAstNode): string {
   if (typeof node.name === 'string') return node.name;
@@ -87,17 +52,16 @@ export function getNodeName(node: CssAstNode): string {
 }
 
 function isOverrideSelectorChild(child: CssAstNode): boolean {
+  const n = getNodeName(child);
   if (child.type === 'ClassSelector') {
-    const n = getNodeName(child);
     return (
       n === 'override' || n.startsWith('override-') || n.endsWith('-override')
     );
   }
-  if (child.type === 'AttributeSelector') {
-    const attr = getNodeName(child);
-    return attr === 'data-override' || attr === 'override';
-  }
-  return false;
+  return (
+    child.type === 'AttributeSelector' &&
+    (n === 'data-override' || n === 'override')
+  );
 }
 
 export function isOverrideSelector(selector?: CssAstNode): boolean {
@@ -116,17 +80,12 @@ function checkSelectorChild(child: CssAstNode, context: CssRuleContext): void {
       messageId: 'unscopedComponent',
       data: { name: childName },
     });
-    return;
-  }
-  if (child.type === 'PseudoElementSelector' && childName === 'part') {
+  } else if (child.type === 'PseudoElementSelector' && childName === 'part') {
     const firstArg = child.children?.[0];
-    const rawPart =
-      typeof firstArg?.value === 'string' ? firstArg.value : 'unknown';
-    context.report({
-      node: child,
-      messageId: 'unscopedPart',
-      data: { name: rawPart.trim() },
-    });
+    const name = (
+      typeof firstArg?.value === 'string' ? firstArg.value : 'unknown'
+    ).trim();
+    context.report({ node: child, messageId: 'unscopedPart', data: { name } });
   }
 }
 
@@ -134,19 +93,18 @@ export function checkRuleSelectors(
   node: CssAstNode,
   context: CssRuleContext
 ): void {
-  for (const selector of node.prelude?.children ?? []) {
-    if (selector.type !== 'Selector' || isOverrideSelector(selector)) continue;
-    for (const child of selector.children ?? []) {
-      checkSelectorChild(child, context);
+  for (const s of node.prelude?.children ?? []) {
+    if (s.type === 'Selector' && !isOverrideSelector(s)) {
+      for (const c of s.children ?? []) checkSelectorChild(c, context);
     }
   }
 }
 
 export function isUniversalSelector(selector: CssAstNode): boolean {
-  return (
+  return Boolean(
     selector.children?.some(
       (c) => c.type === 'TypeSelector' && getNodeName(c) === '*'
-    ) ?? false
+    )
   );
 }
 
@@ -168,28 +126,21 @@ export function isColorProperty(prop: string): boolean {
 export function getDeclarationValueChildren(
   node: CssAstNode
 ): readonly CssAstNode[] {
-  if (node.value && typeof node.value === 'object' && node.value.children) {
-    return node.value.children;
-  }
-  return [];
+  return node.value && typeof node.value === 'object' && node.value.children
+    ? node.value.children
+    : [];
 }
 
 function parseCssVarText(
   varText: string
 ): { readonly varName: string; readonly fallback: string } | null {
-  const trimmed = varText.trim();
-  if (!trimmed.startsWith('var(') || !trimmed.endsWith(')')) return null;
-  const inner = trimmed.slice(4, -1).trim();
-  const commaIdx = inner.indexOf(',');
-  const varName = (commaIdx === -1 ? inner : inner.slice(0, commaIdx)).trim();
-  const fallback = commaIdx === -1 ? '' : inner.slice(commaIdx + 1).trim();
-  return varName.startsWith('--') ? { varName, fallback } : null;
-}
-
-function isRawFallbackColor(fallback: string): boolean {
-  return Boolean(
-    fallback && (fallback.startsWith('#') || /^(rgb|hsl)/i.test(fallback))
-  );
+  const t = varText.trim();
+  if (!t.startsWith('var(') || !t.endsWith(')')) return null;
+  const [rawVar = '', ...rest] = t.slice(4, -1).split(',');
+  const varName = rawVar.trim();
+  return varName.startsWith('--')
+    ? { varName, fallback: rest.join(',').trim() }
+    : null;
 }
 
 function reportVarViolations(
@@ -199,16 +150,20 @@ function reportVarViolations(
 ): void {
   const parsed = parseCssVarText(context.sourceCode.getText(child));
   if (!parsed) return;
-
-  const isStrictColor = COLOR_PROPS.has(prop) || prop.endsWith('-color');
-  if (!isThemeTokenVar(parsed.varName) && isStrictColor) {
+  if (
+    !isThemeTokenVar(parsed.varName) &&
+    (COLOR_PROPS.has(prop) || prop.endsWith('-color'))
+  ) {
     context.report({
       node: child,
       messageId: 'invalidThemeColor',
       data: { value: parsed.varName },
     });
   }
-  if (isRawFallbackColor(parsed.fallback)) {
+  if (
+    parsed.fallback &&
+    (parsed.fallback.startsWith('#') || /^(rgb|hsl)/i.test(parsed.fallback))
+  ) {
     context.report({
       node: child,
       messageId: 'rawColorFallback',
@@ -217,22 +172,19 @@ function reportVarViolations(
   }
 }
 
-export function checkThemeFunctionNode(
+function checkThemeFunctionNode(
   child: CssAstNode,
   prop: string,
   context: CssRuleContext
 ): void {
   const rawName = getNodeName(child);
-  const funcName = rawName.toLowerCase();
-  if (COLOR_FUNCS.has(funcName)) {
+  if (COLOR_FUNCS.has(rawName.toLowerCase())) {
     context.report({
       node: child,
       messageId: 'invalidThemeColor',
       data: { value: `${rawName}(...)` },
     });
-    return;
-  }
-  if (funcName === 'var') {
+  } else if (rawName.toLowerCase() === 'var') {
     reportVarViolations(child, prop, context);
   }
 }
@@ -243,11 +195,11 @@ export function checkThemeChildNode(
   context: CssRuleContext
 ): void {
   if (child.type === 'Hash') {
-    const hashVal = typeof child.value === 'string' ? child.value : '';
+    const val = typeof child.value === 'string' ? child.value : '';
     context.report({
       node: child,
       messageId: 'invalidThemeColor',
-      data: { value: `#${hashVal}` },
+      data: { value: `#${val}` },
     });
     return;
   }
@@ -255,17 +207,74 @@ export function checkThemeChildNode(
     checkThemeFunctionNode(child, prop, context);
     return;
   }
-  if (child.type === 'Identifier') {
-    const rawName = getNodeName(child);
-    if (
-      COLOR_PROPS.has(prop) &&
-      !ALLOWED_COLOR_IDS.has(rawName.toLowerCase())
-    ) {
+  const rawName = getNodeName(child);
+  if (
+    child.type === 'Identifier' &&
+    COLOR_PROPS.has(prop) &&
+    !ALLOWED_COLOR_IDS.has(rawName.toLowerCase())
+  ) {
+    context.report({
+      node: child,
+      messageId: 'invalidThemeColor',
+      data: { value: rawName },
+    });
+  }
+}
+
+export const STANDARD_THEME_TOKEN_SUFFIXES: readonly string[] =
+  STANDARD_SEMANTIC_COLOR_TOKENS.map((token) =>
+    token.replaceAll(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`)
+  );
+
+const CANONICAL_SOLARIZED_VARS: ReadonlySet<string> = new Set(
+  '--colors-base03,--colors-base02,--colors-base01,--colors-base00,--colors-base0,--colors-base1,--colors-base2,--colors-base3,--colors-yellow,--colors-orange,--colors-red,--colors-magenta,--colors-violet,--colors-blue,--colors-cyan,--colors-green'.split(
+    ','
+  )
+);
+
+export function isAllowedPaletteHexDeclaration(
+  prop: string,
+  hexWithHash: string
+): boolean {
+  const hex = hexWithHash.toLowerCase();
+  if (CANONICAL_SOLARIZED_VARS.has(prop)) return SOLARIZED_HEX_COLORS.has(hex);
+  return prop.startsWith('--colors-neon-') && DEBUG_NEON_HEX_COLORS.has(hex);
+}
+
+export function checkExhaustiveCssRule(
+  node: CssAstNode,
+  context: CssRuleContext,
+  seenModes: Set<string>
+): void {
+  const selector = node.prelude
+    ? context.sourceCode.getText(node.prelude).trim()
+    : ':root';
+  const props = new Set(
+    (node.block?.children ?? [])
+      .map((decl) => decl.property?.toLowerCase() ?? '')
+      .filter(Boolean)
+  );
+  if ([...props].some((p) => p.startsWith('--theme-'))) {
+    recordSeenThemeModes(selector, seenModes);
+  }
+  for (const prefix of ['--theme-', '--md-sys-color-']) {
+    if (![...props].some((p) => p.startsWith(prefix))) continue;
+    const missing = STANDARD_THEME_TOKEN_SUFFIXES.map(
+      (s) => `${prefix}${s}`
+    ).filter((token) => !props.has(token));
+    if (missing.length > 0) {
       context.report({
-        node: child,
-        messageId: 'invalidThemeColor',
-        data: { value: rawName },
+        node,
+        messageId: 'missingThemeTokens',
+        data: { selector, missing: missing.slice(0, 5).join(', ') },
       });
     }
+  }
+}
+
+function recordSeenThemeModes(selector: string, seenModes: Set<string>): void {
+  seenModes.add('any');
+  for (const key of ['solarized', 'debug', 'light', 'dark']) {
+    if (selector.includes(key)) seenModes.add(key);
   }
 }

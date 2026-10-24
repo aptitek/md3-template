@@ -1,16 +1,57 @@
 /**
- * Material Design 3 Design System Tokens
- * Mathematical definitions for MD3 color roles, motion physics, elevation lattices, and spacing.
- * Calibrated strictly to Solarized color harmonies with zero pure white/black or M3e fallbacks.
+ * Material Design 3 Design System Tokens & Theme-Agnostic Semantic Variable Bridges
+ *
+ * Defines canonical palettes (Solarized 16 and Bright Neon Debug), standard MD3 + severity
+ * semantic token names, and theme-agnostic CSS variable bridges (`var(--theme-*)`) so that
+ * components are never hardcoded to a single theme palette.
  */
 
-export const md3Breakpoints = {
-  sm: '600px',
-  md: '840px',
-  lg: '1200px',
-  xl: '1600px',
-  '2xl': '1920px',
+export const solarizedPalette = {
+  base03: '#002b36',
+  base02: '#073642',
+  base01: '#586e75',
+  base00: '#657b83',
+  base0: '#839496',
+  base1: '#93a1a1',
+  base2: '#eee8d5',
+  base3: '#fdf6e3',
+  yellow: '#b58900',
+  orange: '#cb4b16',
+  red: '#dc322f',
+  magenta: '#d33682',
+  violet: '#6c71c4',
+  blue: '#268bd2',
+  cyan: '#2aa198',
+  green: '#859900',
 } as const;
+
+export const debugNeonPalette = {
+  neonVoid: '#0a001a',
+  neonAbyss: '#140033',
+  neonIndigo: '#1f004d',
+  neonViolet: '#2d006b',
+  neonLime: '#39ff14',
+  neonCyan: '#00f5ff',
+  neonYellow: '#fff01f',
+  neonMagenta: '#ff2a85',
+  neonOrange: '#ff5f1f',
+  neonPink: '#ff66cc',
+  neonAqua: '#00ffcc',
+  neonLaser: '#ccff00',
+} as const;
+
+export type SolarizedColorHex =
+  (typeof solarizedPalette)[keyof typeof solarizedPalette];
+export type DebugNeonColorHex =
+  (typeof debugNeonPalette)[keyof typeof debugNeonPalette];
+
+export const THEME_NAMES = ['solarized', 'debug'] as const;
+export type ThemeName = (typeof THEME_NAMES)[number];
+export const THEME_MODES = ['light', 'dark'] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];
+export const DEFAULT_THEME: ThemeName = 'solarized';
+export const DEFAULT_THEME_MODE: ThemeMode = 'light';
+export type HexPalette = Readonly<Record<string, string>>;
 
 export const md3Tokens = {
   radii: {
@@ -22,29 +63,27 @@ export const md3Tokens = {
     extraLarge: { value: '28px' },
     full: { value: '9999px' },
   },
+  borders: {
+    none: { value: 'none' },
+    thin: { value: '1px solid' },
+    thick: { value: '2px solid' },
+  },
   borderWidths: {
     none: { value: '0px' },
     thin: { value: '1px' },
-    medium: { value: '2px' },
-    thick: { value: '3px' },
-    heavy: { value: '4px' },
+    thick: { value: '2px' },
   },
   spacing: {
     '0': { value: '0px' },
-    '0.5': { value: '2px' },
     '1': { value: '4px' },
-    '1.5': { value: '6px' },
     '2': { value: '8px' },
-    '2.5': { value: '10px' },
     '3': { value: '12px' },
     '4': { value: '16px' },
     '5': { value: '20px' },
     '6': { value: '24px' },
-    '7': { value: '28px' },
     '8': { value: '32px' },
     '10': { value: '40px' },
     '12': { value: '48px' },
-    '14': { value: '56px' },
     '16': { value: '64px' },
   },
   durations: {
@@ -58,127 +97,126 @@ export const md3Tokens = {
     medium4: { value: '400ms' },
     long1: { value: '450ms' },
     long2: { value: '500ms' },
-    long3: { value: '550ms' },
-    long4: { value: '600ms' },
-    extraLong1: { value: '700ms' },
-    extraLong2: { value: '800ms' },
-    extraLong3: { value: '900ms' },
-    extraLong4: { value: '1000ms' },
   },
   easings: {
-    linear: { value: 'cubic-bezier(0, 0, 1, 1)' },
     standard: { value: 'cubic-bezier(0.2, 0, 0, 1)' },
     standardAccelerate: { value: 'cubic-bezier(0.3, 0, 1, 1)' },
     standardDecelerate: { value: 'cubic-bezier(0, 0, 0, 1)' },
-    emphasized: { value: 'cubic-bezier(0.2, 0, 0, 1)' },
     emphasizedAccelerate: { value: 'cubic-bezier(0.3, 0, 0.8, 0.15)' },
     emphasizedDecelerate: { value: 'cubic-bezier(0.05, 0.7, 0.1, 1)' },
   },
 } as const;
 
-const c = (light: string, dark: string) => ({
-  value: {
-    base: light,
-    _light: light,
-    _dark: dark,
-  },
-});
+function bridgeToken(kebab: string) {
+  const v = `var(--theme-${kebab})`;
+  return { value: { base: v, _light: v, _dark: v } } as const;
+}
 
 export const md3SemanticTokens = {
   colors: {
-    primary: c('#859900', '#859900'),
-    onPrimary: c('#002b36', '#002b36'),
-    primaryContainer: c('rgba(133, 153, 0, 0.14)', 'rgba(133, 153, 0, 0.20)'),
-    onPrimaryContainer: c('#073642', '#fdf6e3'),
-    secondary: c('#d33682', '#d33682'),
-    onSecondary: c('#fdf6e3', '#fdf6e3'),
-    secondaryContainer: c('#d33682', '#d33682'),
-    onSecondaryContainer: c('#fdf6e3', '#fdf6e3'),
-    tertiary: c('#268bd2', '#268bd2'),
-    onTertiary: c('#002b36', '#002b36'),
-    tertiaryContainer: c(
-      'rgba(38, 139, 210, 0.14)',
-      'rgba(38, 139, 210, 0.20)'
-    ),
-    onTertiaryContainer: c('#073642', '#fdf6e3'),
-    error: c('#dc322f', '#dc322f'),
-    onError: c('#fdf6e3', '#fdf6e3'),
-    errorContainer: c('rgba(220, 50, 47, 0.14)', 'rgba(220, 50, 47, 0.20)'),
-    onErrorContainer: c('#073642', '#fdf6e3'),
-    surface: c('#eee8d5', '#073642'),
-    onSurface: c('#073642', '#fdf6e3'),
-    surfaceVariant: c('#eee8d5', '#073642'),
-    onSurfaceVariant: c('#586e75', '#93a1a1'),
-    surfaceDim: c('#eee8d5', '#002b36'),
-    surfaceBright: c('#fdf6e3', 'rgba(147, 161, 161, 0.12)'),
-    surfaceContainerLowest: c('#fdf6e3', '#002b36'),
-    surfaceContainerLow: c('#eee8d5', '#002b36'),
-    surfaceContainer: c('#eee8d5', '#073642'),
-    surfaceContainerHigh: c(
-      'rgba(7, 54, 66, 0.06)',
-      'rgba(147, 161, 161, 0.08)'
-    ),
-    surfaceContainerHighest: c(
-      'rgba(7, 54, 66, 0.10)',
-      'rgba(147, 161, 161, 0.14)'
-    ),
-    outline: c('rgba(7, 54, 66, 0.20)', 'rgba(147, 161, 161, 0.22)'),
-    outlineVariant: c('rgba(7, 54, 66, 0.10)', 'rgba(147, 161, 161, 0.12)'),
-    shadow: c('rgba(7, 54, 66, 0.25)', 'rgba(0, 43, 54, 0.70)'),
-    scrim: c('rgba(0, 43, 54, 0.60)', 'rgba(0, 43, 54, 0.85)'),
-    inverseSurface: c('#073642', '#eee8d5'),
-    inverseOnSurface: c('#fdf6e3', '#073642'),
-    inversePrimary: c('#859900', '#859900'),
-    background: c('#fdf6e3', '#002b36'),
-    onBackground: c('#073642', '#fdf6e3'),
-    surfaceTint: c('#859900', '#859900'),
+    primary: bridgeToken('primary'),
+    onPrimary: bridgeToken('on-primary'),
+    primaryContainer: bridgeToken('primary-container'),
+    onPrimaryContainer: bridgeToken('on-primary-container'),
+    secondary: bridgeToken('secondary'),
+    onSecondary: bridgeToken('on-secondary'),
+    secondaryContainer: bridgeToken('secondary-container'),
+    onSecondaryContainer: bridgeToken('on-secondary-container'),
+    tertiary: bridgeToken('tertiary'),
+    onTertiary: bridgeToken('on-tertiary'),
+    tertiaryContainer: bridgeToken('tertiary-container'),
+    onTertiaryContainer: bridgeToken('on-tertiary-container'),
+    error: bridgeToken('error'),
+    onError: bridgeToken('on-error'),
+    errorContainer: bridgeToken('error-container'),
+    onErrorContainer: bridgeToken('on-error-container'),
+    warning: bridgeToken('warning'),
+    onWarning: bridgeToken('on-warning'),
+    warningContainer: bridgeToken('warning-container'),
+    onWarningContainer: bridgeToken('on-warning-container'),
+    info: bridgeToken('info'),
+    onInfo: bridgeToken('on-info'),
+    infoContainer: bridgeToken('info-container'),
+    onInfoContainer: bridgeToken('on-info-container'),
+    surface: bridgeToken('surface'),
+    onSurface: bridgeToken('on-surface'),
+    surfaceVariant: bridgeToken('surface-variant'),
+    onSurfaceVariant: bridgeToken('on-surface-variant'),
+    surfaceDim: bridgeToken('surface-dim'),
+    surfaceBright: bridgeToken('surface-bright'),
+    surfaceContainerLowest: bridgeToken('surface-container-lowest'),
+    surfaceContainerLow: bridgeToken('surface-container-low'),
+    surfaceContainer: bridgeToken('surface-container'),
+    surfaceContainerHigh: bridgeToken('surface-container-high'),
+    surfaceContainerHighest: bridgeToken('surface-container-highest'),
+    outline: bridgeToken('outline'),
+    outlineVariant: bridgeToken('outline-variant'),
+    shadow: bridgeToken('shadow'),
+    scrim: bridgeToken('scrim'),
+    inverseSurface: bridgeToken('inverse-surface'),
+    inverseOnSurface: bridgeToken('inverse-on-surface'),
+    inversePrimary: bridgeToken('inverse-primary'),
+    background: bridgeToken('background'),
+    onBackground: bridgeToken('on-background'),
+    surfaceTint: bridgeToken('surface-tint'),
   },
   shadows: {
-    elevation0: { value: 'none' },
-    elevation1: {
-      value:
-        '0px 1px 2px rgba(7, 54, 66, 0.12), 0px 1px 3px 1px rgba(7, 54, 66, 0.08)',
-    },
-    elevation2: {
-      value:
-        '0px 1px 2px rgba(7, 54, 66, 0.14), 0px 2px 6px 2px rgba(7, 54, 66, 0.10)',
-    },
-    elevation3: {
-      value:
-        '0px 1px 3px rgba(7, 54, 66, 0.16), 0px 4px 8px 3px rgba(7, 54, 66, 0.12)',
-    },
-    elevation4: {
-      value:
-        '0px 2px 3px rgba(7, 54, 66, 0.18), 0px 6px 10px 4px rgba(7, 54, 66, 0.14)',
-    },
-    elevation5: {
-      value:
-        '0px 4px 4px rgba(7, 54, 66, 0.20), 0px 8px 12px 6px rgba(7, 54, 66, 0.16)',
-    },
+    elevation1: { value: '0px 1px 2px 0px var(--colors-shadow)' },
+    elevation2: { value: '0px 2px 6px 2px var(--colors-shadow)' },
+    elevation3: { value: '0px 4px 8px 3px var(--colors-shadow)' },
   },
+} as const;
+
+export const STANDARD_SEMANTIC_TOKENS: readonly string[] = Object.keys(
+  md3SemanticTokens.colors
+);
+export type SemanticColorToken = keyof typeof md3SemanticTokens.colors;
+export type ThemeSemanticPalette<T = string> = Readonly<
+  Record<SemanticColorToken, T>
+>;
+export interface ThemeTargetElement {
+  setAttribute(name: string, value: string): void;
+  readonly style: { setProperty(property: string, value: string): void };
+}
+export interface ThemeDefinition<TColor extends string = string> {
+  readonly name: string;
+  readonly label: string;
+  readonly palette: Readonly<Record<string, TColor>>;
+  readonly modes: Readonly<Record<ThemeMode, ThemeSemanticPalette<TColor>>>;
+}
+export type ThemeInput = ThemeName | ThemeDefinition;
+
+export const md3Breakpoints = {
+  sm: '600px',
+  md: '840px',
+  lg: '1200px',
+  xl: '1600px',
 } as const;
 
 export const md3Recipes = {
   surfaceCard: {
     className: 'md3-surface-card',
+    description:
+      'Material Design 3 Surface Container Card with active theme token inheritance',
     base: {
       display: 'flex',
       flexDirection: 'column',
       bg: 'surfaceContainer',
       color: 'onSurface',
+      borderRadius: 'large',
+      boxShadow: 'elevation1',
+      transitionDuration: 'medium1',
+      transitionTimingFunction: 'standard',
+      '--m3e-card-container-color': 'inherit',
+      '--m3e-card-text-color': 'currentColor',
+      '--m3e-filled-card-container-color': 'inherit',
+      '--m3e-filled-card-text-color': 'currentColor',
     },
     variants: {
       size: {
-        md: {
-          gap: '4',
-          padding: '6',
-          borderRadius: 'medium',
-        },
-        lg: {
-          gap: '4',
-          padding: '6',
-          borderRadius: 'large',
-        },
+        sm: { padding: '3', gap: '2' },
+        md: { padding: '6', gap: '4' },
+        lg: { padding: '8', gap: '4' },
       },
     },
     defaultVariants: {

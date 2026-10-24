@@ -157,6 +157,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'notFoundTitle',
       'notFoundDetails',
       'unexpectedErrorDetails',
+      'switchLabel',
     ];
 
     for (const loc of SUPPORTED_LOCALES) {
@@ -166,6 +167,10 @@ describe('Localized Accessibility Strings (i18n)', () => {
       }
     }
     expect(resolveA11yString('en', 'appTitle')).toBe('Reapt Component Library');
+    expect(resolveA11yString('en', 'switchLabel')).toBe('Toggle switch');
+    expect(resolveA11yString('fr', 'switchLabel')).toBe(
+      'Interrupteur à bascule'
+    );
   });
 
   it('falls back to default locale for unknown locales and initializes i18next instance', () => {

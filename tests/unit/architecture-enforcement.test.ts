@@ -264,9 +264,9 @@ export function BadTokensJsx() {
     ).toBe(true);
   });
 
-  it('enforces downward-only Atomic Design hierarchy via eslint-plugin-atomic-design', async () => {
+  it('enforces downward-only Atomic Design hierarchy via eslint-plugin-atomic-design and boundaries', async () => {
     const code = `
-import { ErrorBoundaryView } from '../components/error-boundary.tsx';
+import { ErrorBoundaryView } from '../components/organisms/error-boundary.tsx';
 export { ErrorBoundaryView };
 `;
     const results = await eslint.lintText(code, {
@@ -274,6 +274,7 @@ export { ErrorBoundaryView };
     });
     const ruleIds = results[0]?.messages.map((m) => m.ruleId) ?? [];
     expect(ruleIds).toContain('atomic-design/hierarchical-import');
+    expect(ruleIds).toContain('boundaries/dependencies');
   });
 
   it('enforces Panda CSS recipes over conditional style props, >3 inline style props, JSXSpreadAttribute, css={{ ... }} / css() abuse, styled-system/patterns imports, and incomplete recipe configs', async () => {

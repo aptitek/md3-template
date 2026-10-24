@@ -78,6 +78,7 @@ export default defineConfig({
             'tests/unit/a11y-enforcement.test.ts',
             'tests/unit/error-boundary.test.tsx',
             'tests/unit/exports.test.ts',
+            'tests/unit/switch.test.tsx',
           ],
           environment: 'node',
         }

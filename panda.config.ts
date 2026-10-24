@@ -12,6 +12,12 @@ export default defineConfig({
   strictTokens: true,
   include: ['./src/**/*.{js,jsx,ts,tsx}'],
   exclude: [],
+  conditions: {
+    extend: {
+      light: '[data-color-mode=light] &, [data-mode=light] &, .light &',
+      dark: '[data-color-mode=dark] &, [data-mode=dark] &, .dark &',
+    },
+  },
   theme: {
     breakpoints: md3Breakpoints,
     tokens: md3Tokens,
