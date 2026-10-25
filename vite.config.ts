@@ -74,13 +74,15 @@ export default defineConfig({
     ...(isStryker
       ? {
           testTimeout: 15000,
-          include: [
-            'tests/unit/a11y-enforcement.test.ts',
-            'tests/unit/accordeon.test.tsx',
-            'tests/unit/error-boundary.test.tsx',
-            'tests/unit/exports.test.ts',
-            'tests/unit/hold-button.test.tsx',
-            'tests/unit/switch.test.tsx',
+          include: ['tests/unit/**/*.test.{ts,tsx}'],
+          exclude: [
+            'tests/unit/architecture-enforcement.test.ts',
+            'tests/unit/css-lint.test.ts',
+            'tests/unit/markdown-lint.test.ts',
+            'tests/unit/md3-tokens.test.ts',
+            'tests/unit/security-and-deprecation.test.ts',
+            'tests/unit/storybook-enforcement.test.ts',
+            'tests/unit/tdd-enforcement.test.ts',
           ],
           environment: 'node',
         }

@@ -1,0 +1,62 @@
+.holo-decorator_text,
+.holo-decorator_image::after {
+  --holo-default-gradient: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    transparent 0%,
+    transparent 10%,
+    color-mix(in srgb, var(--colors-red) 45%, transparent) 20%,
+    color-mix(in srgb, var(--colors-orange) 45%, transparent) 30%,
+    color-mix(in srgb, var(--colors-yellow) 45%, transparent) 40%,
+    color-mix(in srgb, var(--colors-green) 45%, transparent) 50%,
+    color-mix(in srgb, var(--colors-cyan) 45%, transparent) 60%,
+    color-mix(in srgb, var(--colors-blue) 45%, transparent) 70%,
+    color-mix(in srgb, var(--colors-violet) 45%, transparent) 80%,
+    transparent 90%,
+    transparent 100%
+  );
+  background-size: calc(var(--holo-bg-size-x, 100%) * 2)
+    calc(var(--holo-bg-size-y, 100%) * 2);
+  background-position: calc(
+      -0.5 * var(--holo-bg-size-x, 100%) - var(--holo-offset-x, 0px)
+    )
+    calc(-0.5 * var(--holo-bg-size-y, 100%) - var(--holo-offset-y, 0px));
+  transition: opacity 400ms var(--motion-ease);
+}
+
+.holo-decorator_text {
+  display: inline-block;
+  background-image:
+    var(--holo-gradient, var(--holo-default-gradient)),
+    linear-gradient(currentColor, currentColor);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-blend-mode: screen;
+}
+
+.holo-decorator_image {
+  position: relative;
+  display: inline-flex;
+}
+
+.holo-decorator_image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  background-image: var(--holo-gradient, var(--holo-default-gradient));
+  mask-image: var(--holo-mask-url);
+  -webkit-mask-image: var(--holo-mask-url);
+  mask-size: var(--holo-mask-size, contain);
+  -webkit-mask-size: var(--holo-mask-size, contain);
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.is-facing-away .holo-decorator_text,
+.is-facing-away .holo-decorator_image::after {
+  opacity: 0;
+}

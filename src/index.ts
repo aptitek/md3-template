@@ -14,6 +14,14 @@ export type {
   HoldButtonHost,
   HoldButtonProps,
 } from './components/atoms/hold-button';
+export { HoloDecorator } from './components/atoms/holo-decorator';
+export type {
+  HoloCardHost,
+  HoloDecoratorProps,
+  HoloDecoratorType,
+  HoloHost,
+  HoloRect,
+} from './components/atoms/holo-decorator';
 export { Switch } from './components/atoms/switch';
 export type {
   SwitchHost,

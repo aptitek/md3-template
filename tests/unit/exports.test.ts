@@ -19,6 +19,7 @@ import {
   getThemeDefinition,
   getThemePaletteHexes,
   HoldButton,
+  HoloDecorator,
   i18n,
   isSupportedLocale,
   md3Breakpoints,
@@ -46,6 +47,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
     expect(typeof Accordeon).toBe('function');
     expect(typeof HoldButton).toBe('function');
+    expect(typeof HoloDecorator).toBe('function');
     expect(typeof Switch).toBe('function');
     expect(typeof ErrorBoundaryView).toBe('function');
     expect(typeof StrategicSectionBoundary).toBe('function');
