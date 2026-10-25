@@ -7,8 +7,7 @@ const meta = {
   args: {
     variant: 'filled',
     size: 'medium',
-    shape: 'pill',
-    targetShape: 'sunny',
+    shape: 'rounded',
     holdingTime: 1000,
     retractDuration: 350,
     borderWidth: 'thick',

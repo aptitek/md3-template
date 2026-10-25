@@ -48,7 +48,7 @@ function createMockHoldHost(baseElement: Element | null = null): {
 } {
   const vars: Record<string, string> = {};
   const attrs = new Map<string, string>([
-    ['data-shape', 'pill'],
+    ['data-shape', 'rounded'],
     ['data-holding', 'false'],
     ['data-completed', 'false'],
     ['data-shaking', 'false'],
@@ -115,7 +115,7 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
     const defaultHtml = renderToStaticMarkup(<HoldButton />);
     expect(defaultHtml).toContain('m3e-button');
     expect(defaultHtml).toContain('class="hold_button"');
-    expect(defaultHtml).toContain('data-shape="pill"');
+    expect(defaultHtml).toContain('data-shape="rounded"');
     expect(defaultHtml).toContain('data-holding="false"');
     expect(defaultHtml).toContain('data-disabled="false"');
     expect(defaultHtml).toContain('data-testid="me3-hold-button"');
@@ -212,6 +212,16 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
       ':host([data-completed="true"]) .base{--hold-angle:360deg}'
     );
 
+    let headPos = '';
+    let headHtml = '';
+    vi.stubGlobal('document', {
+      head: {
+        insertAdjacentHTML: (pos: string, html: string) => {
+          headPos = pos;
+          headHtml = html;
+        },
+      },
+    });
     vi.stubGlobal('customElements', {
       get: (tag: string) =>
         tag === 'm3e-shape'
@@ -238,6 +248,10 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
     customEl.props.ref?.(shapeHost.host);
     await shapeHost.host.updateComplete;
 
+    expect(headPos).toBe('beforeend');
+    expect(headHtml).toBe(
+      '<style data-hold-property="true">@property --hold-angle{syntax:"<angle>";initial-value:0deg;inherits:true}</style>'
+    );
     expect(shapeHost.getVars()).toEqual({
       '--hold-duration': '600ms',
       '--hold-retract-duration': '200ms',
