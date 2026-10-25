@@ -206,10 +206,10 @@ describe('HoldButton Atom (Radial Cone Border & Expressive M3 Shapes)', () => {
       'background-image:conic-gradient(from 0deg,var(--hold-border-color,var(--theme-secondary)) var(--hold-angle,0deg),var(--_hold-rest,transparent) 0deg)'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host([data-holding="true"]) .base{--hold-angle:360deg'
+      ':host([data-holding="true"]) .base::before{--hold-angle:360deg'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host([data-completed="true"]) .base{--hold-angle:360deg}'
+      ':host([data-completed="true"]) .base::before{--hold-angle:360deg}'
     );
 
     let headPos = '';
