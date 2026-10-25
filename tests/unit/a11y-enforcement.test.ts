@@ -160,6 +160,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'switchLabel',
       'accordeonLabel',
       'holdButtonLabel',
+      'mapPinLabel',
     ];
 
     for (const loc of SUPPORTED_LOCALES) {
@@ -184,6 +185,10 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'holdButtonLabel')).toBe(
       'Maintenir pour valider cette opération'
+    );
+    expect(resolveA11yString('en', 'mapPinLabel')).toBe('Location map pin');
+    expect(resolveA11yString('fr', 'mapPinLabel')).toBe(
+      'Repère géographique sur carte'
     );
   });
 

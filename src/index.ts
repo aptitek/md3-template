@@ -22,6 +22,14 @@ export type {
   HoloHost,
   HoloRect,
 } from './components/atoms/holo-decorator';
+export { MapPin } from './components/atoms/map-pin';
+export type {
+  MapPinAlignment,
+  MapPinAnchor,
+  MapPinEvent,
+  MapPinHost,
+  MapPinProps,
+} from './components/atoms/map-pin';
 export { Switch } from './components/atoms/switch';
 export type {
   SwitchHost,

@@ -2,4 +2,5 @@
 @import './components/atoms/accordeon.css';
 @import './components/atoms/hold-button.css';
 @import './components/atoms/holo-decorator.css';
+@import './components/atoms/map-pin.css';
 @layer reset, base, tokens, recipes, utilities;

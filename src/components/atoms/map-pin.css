@@ -1,0 +1,190 @@
+@keyframes pin_radar_pulse {
+  0% {
+    transform: translateX(-50%) rotateX(65deg) scale(0.6);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translateX(-50%) rotateX(65deg) scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) rotateX(65deg) scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes pin_ground_radar_pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes pin_bounce_drop {
+  0% {
+    transform: translateY(calc(var(--spacing-sm, 8px) * -1.5)) scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(calc(var(--spacing-xs, 4px) * 0.5)) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.reapti_pin {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  animation: pin_bounce_drop var(--motion-slow, 500ms) var(--motion-ease)
+    forwards;
+}
+
+.reapti_pin--billboard {
+  transform-style: flat;
+}
+
+.reapti_pin--interactive {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.reapti_pin--disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.reapti_pin_shadow,
+.reapti_pin_radar {
+  position: absolute;
+  inset-inline-start: 50%;
+  border-radius: var(--radius-full, 9999px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.reapti_pin_shadow {
+  inset-block-end: calc(var(--spacing-xs, 4px) * -0.5);
+  transform: translateX(-50%);
+  inline-size: var(--spacing-md, 16px);
+  block-size: calc(var(--spacing-xs, 4px) * 1.5);
+  background-color: var(--theme-scrim);
+  opacity: 0.35;
+  filter: blur(2px);
+}
+
+.reapti_pin_radar {
+  inset-block-end: calc(var(--spacing-xs, 4px) * -1);
+  transform: translateX(-50%) rotateX(65deg);
+  inline-size: calc(var(--spacing-md, 16px) + var(--spacing-xs, 4px));
+  block-size: calc(var(--spacing-md, 16px) + var(--spacing-xs, 4px));
+  background-color: var(--map-pin-color, var(--theme-primary));
+  animation: pin_radar_pulse 2s var(--motion-ease) infinite;
+}
+
+.reapti_pin_ground_surface {
+  position: relative;
+  inline-size: var(--spacing-xl, 32px);
+  block-size: var(--spacing-xl, 32px);
+  pointer-events: none;
+}
+
+.reapti_pin_ground_surface .reapti_pin_shadow,
+.reapti_pin_ground_surface .reapti_pin_radar {
+  inset-block-start: 50%;
+  inset-block-end: auto;
+  transform: translate(-50%, -50%);
+  inline-size: var(--spacing-lg, 24px);
+}
+
+.reapti_pin_ground_surface .reapti_pin_shadow {
+  block-size: var(--spacing-md, 16px);
+  opacity: calc(var(--map-pitch-factor, 0) * 0.45);
+  transition: opacity var(--motion-fast, 150ms) var(--motion-ease);
+}
+
+.reapti_pin_ground_surface .reapti_pin_radar {
+  block-size: var(--spacing-lg, 24px);
+  animation-name: pin_ground_radar_pulse;
+}
+
+.reapti_pin_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  color: var(--map-pin-color, var(--theme-primary));
+  line-height: 1;
+  margin-block-end: calc(var(--spacing-xs, 4px) * -0.5);
+  transition:
+    transform var(--motion-fast, 150ms) var(--motion-ease),
+    filter var(--motion-fast, 150ms) var(--motion-ease);
+}
+
+.reapti_pin--interactive .reapti_pin_icon:hover {
+  transform: scale(1.15) translateY(calc(var(--spacing-xs, 4px) * -0.5));
+}
+
+.reapti_pin_chip_container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-block-end: calc(var(--spacing-xs, 4px) * 0.5);
+  z-index: 3;
+  max-inline-size: 220px;
+  white-space: nowrap;
+  background-color: transparent;
+  border-radius: var(--radius-full, 9999px);
+}
+
+.override-reapti_pin m3e-chip {
+  --m3e-chip-container-shape: var(--radius-full, 9999px);
+  --m3e-elevated-chip-container-color: var(--theme-surface-container-low);
+  --m3e-chip-label-text-color: var(--theme-on-surface);
+  --m3e-chip-icon-color: var(--theme-primary);
+  --m3e-outlined-chip-outline-color: var(--theme-outline);
+  --m3e-elevated-chip-elevation: 0px;
+  --m3e-elevated-chip-hover-elevation: 0px;
+  --m3e-elevation-level: 0px;
+  border-radius: var(--radius-full, 9999px);
+  cursor: pointer;
+  max-inline-size: 200px;
+  overflow: visible;
+  box-shadow: none;
+  filter: none;
+  transition: transform var(--motion-fast, 150ms) var(--motion-ease);
+}
+
+.override-reapti_pin m3e-icon {
+  --m3e-icon-size: calc(var(--spacing-xl, 32px) + var(--spacing-sm, 8px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(
+    0 calc(2px * (1 - var(--map-pitch-factor, 0)))
+      calc(4px * (1 - var(--map-pitch-factor, 0)))
+      color-mix(
+        in srgb,
+        var(--theme-scrim) calc((1 - var(--map-pitch-factor, 0)) * 40%),
+        transparent
+      )
+  );
+  transition: filter var(--motion-fast, 150ms) var(--motion-ease);
+}

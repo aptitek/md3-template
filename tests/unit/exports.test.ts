@@ -22,6 +22,7 @@ import {
   HoloDecorator,
   i18n,
   isSupportedLocale,
+  MapPin,
   md3Breakpoints,
   md3Recipes,
   md3SemanticTokens,
@@ -48,6 +49,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof Accordeon).toBe('function');
     expect(typeof HoldButton).toBe('function');
     expect(typeof HoloDecorator).toBe('function');
+    expect(typeof MapPin).toBe('function');
     expect(typeof Switch).toBe('function');
     expect(typeof ErrorBoundaryView).toBe('function');
     expect(typeof StrategicSectionBoundary).toBe('function');
