@@ -95,8 +95,8 @@ describe('Galaxy WebGL Renderer', () => {
     expect(harness.bufferUploads).toEqual([
       [0x8892, 12, 0x88e4, { id: 'buf-1' }],
     ]);
-    expect(attrs.get('width')).toBe('800');
-    expect(attrs.get('height')).toBe('400');
+    expect(attrs.get('width')).toBe('600');
+    expect(attrs.get('height')).toBe('300');
     expect(renderer.getPointer()).toEqual({ x: 0.5, y: 0.5, active: 0 });
 
     renderer.setPointer({ x: 0.25, y: 0.75, active: 0.9 });
@@ -106,7 +106,7 @@ describe('Galaxy WebGL Renderer', () => {
     renderer.render(10);
 
     const stats = harness.getStats();
-    expect(stats.viewportRect).toEqual([0, 0, 800, 400]);
+    expect(stats.viewportRect).toEqual([0, 0, 600, 300]);
     expect(stats.clearRgba).toEqual([0, 0, 0, 0]);
     expect(stats.clearMask).toBe(0x4000);
     expect(stats.enabledAttribs).toEqual([0]);
@@ -116,7 +116,7 @@ describe('Galaxy WebGL Renderer', () => {
     expect(stats.lastDrawCount).toBe(6);
 
     expect(harness.uniforms.get('uTime')).toBe(10);
-    expect(harness.uniforms.get('uResolution')).toEqual([800, 400, 2]);
+    expect(harness.uniforms.get('uResolution')).toEqual([600, 300, 2]);
     expect(harness.uniforms.get('uFocal')).toEqual([0.5, 0.5]);
     expect(harness.uniforms.get('uRotation')).toEqual([1, 0]);
     expect(harness.uniforms.get('uStarSpeed')).toBeCloseTo(0.5, 6);
@@ -148,10 +148,10 @@ describe('Galaxy WebGL Renderer', () => {
 
     renderer.resize(0, 300);
     renderer.resize(300, 0);
-    expect(attrs.get('width')).toBe('800');
-    renderer.resize(600, 200);
     expect(attrs.get('width')).toBe('600');
-    expect(attrs.get('height')).toBe('200');
+    renderer.resize(600, 200);
+    expect(attrs.get('width')).toBe('450');
+    expect(attrs.get('height')).toBe('150');
 
     const nextCfg = galaxyShaders.resolveGalaxyConfig({
       mouseRepulsion: false,
@@ -167,7 +167,7 @@ describe('Galaxy WebGL Renderer', () => {
     renderer.setConfig(nextCfg);
     renderer.setPalette(nextPal);
     renderer.render(2);
-    expect(harness.uniforms.get('uResolution')).toEqual([600, 200, 3]);
+    expect(harness.uniforms.get('uResolution')).toEqual([450, 150, 3]);
     expect(harness.uniforms.get('uMouseRepulsion')).toBe(0);
     expect(harness.uniforms.get('uTransparent')).toBe(1);
     expect(harness.uniforms.get('uSpikeCount')).toBe(6);

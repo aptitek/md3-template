@@ -28,7 +28,6 @@ interface RuntimeSlot {
   readonly smooth: GalaxyPointerState;
   readonly startMs: number;
   readonly lastSec: number;
-  readonly lastDrawMs: number;
 }
 
 interface DriverCtx {
@@ -123,7 +122,6 @@ function stopRaf(raf: Map<'id', number>): void {
   raf.delete('id');
 }
 
-const FRAME_BUDGET_MS = 33;
 const isDocHidden = (): boolean => Boolean(globalThis.document?.hidden);
 
 function drawDriverFrame(ctx: DriverCtx, nowMs: number): void {
@@ -133,32 +131,27 @@ function drawDriverFrame(ctx: DriverCtx, nowMs: number): void {
   const smooth = frozen
     ? cur.target
     : stepGalaxyPointer(cur.smooth, cur.target);
-  ctx.put({ ...cur, smooth, lastSec: sec, lastDrawMs: nowMs });
+  ctx.put({ ...cur, smooth, lastSec: sec });
   ctx.renderer.setPointer(smooth);
   ctx.renderer.render(sec);
 }
 
-const shouldDrawTick = (ctx: DriverCtx, ms: number): boolean =>
-  !isDocHidden() && ms - ctx.get().lastDrawMs >= FRAME_BUDGET_MS;
-
 function syncDriverLoop(ctx: DriverCtx): void {
   stopRaf(ctx.raf);
   const tick = (ms: number): void => {
-    if (shouldDrawTick(ctx, ms)) drawDriverFrame(ctx, ms);
+    if (!isDocHidden()) drawDriverFrame(ctx, ms);
     ctx.raf.set('id', requestTick(tick));
   };
   if (!ctx.get().cfg.disableAnimation) ctx.raf.set('id', requestTick(tick));
 }
 
 function makeDriverCtx(renderer: GalaxyRenderer, cfg: GalaxyConfig): DriverCtx {
-  const now = readClockMs();
   const slot: RuntimeSlot = {
     cfg,
     target: CENTER_PTR,
     smooth: CENTER_PTR,
-    startMs: now,
+    startMs: readClockMs(),
     lastSec: 0,
-    lastDrawMs: now,
   };
   const state = new Set<RuntimeSlot>([slot]);
   return {

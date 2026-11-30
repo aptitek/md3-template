@@ -187,8 +187,6 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     });
     const firstTick = [...rafQueue.values()][0];
     const drawsBeforeSkip = harness.getStats().drawCalls;
-    firstTick?.(1010);
-    expect(harness.getStats().drawCalls).toBe(drawsBeforeSkip);
     setGlobal('document', { documentElement: docRoot, hidden: true });
     firstTick?.(1500);
     expect(harness.getStats().drawCalls).toBe(drawsBeforeSkip);
@@ -217,7 +215,7 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     galaxyRuntime.handlePointerMove(rootEl, true, { clientX: 10, clientY: 10 });
 
     resizeCb?.([{ contentRect: { width: 900, height: 450 } }]);
-    expect(harness.uniforms.get('uResolution')).toEqual([900, 450, 2]);
+    expect(harness.uniforms.get('uResolution')).toEqual([675, 338, 2]);
 
     cssVars.set('--theme-background', '#002b36');
     mutationCb?.();

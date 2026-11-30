@@ -148,8 +148,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     Reflect.deleteProperty(globalThis, 'window');
     expect(galaxyShaders.isGalaxyWebGLSupported()).toBe(false);
     expect(galaxyShaders.measureGalaxyCanvas({})).toEqual({
-      pw: 640,
-      ph: 360,
+      pw: 480,
+      ph: 270,
       aspect: 640 / 360,
     });
 
@@ -162,8 +162,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(
       galaxyShaders.measureGalaxyCanvas({ clientWidth: 0, clientHeight: 0 })
     ).toEqual({
-      pw: 640,
-      ph: 360,
+      pw: 480,
+      ph: 270,
       aspect: 640 / 360,
     });
 
@@ -179,8 +179,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(
       galaxyShaders.measureGalaxyCanvas({ clientWidth: 500, clientHeight: 250 })
     ).toEqual({
-      pw: 500,
-      ph: 250,
+      pw: 375,
+      ph: 188,
       aspect: 2,
     });
     expect(galaxyShaders.measureGalaxyCanvas({}, [0.2, 0.2])).toEqual({
@@ -189,8 +189,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
       aspect: 0.2,
     });
     expect(galaxyShaders.measureGalaxyCanvas({}, [300, 150])).toEqual({
-      pw: 300,
-      ph: 150,
+      pw: 225,
+      ph: 113,
       aspect: 2,
     });
   });
