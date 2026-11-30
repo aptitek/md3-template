@@ -6,6 +6,7 @@ export interface MockGlOptions {
   readonly failFragmentCompile?: boolean;
   readonly programNull?: boolean;
   readonly failLink?: boolean;
+  readonly missingPosAttrib?: boolean;
   readonly missingUvAttrib?: boolean;
   readonly noLoseContextExt?: boolean;
 }
@@ -13,9 +14,9 @@ export interface MockGlOptions {
 const locName = (loc: WebGLUniformLocation | null): string =>
   (loc as unknown as { readonly name: string }).name;
 
-function resolveAttribLoc(name: string, missingUv?: boolean): number {
-  if (name === 'position') return 0;
-  if (name === 'uv' && !missingUv) return 1;
+function resolveAttribLoc(name: string, opts: MockGlOptions): number {
+  if (name === 'position' && !opts.missingPosAttrib) return 0;
+  if (name === 'uv' && !opts.missingUvAttrib) return 1;
   return -1;
 }
 
@@ -151,7 +152,7 @@ export function createMockWebGlHarness(opts: MockGlOptions = {}) {
       uploadedTexCount += 1;
     },
     getAttribLocation: (_p: WebGLProgram, name: string) =>
-      resolveAttribLoc(name, opts.missingUvAttrib),
+      resolveAttribLoc(name, opts),
     enableVertexAttribArray: (idx: number) => {
       enabledAttribs = [...enabledAttribs, idx];
     },
@@ -167,6 +168,9 @@ export function createMockWebGlHarness(opts: MockGlOptions = {}) {
     },
     uniform1i: (loc: WebGLUniformLocation | null, x: number) => {
       if (loc) uniforms.set(locName(loc), x);
+    },
+    uniform2f: (loc: WebGLUniformLocation | null, x: number, y: number) => {
+      if (loc) uniforms.set(locName(loc), [x, y]);
     },
     uniform3f: (
       ...args: readonly [WebGLUniformLocation | null, number, number, number]
@@ -200,6 +204,10 @@ export function createMockWebGlHarness(opts: MockGlOptions = {}) {
     },
     blendFunc: (s: number, d: number) => {
       blendPair = [s, d];
+    },
+    drawArrays: (_m: number, _first: number, count: number) => {
+      drawCalls += 1;
+      lastDrawCount = count;
     },
     drawElements: (_m: number, count: number) => {
       drawCalls += 1;

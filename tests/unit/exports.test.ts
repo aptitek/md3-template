@@ -16,6 +16,7 @@ import {
   createAccordeonPlaneGeometry,
   debugNeonPalette,
   debugTheme,
+  DEFAULT_GALAXY_PALETTE,
   DEFAULT_LOCALE,
   DEFAULT_MESH_PALETTE,
   DEFAULT_THEME,
@@ -23,6 +24,11 @@ import {
   defineTheme,
   easeOutCubic,
   ErrorBoundaryView,
+  Galaxy,
+  GALAXY_SHADERS,
+  galaxyRuntime,
+  galaxyShaders,
+  galaxyWebgl,
   getAccordeonMeshController,
   getThemeDefinition,
   getThemePaletteHexes,
@@ -80,6 +86,12 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof syncAccordeonMeshHost).toBe('function');
     expect(ACCORDEON_SHADERS.vertex).toContain('uFoldProgress');
     expect(DEFAULT_MESH_PALETTE.land).toEqual([0.933, 0.91, 0.835]);
+    expect(typeof Galaxy).toBe('function');
+    expect(typeof galaxyShaders.resolveGalaxyConfig).toBe('function');
+    expect(typeof galaxyWebgl.createGalaxyRenderer).toBe('function');
+    expect(typeof galaxyRuntime.mount).toBe('function');
+    expect(GALAXY_SHADERS.fragment).toContain('StarSpikes');
+    expect(DEFAULT_GALAXY_PALETTE.starRed).toEqual([0.863, 0.196, 0.184]);
     expect(typeof HoldButton).toBe('function');
     expect(typeof HoloDecorator).toBe('function');
     expect(typeof MapPin).toBe('function');

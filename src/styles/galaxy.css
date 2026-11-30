@@ -1,0 +1,96 @@
+.galaxy_root {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: var(--size-accordeon-min);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--colors-background);
+  color: var(--colors-on-background);
+}
+
+.galaxy_root[data-transparent='true'] {
+  background-color: transparent;
+}
+
+.galaxy_root[data-mode='fallback'] {
+  --galaxy-stars-fallback:
+    radial-gradient(
+      circle at 18% 24%,
+      var(--colors-blue) 0px,
+      color-mix(in srgb, var(--colors-blue) 42%, transparent) 2px,
+      transparent 7px
+    ),
+    radial-gradient(
+      circle at 74% 19%,
+      var(--colors-yellow) 0px,
+      color-mix(in srgb, var(--colors-yellow) 40%, transparent) 2px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle at 62% 68%,
+      var(--colors-red) 0px,
+      color-mix(in srgb, var(--colors-red) 42%, transparent) 2px,
+      transparent 7px
+    ),
+    radial-gradient(
+      circle at 31% 76%,
+      var(--colors-yellow) 0px,
+      transparent 4px
+    ),
+    radial-gradient(circle at 84% 54%, var(--colors-blue) 0px, transparent 5px),
+    radial-gradient(circle at 46% 38%, var(--colors-red) 0px, transparent 4px),
+    radial-gradient(circle at 12% 62%, var(--colors-blue) 0px, transparent 3px),
+    radial-gradient(
+      circle at 89% 82%,
+      var(--colors-yellow) 0px,
+      transparent 4px
+    );
+  background-image:
+    var(--galaxy-stars-fallback),
+    radial-gradient(
+      ellipse at 50% 50%,
+      color-mix(in srgb, var(--colors-surface) 58%, var(--colors-background)) 0%,
+      var(--colors-background) 100%
+    );
+  background-size:
+    220px 180px,
+    260px 210px,
+    240px 190px,
+    180px 160px,
+    200px 170px,
+    210px 195px,
+    150px 140px,
+    190px 175px,
+    100% 100%;
+}
+
+.galaxy_root[data-mode='fallback'][data-transparent='true'] {
+  background-image: var(--galaxy-stars-fallback);
+}
+
+.galaxy_canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.galaxy_root[data-mode='fallback'] .galaxy_canvas {
+  display: none;
+}
+
+.galaxy_content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+}

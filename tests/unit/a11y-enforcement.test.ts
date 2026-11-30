@@ -159,6 +159,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'unexpectedErrorDetails',
       'switchLabel',
       'accordeonLabel',
+      'galaxyLabel',
       'holdButtonLabel',
       'mapPinLabel',
       'verticalAppBarLabel',
@@ -181,6 +182,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'accordeonLabel')).toBe(
       'Région pliable en accordéon 3D'
+    );
+    expect(resolveA11yString('en', 'galaxyLabel')).toBe(
+      'Interactive starfield background'
+    );
+    expect(resolveA11yString('fr', 'galaxyLabel')).toBe(
+      'Arrière-plan céleste étoilé'
     );
     expect(resolveA11yString('en', 'holdButtonLabel')).toBe(
       'Hold to confirm action'

@@ -1,120 +1,124 @@
 import './index.css';
 
 // Components & Strategic Error Boundaries
-export {
-  Accordeon,
-  type AccordeonHost,
-  type AccordeonKeyEvent,
-  type AccordeonMode,
-  type AccordeonProps,
+export { Accordeon, type AccordeonMode } from './components/atoms/accordeon';
+export type {
+  AccordeonHost,
+  AccordeonProps,
 } from './components/atoms/accordeon';
+export type { AccordeonKeyEvent } from './components/atoms/accordeon';
 export { accordeonSpatial } from './theme/accordeon-spatial';
-export {
-  easeOutCubic,
-  getAccordeonMeshController,
-  mountAccordeonMeshCanvas,
-  resolveEffectiveAccordeonMode,
-  stepMeshProgress,
-  syncAccordeonMeshHost,
-  type MeshAnimationSnapshot,
-  type MeshHostController,
-} from './theme/accordeon-mesh';
-export {
-  createAccordeonMeshRenderer,
-  type MeshRendererInstance,
-  type MeshRendererOptions,
-} from './theme/accordeon-webgl';
+export { easeOutCubic, stepMeshProgress } from './theme/accordeon-mesh';
+export { getAccordeonMeshController } from './theme/accordeon-mesh';
+export { mountAccordeonMeshCanvas } from './theme/accordeon-mesh';
+export { resolveEffectiveAccordeonMode } from './theme/accordeon-mesh';
+export { syncAccordeonMeshHost } from './theme/accordeon-mesh';
+export type { MeshAnimationSnapshot } from './theme/accordeon-mesh';
+export type { MeshHostController } from './theme/accordeon-mesh';
+export { createAccordeonMeshRenderer } from './theme/accordeon-webgl';
+export type { MeshRendererInstance } from './theme/accordeon-webgl';
+export type { MeshRendererOptions } from './theme/accordeon-webgl';
 export {
   ACCORDEON_SHADERS,
-  computeMeshMatrices,
-  createAccordeonPlaneGeometry,
   DEFAULT_MESH_PALETTE,
-  isMeshWebGLSupported,
-  measureMeshCanvas,
-  resolveMeshThemePalette,
-  type MeshCanvasHost,
-  type MeshGlContext,
-  type MeshThemePalette,
 } from './theme/accordeon-shaders';
+export {
+  computeMeshMatrices,
+  measureMeshCanvas,
+} from './theme/accordeon-shaders';
+export { createAccordeonPlaneGeometry } from './theme/accordeon-shaders';
+export { isMeshWebGLSupported } from './theme/accordeon-shaders';
+export { resolveMeshThemePalette } from './theme/accordeon-shaders';
+export type { MeshCanvasHost, MeshGlContext } from './theme/accordeon-shaders';
+export type { MeshThemePalette } from './theme/accordeon-shaders';
+export { Galaxy, type GalaxyMode } from './components/atoms/galaxy';
+export { DEFAULT_GALAXY_PALETTE, GALAXY_SHADERS } from './theme/galaxy-shaders';
+export { galaxyShaders, type GalaxyCanvasHost } from './theme/galaxy-shaders';
+export type { GalaxyConfig, GalaxyGlContext } from './theme/galaxy-shaders';
+export type { GalaxyPalette, GalaxyProps } from './theme/galaxy-shaders';
+export type { GalaxyVec3 } from './theme/galaxy-shaders';
+export { galaxyWebgl, type GalaxyRenderer } from './theme/galaxy-webgl';
+export type { GalaxyPointerState } from './theme/galaxy-webgl';
+export type { GalaxyRendererOptions } from './theme/galaxy-webgl';
+export { galaxyRuntime, type GalaxyInstance } from './theme/galaxy-runtime';
+export type { GalaxyPointerEvent, GalaxyRect } from './theme/galaxy-runtime';
 export {
   HoldButton,
   type HoldButtonBase,
-  type HoldButtonBorderWidth,
-  type HoldButtonEvent,
-  type HoldButtonHost,
-  type HoldButtonProps,
 } from './components/atoms/hold-button';
+export type { HoldButtonBorderWidth } from './components/atoms/hold-button';
+export type {
+  HoldButtonEvent,
+  HoldButtonHost,
+} from './components/atoms/hold-button';
+export type { HoldButtonProps } from './components/atoms/hold-button';
 export { resolveHoldBorderPx } from './theme/hold-button-shadow';
 export { syncHoldButtonShadowBase } from './theme/hold-button-shadow';
 export {
   HoloDecorator,
-  type HoloCardHost,
-  type HoloDecoratorProps,
-  type HoloDecoratorType,
-  type HoloHost,
   type HoloRect,
 } from './components/atoms/holo-decorator';
-export {
-  MapPin,
-  type MapPinAlignment,
-  type MapPinAnchor,
-  type MapPinEvent,
-  type MapPinGroundEffects,
-  type MapPinHost,
-  type MapPinInteraction,
-  type MapPinOrientation,
-  type MapPinProps,
-} from './components/atoms/map-pin';
+export type { HoloCardHost, HoloHost } from './components/atoms/holo-decorator';
+export type { HoloDecoratorProps } from './components/atoms/holo-decorator';
+export type { HoloDecoratorType } from './components/atoms/holo-decorator';
+export { MapPin, type MapPinProps } from './components/atoms/map-pin';
+export type { MapPinAlignment, MapPinAnchor } from './components/atoms/map-pin';
+export type { MapPinEvent, MapPinHost } from './components/atoms/map-pin';
+export type { MapPinGroundEffects } from './components/atoms/map-pin';
+export type { MapPinInteraction } from './components/atoms/map-pin';
+export type { MapPinOrientation } from './components/atoms/map-pin';
 export {
   formatMapPinAlignment,
-  hasMapPinCoordinates,
   hasMapPinGround,
-  hasMapPinRadar,
-  hasMapPinShadow,
+} from './theme/map-pin-spatial';
+export { hasMapPinCoordinates, hasMapPinRadar } from './theme/map-pin-spatial';
+export { hasMapPinShadow, isMapPinInteractive } from './theme/map-pin-spatial';
+export {
   isMapPinActivationKey,
-  isMapPinInteractive,
-  resolveMapPinClasses,
   resolveMapPinColor,
-  resolveMapPinCustomAria,
-  resolveMapPinIconName,
 } from './theme/map-pin-spatial';
 export {
-  Switch,
-  type SwitchHandleBase,
-  type SwitchHost,
-  type SwitchIconsMode,
-  type SwitchInteraction,
-  type SwitchProps,
-  type SwitchShadowRoot,
+  resolveMapPinClasses,
+  resolveMapPinIconName,
+} from './theme/map-pin-spatial';
+export { resolveMapPinCustomAria } from './theme/map-pin-spatial';
+export { Switch, type SwitchProps } from './components/atoms/switch';
+export type { SwitchHandleBase, SwitchHost } from './components/atoms/switch';
+export type {
+  SwitchIconsMode,
+  SwitchShadowRoot,
 } from './components/atoms/switch';
+export type { SwitchInteraction } from './components/atoms/switch';
 export { VerticalAppBar } from './components/molecules/vertical-app-bar';
 export type { VerticalAppBarProps } from './components/molecules/vertical-app-bar';
-export {
-  verticalAppBarShadow,
-  type ScrollEnvironment,
-  type VerticalAppBarBaseNode,
-  type VerticalAppBarChildHost,
-  type VerticalAppBarHost,
-  type VerticalAppBarShadowRoot,
-} from './theme/vertical-app-bar-shadow';
-export {
-  verticalAppBarState,
-  type VerticalAppBarItem,
-  type VerticalAppBarMode,
-  type VerticalAppBarRailCtx,
-  type VerticalAppBarSide,
-  type VerticalAppBarSpec,
+export { verticalAppBarShadow } from './theme/vertical-app-bar-shadow';
+export type { ScrollEnvironment } from './theme/vertical-app-bar-shadow';
+export type { VerticalAppBarBaseNode } from './theme/vertical-app-bar-shadow';
+export type { VerticalAppBarChildHost } from './theme/vertical-app-bar-shadow';
+export type { VerticalAppBarHost } from './theme/vertical-app-bar-shadow';
+export type { VerticalAppBarShadowRoot } from './theme/vertical-app-bar-shadow';
+export { verticalAppBarState } from './theme/vertical-app-bar-state';
+export type { VerticalAppBarItem } from './theme/vertical-app-bar-state';
+export type {
+  VerticalAppBarMode,
+  VerticalAppBarSide,
 } from './theme/vertical-app-bar-state';
+export type { VerticalAppBarRailCtx } from './theme/vertical-app-bar-state';
+export type { VerticalAppBarSpec } from './theme/vertical-app-bar-state';
 export {
   ErrorBoundaryView,
   resolveErrorInfo,
-  StrategicSectionBoundary,
-  type ErrorBoundaryViewProps,
-  type ErrorInfo,
-  type ErrorSeverity,
-  type StrategicBoundaryId,
-  type StrategicSectionBoundaryProps,
 } from './components/organisms/error-boundary';
+export { StrategicSectionBoundary } from './components/organisms/error-boundary';
+export type {
+  ErrorBoundaryViewProps,
+  ErrorInfo,
+} from './components/organisms/error-boundary';
+export type {
+  ErrorSeverity,
+  StrategicBoundaryId,
+} from './components/organisms/error-boundary';
+export type { StrategicSectionBoundaryProps } from './components/organisms/error-boundary';
 
 // Internationalization (i18n)
 export { DEFAULT_LOCALE, isSupportedLocale } from './i18n/locales';
