@@ -24,6 +24,8 @@ import {
   defineTheme,
   easeOutCubic,
   ErrorBoundaryView,
+  FlipCard,
+  flipCardMotion,
   Galaxy,
   GALAXY_SHADERS,
   galaxyRuntime,
@@ -92,6 +94,8 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof galaxyRuntime.mount).toBe('function');
     expect(GALAXY_SHADERS.fragment).toContain('StarSpikes');
     expect(DEFAULT_GALAXY_PALETTE.starRed).toEqual([0.863, 0.196, 0.184]);
+    expect(typeof FlipCard).toBe('function');
+    expect(typeof flipCardMotion.calculateOpticalState).toBe('function');
     expect(typeof HoldButton).toBe('function');
     expect(typeof HoloDecorator).toBe('function');
     expect(typeof MapPin).toBe('function');

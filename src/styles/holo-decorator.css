@@ -56,8 +56,12 @@
   -webkit-mask-position: center;
   mask-repeat: no-repeat;
   -webkit-mask-repeat: no-repeat;
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+[data-color-mode='dark'] .holo-decorator_image::after {
+  mix-blend-mode: screen;
 }
 
 .is-facing-away .holo-decorator_text,

@@ -1,0 +1,236 @@
+.flip_card_root {
+  --holo-foil-x: 50%;
+  --holo-foil-y: 50%;
+  --holo-intensity: 0;
+  --flip-holo-spot: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in srgb, var(--colors-base3) 68%, transparent) 0%,
+    color-mix(in srgb, var(--colors-yellow) 48%, transparent) 18%,
+    color-mix(in srgb, var(--colors-cyan) 44%, transparent) 36%,
+    color-mix(in srgb, var(--colors-magenta) 38%, transparent) 54%,
+    transparent 78%
+  );
+  --flip-holo-sweep: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--colors-red) 56%, transparent) 0%,
+    color-mix(in srgb, var(--colors-orange) 56%, transparent) 14%,
+    color-mix(in srgb, var(--colors-yellow) 58%, transparent) 28%,
+    color-mix(in srgb, var(--colors-green) 52%, transparent) 42%,
+    color-mix(in srgb, var(--colors-cyan) 58%, transparent) 56%,
+    color-mix(in srgb, var(--colors-blue) 58%, transparent) 70%,
+    color-mix(in srgb, var(--colors-violet) 56%, transparent) 84%,
+    color-mix(in srgb, var(--colors-magenta) 54%, transparent) 100%
+  );
+  --flip-holo-etch: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 3px,
+    color-mix(in srgb, var(--colors-base01) 18%, transparent) 3px,
+    color-mix(in srgb, var(--colors-base01) 18%, transparent) 4px
+  );
+  --flip-sheen-spot: radial-gradient(
+    ellipse 58% 46% at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    color-mix(in srgb, var(--colors-base3) 64%, transparent) 0%,
+    color-mix(in srgb, var(--colors-base3) 22%, transparent) 34%,
+    transparent 70%
+  );
+  --holo-gradient: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in srgb, var(--colors-base3) 82%, transparent) 0%,
+    color-mix(in srgb, var(--colors-yellow) 76%, transparent) 16%,
+    color-mix(in srgb, var(--colors-orange) 72%, transparent) 28%,
+    color-mix(in srgb, var(--colors-red) 72%, transparent) 40%,
+    color-mix(in srgb, var(--colors-magenta) 72%, transparent) 52%,
+    color-mix(in srgb, var(--colors-violet) 72%, transparent) 64%,
+    color-mix(in srgb, var(--colors-blue) 76%, transparent) 76%,
+    color-mix(in srgb, var(--colors-cyan) 76%, transparent) 88%,
+    transparent 100%
+  );
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: var(--flip-card-ratio, auto);
+  perspective: var(--flip-card-perspective, var(--perspective-default));
+  -webkit-user-select: none;
+}
+
+.flip_card_root[data-interactive='true'] {
+  cursor: pointer;
+}
+
+.flip_card_root:focus-visible {
+  outline: var(--border-focus) solid var(--colors-primary);
+  outline-offset: var(--border-focus);
+  border-radius: var(--radius-lg);
+}
+
+.flip_card_tilt {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform: rotateX(var(--flip-card-rotate-x, 0deg))
+    rotateY(var(--flip-card-rotate-y, 0deg));
+  transition: transform var(--motion-normal) var(--motion-ease);
+}
+
+.flip_card_root[data-hovering='true'] .flip_card_tilt {
+  transition: transform 60ms linear;
+}
+
+.flip_card_flip {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--flip-card-flip-angle, 0deg));
+  transition: transform 600ms var(--motion-ease);
+}
+
+.flip_card_face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--colors-surface);
+  color: var(--colors-on-surface);
+  border: var(--border-hairline) solid
+    color-mix(in srgb, var(--colors-outline-variant) 68%, transparent);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 400ms var(--motion-ease);
+}
+
+.flip_card_front {
+  transform: translateZ(1px);
+}
+
+.flip_card_back {
+  transform: rotateY(180deg) translateZ(1px);
+}
+
+.flip_card_root[data-transparent='true'] .flip_card_face {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  -webkit-backdrop-filter: blur(18px);
+  background-color: color-mix(
+    in srgb,
+    var(--colors-surface-container-lowest) 76%,
+    transparent
+  );
+  background-clip: padding-box;
+}
+
+.flip_card_root[data-transparent='false'] .flip_card_face.is-facing-away {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.flip_card_root[data-transparent='true'] .flip_card_face.is-facing-away {
+  opacity: 0.22;
+}
+
+.flip_card_face[data-elevation='0'] {
+  box-shadow: none;
+}
+
+.flip_card_face[data-elevation='1'] {
+  box-shadow: 0 2px 6px
+    color-mix(in srgb, var(--colors-shadow) 16%, transparent);
+}
+
+.flip_card_face[data-elevation='2'] {
+  box-shadow: 0 6px 16px
+    color-mix(in srgb, var(--colors-shadow) 22%, transparent);
+}
+
+.flip_card_face[data-elevation='3'] {
+  box-shadow: 0 10px 24px
+    color-mix(in srgb, var(--colors-shadow) 28%, transparent);
+}
+
+.flip_card_face[data-elevation='4'] {
+  box-shadow: 0 16px 34px
+    color-mix(in srgb, var(--colors-shadow) 34%, transparent);
+}
+
+.flip_card_face[data-elevation='5'] {
+  box-shadow: 0 22px 44px
+    color-mix(in srgb, var(--colors-shadow) 42%, transparent);
+}
+
+.flip_card_holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background-image:
+    var(--flip-holo-override, var(--flip-holo-spot)), var(--flip-holo-sweep),
+    var(--flip-holo-etch);
+  background-size:
+    100% 100%,
+    260% 260%,
+    100% 100%;
+  background-position:
+    center,
+    var(--holo-foil-x, 50%) var(--holo-foil-y, 50%),
+    center;
+  mix-blend-mode: multiply;
+  opacity: calc(0.28 + var(--holo-intensity, 0) * 0.44);
+  transition: opacity var(--motion-fast) var(--motion-ease);
+}
+
+[data-color-mode='dark'] .flip_card_holo {
+  --flip-holo-etch: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 3px,
+    color-mix(in srgb, var(--colors-base3) 22%, transparent) 3px,
+    color-mix(in srgb, var(--colors-base3) 22%, transparent) 4px
+  );
+  mix-blend-mode: screen;
+  opacity: calc(0.36 + var(--holo-intensity, 0) * 0.48);
+}
+
+.flip_card_holo[data-has-mask='true'] {
+  mask-size: cover;
+  -webkit-mask-size: cover;
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.flip_card_front .flip_card_holo[data-has-mask='true'] {
+  mask-image: var(--holo-mask-image);
+  -webkit-mask-image: var(--holo-mask-image);
+}
+
+.flip_card_back .flip_card_holo[data-has-mask='true'] {
+  mask-image: var(--holo-mask-image-back);
+  -webkit-mask-image: var(--holo-mask-image-back);
+}
+
+.flip_card_sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-image: var(--flip-sheen-override, var(--flip-sheen-spot));
+  mix-blend-mode: soft-light;
+  opacity: calc(0.2 + var(--holo-intensity, 0) * 0.65);
+  transition: opacity var(--motion-fast) var(--motion-ease);
+}
+
+[data-color-mode='dark'] .flip_card_sheen {
+  mix-blend-mode: screen;
+  opacity: calc(0.14 + var(--holo-intensity, 0) * 0.48);
+}
+
+.flip_card_face.is-facing-away .flip_card_holo,
+.flip_card_face.is-facing-away .flip_card_sheen {
+  opacity: 0;
+}

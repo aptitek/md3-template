@@ -24,6 +24,7 @@ export interface A11yDictionary {
   readonly verticalAppBarLabel: string;
   readonly verticalAppBarNavLabel: string;
   readonly galaxyLabel: string;
+  readonly flipCardLabel: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -43,6 +44,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     verticalAppBarLabel: 'Application bar',
     verticalAppBarNavLabel: 'Primary navigation',
     galaxyLabel: 'Interactive starfield background',
+    flipCardLabel: 'Interactive flippable card',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -61,6 +63,7 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     verticalAppBarLabel: 'Barre latérale d’application',
     verticalAppBarNavLabel: 'Navigation principale',
     galaxyLabel: 'Arrière-plan céleste étoilé',
+    flipCardLabel: 'Carte recto-verso interactive',
   },
 } as const;
 

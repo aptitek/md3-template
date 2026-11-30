@@ -159,6 +159,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'unexpectedErrorDetails',
       'switchLabel',
       'accordeonLabel',
+      'flipCardLabel',
       'galaxyLabel',
       'holdButtonLabel',
       'mapPinLabel',
@@ -188,6 +189,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'galaxyLabel')).toBe(
       'Arrière-plan céleste étoilé'
+    );
+    expect(resolveA11yString('en', 'flipCardLabel')).toBe(
+      'Interactive flippable card'
+    );
+    expect(resolveA11yString('fr', 'flipCardLabel')).toBe(
+      'Carte recto-verso interactive'
     );
     expect(resolveA11yString('en', 'holdButtonLabel')).toBe(
       'Hold to confirm action'
