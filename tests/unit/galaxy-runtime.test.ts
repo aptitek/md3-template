@@ -186,6 +186,13 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
       currentTarget: { getBoundingClientRect: () => rect },
     });
     const firstTick = [...rafQueue.values()][0];
+    const drawsBeforeSkip = harness.getStats().drawCalls;
+    firstTick?.(1010);
+    expect(harness.getStats().drawCalls).toBe(drawsBeforeSkip);
+    setGlobal('document', { documentElement: docRoot, hidden: true });
+    firstTick?.(1500);
+    expect(harness.getStats().drawCalls).toBe(drawsBeforeSkip);
+    setGlobal('document', { documentElement: docRoot, hidden: false });
     firstTick?.(2000);
     expect(harness.uniforms.get('uTime')).toBeCloseTo(1, 6);
     expect(harness.uniforms.get('uMouseActiveFactor')).toBe(0);
@@ -260,7 +267,7 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     expect(harness.uniforms.get('uSpikeCount')).toBe(3);
 
     const beforeDraws = harness.getStats().drawCalls;
-    vi.advanceTimersByTime(20);
+    vi.advanceTimersByTime(60);
     expect(harness.getStats().drawCalls).toBeGreaterThan(beforeDraws);
 
     galaxyRuntime.getInstance(canvas)?.renderFrame(500);

@@ -183,7 +183,7 @@ const meta = {
     showSheen: true,
     tiltStrength: 1,
     interactive: true,
-    ariaLabel: 'SOLARIS 042 EX ATK 2800 HOLO FOIL',
+    ariaLabel: 'SOLARIS 042 EX ATK 2800 HOLO FOIL REAPT COLLECTOR',
     locale: 'en',
   },
 } satisfies Meta<typeof FlipCard>;
@@ -238,7 +238,7 @@ export const FrenchFlippedBack: Story = {
   args: {
     defaultFlipped: true,
     locale: 'fr',
-    ariaLabel: 'REAPT COLLECTOR',
+    ariaLabel: 'EX HOLO FOIL REAPT COLLECTOR',
     holoMaskImageBack: DIAMOND_MASK,
   },
 };

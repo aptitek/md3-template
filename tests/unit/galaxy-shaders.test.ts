@@ -179,8 +179,8 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(
       galaxyShaders.measureGalaxyCanvas({ clientWidth: 500, clientHeight: 250 })
     ).toEqual({
-      pw: 1000,
-      ph: 500,
+      pw: 500,
+      ph: 250,
       aspect: 2,
     });
     expect(galaxyShaders.measureGalaxyCanvas({}, [0.2, 0.2])).toEqual({
@@ -189,17 +189,17 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
       aspect: 0.2,
     });
     expect(galaxyShaders.measureGalaxyCanvas({}, [300, 150])).toEqual({
-      pw: 600,
-      ph: 300,
+      pw: 300,
+      ph: 150,
       aspect: 2,
     });
   });
 
   it('separates deformed StarCore from undeformed screen-space StarSpikes in GLSL shaders', () => {
     expect(GALAXY_SHADERS.vertex).toContain('attribute vec2 position;');
-    expect(GALAXY_SHADERS.fragment).toContain('float StarCore(vec2 dUv)');
+    expect(GALAXY_SHADERS.fragment).toContain('float StarCore(float d)');
     expect(GALAXY_SHADERS.fragment).toContain(
-      'float StarSpikes(vec2 q,float flare)'
+      'float StarSpikes(vec2 q,float flare,vec4 sc)'
     );
     expect(GALAXY_SHADERS.fragment).toContain('uSpikeCount');
     expect(GALAXY_SHADERS.fragment).toContain('uSpikeAngle');

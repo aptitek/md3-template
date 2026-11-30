@@ -85,6 +85,7 @@
   inline-size: 100%;
   block-size: 100%;
   transform-style: preserve-3d;
+  will-change: transform;
   transform: rotateY(var(--flip-card-flip-angle, 0deg));
   transition: transform 600ms var(--motion-ease);
 }
@@ -98,7 +99,6 @@
   color: var(--colors-on-surface);
   border: var(--border-hairline) solid
     color-mix(in srgb, var(--colors-outline-variant) 68%, transparent);
-  transform-style: preserve-3d;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition: opacity 400ms var(--motion-ease);
@@ -125,7 +125,6 @@
 }
 
 .flip_card_root[data-transparent='false'] .flip_card_face.is-facing-away {
-  visibility: hidden;
   pointer-events: none;
 }
 
