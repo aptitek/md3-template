@@ -8,49 +8,85 @@ import {
 import {
   A11Y_STRINGS,
   Accordeon,
+  ACCORDEON_SHADERS,
+  accordeonSpatial,
   applyTheme,
+  computeMeshMatrices,
+  createAccordeonMeshRenderer,
+  createAccordeonPlaneGeometry,
   debugNeonPalette,
   debugTheme,
   DEFAULT_LOCALE,
+  DEFAULT_MESH_PALETTE,
   DEFAULT_THEME,
   DEFAULT_THEME_MODE,
   defineTheme,
+  easeOutCubic,
   ErrorBoundaryView,
+  getAccordeonMeshController,
   getThemeDefinition,
   getThemePaletteHexes,
   HoldButton,
   HoloDecorator,
   i18n,
+  isMeshWebGLSupported,
   isSupportedLocale,
   MapPin,
   md3Breakpoints,
   md3Recipes,
   md3SemanticTokens,
   md3Tokens,
+  measureMeshCanvas,
+  mountAccordeonMeshCanvas,
   resolveA11yString,
+  resolveEffectiveAccordeonMode,
   resolveErrorInfo,
   resolveLocale,
+  resolveMeshThemePalette,
   resolveThemeMode,
   resolveThemeName,
   solarizedPalette,
   solarizedTheme,
   STANDARD_SEMANTIC_TOKENS,
+  stepMeshProgress,
   StrategicSectionBoundary,
   SUPPORTED_LOCALES,
   Switch,
+  syncAccordeonMeshHost,
   THEME_MODES,
   THEME_NAMES,
   THEMES,
   toThemeCssVariables,
+  VerticalAppBar,
+  verticalAppBarShadow,
+  verticalAppBarState,
 } from '../../src/index.ts';
 
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
     expect(typeof Accordeon).toBe('function');
+    expect(typeof accordeonSpatial.resolvePanelCount).toBe('function');
+    expect(typeof createAccordeonMeshRenderer).toBe('function');
+    expect(typeof createAccordeonPlaneGeometry).toBe('function');
+    expect(typeof computeMeshMatrices).toBe('function');
+    expect(typeof easeOutCubic).toBe('function');
+    expect(typeof getAccordeonMeshController).toBe('function');
+    expect(typeof isMeshWebGLSupported).toBe('function');
+    expect(typeof measureMeshCanvas).toBe('function');
+    expect(typeof mountAccordeonMeshCanvas).toBe('function');
+    expect(typeof resolveEffectiveAccordeonMode).toBe('function');
+    expect(typeof resolveMeshThemePalette).toBe('function');
+    expect(typeof stepMeshProgress).toBe('function');
+    expect(typeof syncAccordeonMeshHost).toBe('function');
+    expect(ACCORDEON_SHADERS.vertex).toContain('uFoldProgress');
+    expect(DEFAULT_MESH_PALETTE.land).toEqual([0.933, 0.91, 0.835]);
     expect(typeof HoldButton).toBe('function');
     expect(typeof HoloDecorator).toBe('function');
     expect(typeof MapPin).toBe('function');
     expect(typeof Switch).toBe('function');
+    expect(typeof VerticalAppBar).toBe('function');
+    expect(typeof verticalAppBarShadow.mount).toBe('function');
+    expect(typeof verticalAppBarState.resolveSpec).toBe('function');
     expect(typeof ErrorBoundaryView).toBe('function');
     expect(typeof StrategicSectionBoundary).toBe('function');
     expect(typeof resolveErrorInfo).toBe('function');
@@ -123,9 +159,8 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(A11Y_STRINGS.fr.errorTitle).toBe('Erreur');
     expect(md3Breakpoints.sm).toBe('600px');
     expect(md3Tokens.radii.medium.value).toBe('12px');
-    expect(md3SemanticTokens.colors.primary.value.base).toBe(
-      'var(--theme-primary)'
-    );
+    const primaryToken = md3SemanticTokens.colors.primary;
+    expect(primaryToken.value.base).toBe('var(--theme-primary)');
     expect(md3Recipes.surfaceCard.className).toBe('md3-surface-card');
   });
 

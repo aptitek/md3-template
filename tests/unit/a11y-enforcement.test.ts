@@ -161,6 +161,8 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'accordeonLabel',
       'holdButtonLabel',
       'mapPinLabel',
+      'verticalAppBarLabel',
+      'verticalAppBarNavLabel',
     ];
 
     for (const loc of SUPPORTED_LOCALES) {
@@ -189,6 +191,18 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('en', 'mapPinLabel')).toBe('Location map pin');
     expect(resolveA11yString('fr', 'mapPinLabel')).toBe(
       'Repère géographique sur carte'
+    );
+    expect(resolveA11yString('en', 'verticalAppBarLabel')).toBe(
+      'Application bar'
+    );
+    expect(resolveA11yString('fr', 'verticalAppBarLabel')).toBe(
+      'Barre latérale d’application'
+    );
+    expect(resolveA11yString('en', 'verticalAppBarNavLabel')).toBe(
+      'Primary navigation'
+    );
+    expect(resolveA11yString('fr', 'verticalAppBarNavLabel')).toBe(
+      'Navigation principale'
     );
   });
 

@@ -1,10 +1,14 @@
 import { M3eIcon } from '@m3e/react/icon';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Switch, type SwitchHost } from '../../src/components/atoms/switch.tsx';
+import {
+  Switch,
+  type SwitchHandleBase,
+  type SwitchHost,
+} from '../../src/components/atoms/switch.tsx';
 
 function createMockBaseElement(alreadySlotted = false): {
-  readonly element: Element;
+  readonly element: SwitchHandleBase;
   readonly getReplacedCount: () => number;
   readonly getInsertedHtml: () => string;
   readonly getInsertPosition: () => string;
@@ -17,7 +21,7 @@ function createMockBaseElement(alreadySlotted = false): {
   let insertedPosition = '';
   let insertedHtml = '';
 
-  const fakeBase = {
+  const fakeBase: SwitchHandleBase = {
     hasAttribute: (name: string) => attrs.has(name),
     setAttribute: (name: string, value: string) => {
       attrs.set(name, value);
@@ -25,14 +29,14 @@ function createMockBaseElement(alreadySlotted = false): {
     replaceChildren: () => {
       replacedCount += 1;
     },
-    insertAdjacentHTML: (position: string, html: string) => {
+    insertAdjacentHTML: (position: InsertPosition, html: string) => {
       insertedPosition = position;
       insertedHtml = html;
     },
   };
 
   return {
-    element: fakeBase as unknown as Element,
+    element: fakeBase,
     getReplacedCount: () => replacedCount,
     getInsertedHtml: () => insertedHtml,
     getInsertPosition: () => insertedPosition,
@@ -61,7 +65,7 @@ describe('Switch Atom (Extending M3eSwitch with Slotted Handle Icons)', () => {
         name="notifications"
         value="enabled"
         defaultChecked={true}
-        disabled={true}
+        interaction="disabled"
         icons="both"
         locale="fr"
         dataTestId="notif-switch"
@@ -114,6 +118,10 @@ describe('Switch Atom (Extending M3eSwitch with Slotted Handle Icons)', () => {
     );
     expect(explicitBothIconsPropHtml).toContain('data-icons="both"');
     expect(explicitBothIconsPropHtml).toContain('data-full-handle="true"');
+    const getClass = (markup: string) => markup.match(/class="([^"]+)"/)?.[1];
+    expect(getClass(explicitBothIconsPropHtml)).not.toBe(
+      getClass(offWithoutOffIconHtml)
+    );
   });
 
   it('slots both `icon` and `offIcon` inside <m3e-switch> and keeps the handle full size (24px) in both ON and OFF states', () => {

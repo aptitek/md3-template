@@ -1,6 +1,8 @@
-@import './theme/theme.css';
-@import './components/atoms/accordeon.css';
-@import './components/atoms/hold-button.css';
-@import './components/atoms/holo-decorator.css';
-@import './components/atoms/map-pin.css';
+@import './tokens/theme-tokens.css';
+@import './styles/theme.css';
+@import './styles/accordeon.css';
+@import './styles/hold-button.css';
+@import './styles/holo-decorator.css';
+@import './styles/map-pin.css';
+@import './styles/vertical-app-bar.css';
 @layer reset, base, tokens, recipes, utilities;

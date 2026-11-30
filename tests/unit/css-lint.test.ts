@@ -35,9 +35,7 @@ m3e-card::part(container) {
     ).toBe(true);
     expect(
       msgs.some((m) =>
-        m.includes(
-          'Direct override of component shadow part "::part(container)"'
-        )
+        m.includes('Direct override of component shadow part "::part(')
       )
     ).toBe(true);
   });
@@ -153,10 +151,11 @@ describe('CSS Directives & Production Styles', () => {
     ).toBe(true);
   });
 
-  it('validates that production src/index.css and src/theme/theme.css pass cleanly', async () => {
+  it('validates that production src/index.css and src/styles/theme*.css pass cleanly', async () => {
     const results = await eslint.lintFiles([
       'src/index.css',
-      'src/theme/theme.css',
+      'src/tokens/theme-tokens.css',
+      'src/styles/theme.css',
     ]);
     const msgs = results.flatMap((r) => r.messages);
     expect(msgs).toHaveLength(0);

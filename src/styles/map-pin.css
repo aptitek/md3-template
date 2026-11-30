@@ -30,11 +30,11 @@
 
 @keyframes pin_bounce_drop {
   0% {
-    transform: translateY(calc(var(--spacing-sm, 8px) * -1.5)) scale(0.9);
+    transform: translateY(calc(var(--spacing-sm) * -1.5)) scale(0.9);
     opacity: 0;
   }
   60% {
-    transform: translateY(calc(var(--spacing-xs, 4px) * 0.5)) scale(1.04);
+    transform: translateY(calc(var(--spacing-xs) * 0.5)) scale(1.04);
     opacity: 1;
   }
   100% {
@@ -51,8 +51,7 @@
   position: relative;
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  animation: pin_bounce_drop var(--motion-slow, 500ms) var(--motion-ease)
-    forwards;
+  animation: pin_bounce_drop var(--motion-slow) var(--motion-ease) forwards;
 }
 
 .reapti_pin--billboard {
@@ -74,34 +73,34 @@
 .reapti_pin_radar {
   position: absolute;
   inset-inline-start: 50%;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
   pointer-events: none;
   z-index: 1;
 }
 
 .reapti_pin_shadow {
-  inset-block-end: calc(var(--spacing-xs, 4px) * -0.5);
+  inset-block-end: calc(var(--spacing-xs) * -0.5);
   transform: translateX(-50%);
-  inline-size: var(--spacing-md, 16px);
-  block-size: calc(var(--spacing-xs, 4px) * 1.5);
+  inline-size: var(--spacing-md);
+  block-size: calc(var(--spacing-xs) * 1.5);
   background-color: var(--theme-scrim);
   opacity: 0.35;
-  filter: blur(2px);
+  filter: blur(var(--blur-xs));
 }
 
 .reapti_pin_radar {
-  inset-block-end: calc(var(--spacing-xs, 4px) * -1);
+  inset-block-end: calc(var(--spacing-xs) * -1);
   transform: translateX(-50%) rotateX(65deg);
-  inline-size: calc(var(--spacing-md, 16px) + var(--spacing-xs, 4px));
-  block-size: calc(var(--spacing-md, 16px) + var(--spacing-xs, 4px));
+  inline-size: calc(var(--spacing-md) + var(--spacing-xs));
+  block-size: calc(var(--spacing-md) + var(--spacing-xs));
   background-color: var(--map-pin-color, var(--theme-primary));
   animation: pin_radar_pulse 2s var(--motion-ease) infinite;
 }
 
 .reapti_pin_ground_surface {
   position: relative;
-  inline-size: var(--spacing-xl, 32px);
-  block-size: var(--spacing-xl, 32px);
+  inline-size: var(--spacing-xl);
+  block-size: var(--spacing-xl);
   pointer-events: none;
 }
 
@@ -110,17 +109,17 @@
   inset-block-start: 50%;
   inset-block-end: auto;
   transform: translate(-50%, -50%);
-  inline-size: var(--spacing-lg, 24px);
+  inline-size: var(--spacing-lg);
 }
 
 .reapti_pin_ground_surface .reapti_pin_shadow {
-  block-size: var(--spacing-md, 16px);
+  block-size: var(--spacing-md);
   opacity: calc(var(--map-pitch-factor, 0) * 0.45);
-  transition: opacity var(--motion-fast, 150ms) var(--motion-ease);
+  transition: opacity var(--motion-fast) var(--motion-ease);
 }
 
 .reapti_pin_ground_surface .reapti_pin_radar {
-  block-size: var(--spacing-lg, 24px);
+  block-size: var(--spacing-lg);
   animation-name: pin_ground_radar_pulse;
 }
 
@@ -129,62 +128,77 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  z-index: 2;
+  z-index: var(--z-pin-icon);
   color: var(--map-pin-color, var(--theme-primary));
   line-height: 1;
-  margin-block-end: calc(var(--spacing-xs, 4px) * -0.5);
+  margin-block-end: calc(var(--spacing-xs) * -0.5);
   transition:
-    transform var(--motion-fast, 150ms) var(--motion-ease),
-    filter var(--motion-fast, 150ms) var(--motion-ease);
+    transform var(--motion-fast) var(--motion-ease),
+    filter var(--motion-fast) var(--motion-ease);
 }
 
 .reapti_pin--interactive .reapti_pin_icon:hover {
-  transform: scale(1.15) translateY(calc(var(--spacing-xs, 4px) * -0.5));
+  transform: scale(1.15) translateY(calc(var(--spacing-xs) * -0.5));
 }
 
 .reapti_pin_chip_container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-block-end: calc(var(--spacing-xs, 4px) * 0.5);
-  z-index: 3;
-  max-inline-size: 220px;
+  margin-block-end: calc(var(--spacing-xs) * 0.5);
+  z-index: var(--z-pin-chip);
+  max-inline-size: var(--size-pin-container-max);
   white-space: nowrap;
   background-color: transparent;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
 }
 
 .override-reapti_pin m3e-chip {
-  --m3e-chip-container-shape: var(--radius-full, 9999px);
+  --m3e-chip-container-shape: var(--radius-full);
   --m3e-elevated-chip-container-color: var(--theme-surface-container-low);
   --m3e-chip-label-text-color: var(--theme-on-surface);
   --m3e-chip-icon-color: var(--theme-primary);
   --m3e-outlined-chip-outline-color: var(--theme-outline);
-  --m3e-elevated-chip-elevation: 0px;
-  --m3e-elevated-chip-hover-elevation: 0px;
-  --m3e-elevation-level: 0px;
-  border-radius: var(--radius-full, 9999px);
+  --m3e-elevated-chip-elevation: var(--size-zero);
+  --m3e-elevated-chip-hover-elevation: var(--size-zero);
+  --m3e-elevation-level: var(--size-zero);
+  border-radius: var(--radius-full);
   cursor: pointer;
-  max-inline-size: 200px;
+  max-inline-size: var(--size-pin-chip-max);
   overflow: visible;
   box-shadow: none;
   filter: none;
-  transition: transform var(--motion-fast, 150ms) var(--motion-ease);
+  transition: transform var(--motion-fast) var(--motion-ease);
 }
 
 .override-reapti_pin m3e-icon {
-  --m3e-icon-size: calc(var(--spacing-xl, 32px) + var(--spacing-sm, 8px));
+  --m3e-icon-size: calc(var(--spacing-xl) + var(--spacing-sm));
   display: flex;
   align-items: center;
   justify-content: center;
   filter: drop-shadow(
-    0 calc(2px * (1 - var(--map-pitch-factor, 0)))
-      calc(4px * (1 - var(--map-pitch-factor, 0)))
+    0 calc(var(--border-focus) * (1 - var(--map-pitch-factor, 0)))
+      calc(var(--spacing-xs) * (1 - var(--map-pitch-factor, 0)))
       color-mix(
         in srgb,
         var(--theme-scrim) calc((1 - var(--map-pitch-factor, 0)) * 40%),
         transparent
       )
   );
-  transition: filter var(--motion-fast, 150ms) var(--motion-ease);
+  transition: filter var(--motion-fast) var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reapti_pin,
+  .reapti_pin_radar,
+  .reapti_pin_ground_surface .reapti_pin_radar {
+    animation: none;
+  }
+
+  .reapti_pin_icon,
+  .reapti_pin_ground_surface .reapti_pin_shadow,
+  .override-reapti_pin m3e-chip,
+  .override-reapti_pin m3e-icon {
+    transition: none;
+  }
 }

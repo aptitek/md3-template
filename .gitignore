@@ -50,6 +50,7 @@ styled-system-studio/
 # Incremental Build, Linter & Task Runner Caches
 # ==============================================================================
 .wireit/
+.garde-fou-cache/
 .cache/
 .eslintcache
 .prettiercache

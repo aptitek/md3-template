@@ -1,3 +1,17 @@
+import '@m3e/icons/outlined/account_circle';
+import '@m3e/icons/outlined/check';
+import '@m3e/icons/outlined/dark_mode';
+import '@m3e/icons/outlined/home';
+import '@m3e/icons/outlined/light_mode';
+import '@m3e/icons/outlined/person';
+import '@m3e/icons/outlined/rocket_launch';
+import '@m3e/icons/outlined/school';
+import '@m3e/icons/outlined/settings';
+import '@m3e/icons/outlined/touch_app';
+import '@m3e/icons/rounded/flag';
+import '@m3e/icons/rounded/location_on';
+import '@m3e/icons/rounded/pin_drop';
+import '@m3e/icons/sharp/pin_drop';
 import type { Preview } from '@storybook/react-vite';
 import {
   applyTheme,

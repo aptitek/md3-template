@@ -75,6 +75,9 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
     expect(warningHtml).toContain('data-error-boundary="section:metrics"');
     expect(warningHtml).toContain('data-error-severity="warning"');
     expect(warningHtml).not.toContain('<pre');
+    expect(warningHtml.match(/class="([^"]+)"/)?.[1]).not.toBe(
+      withStackHtml.match(/class="([^"]+)"/)?.[1]
+    );
 
     const infoHtml = renderToStaticMarkup(
       <ErrorBoundaryView

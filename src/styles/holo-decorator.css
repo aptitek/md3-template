@@ -17,9 +17,13 @@
   background-size: calc(var(--holo-bg-size-x, 100%) * 2)
     calc(var(--holo-bg-size-y, 100%) * 2);
   background-position: calc(
-      -0.5 * var(--holo-bg-size-x, 100%) - var(--holo-offset-x, 0px)
+      -0.5 * var(--holo-bg-size-x, 100%) -
+        var(--holo-offset-x, var(--size-zero))
     )
-    calc(-0.5 * var(--holo-bg-size-y, 100%) - var(--holo-offset-y, 0px));
+    calc(
+      -0.5 * var(--holo-bg-size-y, 100%) -
+        var(--holo-offset-y, var(--size-zero))
+    );
   transition: opacity 400ms var(--motion-ease);
 }
 

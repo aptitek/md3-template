@@ -3,21 +3,21 @@ import { Box } from 'styled-system/jsx';
 
 export type HoloDecoratorType = 'text' | 'image';
 
-export interface HoloRect {
+export type HoloRect = {
   readonly left: number;
   readonly top: number;
   readonly width: number;
   readonly height: number;
-}
+};
 
-export interface HoloCardHost {
+export type HoloCardHost = {
   readonly getBoundingClientRect: () => HoloRect;
-}
+};
 
-export interface HoloHost extends HoloCardHost {
+export type HoloHost = HoloCardHost & {
   readonly style: { readonly setProperty: (k: string, v: string) => void };
   readonly closest: (selector: string) => HoloCardHost | null;
-}
+};
 
 declare global {
   interface ResizeObserver {

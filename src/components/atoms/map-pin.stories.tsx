@@ -12,11 +12,9 @@ const meta = {
     icon: 'location_on',
     iconVariant: 'rounded',
     chipVariant: 'elevated',
-    billboard: true,
-    showRadar: true,
-    showShadow: true,
-    interactive: true,
-    disabled: false,
+    orientation: 'billboard',
+    groundEffects: 'both',
+    interaction: 'auto',
   },
   decorators: [
     (Story) => (
@@ -53,14 +51,14 @@ export const PaletteShowcase: Story = {
       <MapPin
         label={resolveA11yString('fr', 'mapPinLabel')}
         color="var(--theme-secondary)"
-        icon="place"
+        icon="pin_drop"
         chipVariant="outlined"
       />
       <MapPin
         color="var(--theme-error)"
         icon="flag"
-        showRadar={false}
-        disabled={true}
+        groundEffects="shadow"
+        interaction="disabled"
       />
     </HStack>
   ),

@@ -8,36 +8,32 @@ import {
   type HoloRect,
 } from '../../src/components/atoms/holo-decorator.tsx';
 
+const DEFAULT_EL_RECT: HoloRect = {
+  left: 150,
+  top: 80,
+  width: 100,
+  height: 40,
+};
+const DEFAULT_CARD_RECT: HoloRect = {
+  left: 50,
+  top: 30,
+  width: 300,
+  height: 200,
+};
+const ZERO_RECT: HoloRect = { left: 0, top: 0, width: 0, height: 0 };
+
 function createMockHoloHost(options?: {
   readonly elementRect?: HoloRect;
   readonly cardRect?: HoloRect | null;
-}): {
-  readonly host: HoloHost;
-  readonly card: HoloCardHost | null;
-  readonly getVars: () => Readonly<Record<string, string>>;
-  readonly getSelectors: () => readonly string[];
-  readonly setRects: (elementRect: HoloRect, cardRect: HoloRect) => void;
-} {
+}) {
   const vars: Record<string, string> = {};
   const selectors: string[] = [];
-  let currentElRect: HoloRect = options?.elementRect ?? {
-    left: 150,
-    top: 80,
-    width: 100,
-    height: 40,
-  };
+  let currentElRect: HoloRect = options?.elementRect ?? DEFAULT_EL_RECT;
   let currentCardRect: HoloRect | null =
-    options?.cardRect === undefined
-      ? { left: 50, top: 30, width: 300, height: 200 }
-      : options.cardRect;
-
+    options?.cardRect === undefined ? DEFAULT_CARD_RECT : options.cardRect;
   const card: HoloCardHost | null = currentCardRect
-    ? {
-        getBoundingClientRect: () =>
-          currentCardRect ?? { left: 0, top: 0, width: 0, height: 0 },
-      }
+    ? { getBoundingClientRect: () => currentCardRect ?? ZERO_RECT }
     : null;
-
   const host: HoloHost = {
     style: {
       setProperty: (k: string, v: string) => {
@@ -50,7 +46,6 @@ function createMockHoloHost(options?: {
       return card;
     },
   };
-
   return {
     host,
     card,
@@ -70,7 +65,6 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
         <Box data-testid="plain-child">Plain Content</Box>
       </HoloDecorator>
     );
-
     expect(html).toContain('data-testid="plain-child"');
     expect(html).toContain('Plain Content');
     expect(html).not.toContain('holo-decorator_text');
@@ -84,7 +78,6 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
         <Box>Shimmering Text</Box>
       </HoloDecorator>
     );
-
     expect(defaultHtml).toContain('holo-decorator_text');
     expect(defaultHtml).not.toContain('holo-decorator_image');
     expect(defaultHtml).toContain('data-testid="holo-decorator"');
@@ -101,7 +94,6 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
         <Box>Custom Shine</Box>
       </HoloDecorator>
     );
-
     expect(customHtml).toContain('id="holo-headline"');
     expect(customHtml).toContain('data-testid="custom-holo"');
     expect(customHtml).toContain('holo-decorator_text custom-shine');
@@ -109,54 +101,48 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
 
   it('renders image mode wrapper when type is image', () => {
     const imageHtml = renderToStaticMarkup(
-      <HoloDecorator active={true} type="image" maskUrl="logo.svg">
+      <HoloDecorator active={true} type="image" maskUrl="mask-logo">
         <Box>Image Child</Box>
       </HoloDecorator>
     );
-
     expect(imageHtml).toContain('holo-decorator_image');
     expect(imageHtml).not.toContain('holo-decorator_text');
     expect(imageHtml).toContain('Image Child');
   });
 
   it('handles null ref, standalone elements without parent card, and maskUrl formatting variants', () => {
-    const defaultEl = HoloDecorator({
-      children: <Box />,
-    });
+    const defaultEl = HoloDecorator({ children: <Box /> });
     expect(defaultEl.props.ref?.(null)).toBeUndefined();
 
     const standaloneMock = createMockHoloHost({ cardRect: null });
-    const standaloneCleanup = defaultEl.props.ref?.(standaloneMock.host);
-    expect(standaloneCleanup).toBeUndefined();
+    expect(defaultEl.props.ref?.(standaloneMock.host)).toBeUndefined();
     expect(standaloneMock.getSelectors()).toEqual([
       '.physics-card,.physic-card,.flip-card',
     ]);
-    expect(standaloneMock.getVars()).toEqual({
-      '--holo-mask-size': 'contain',
-    });
+    expect(standaloneMock.getVars()).toEqual({ '--holo-mask-size': 'contain' });
 
     const plainUrlEl = HoloDecorator({
       children: <Box />,
       type: 'image',
-      maskUrl: 'badge.svg',
+      maskUrl: 'mask-badge',
       maskSize: 'cover',
     });
     const plainUrlMock = createMockHoloHost({ cardRect: null });
     plainUrlEl.props.ref?.(plainUrlMock.host);
     expect(plainUrlMock.getVars()).toEqual({
       '--holo-mask-size': 'cover',
-      '--holo-mask-url': 'url("badge.svg")',
+      '--holo-mask-url': 'url("mask-badge")',
     });
 
     const wrappedUrlEl = HoloDecorator({
       children: <Box />,
       type: 'image',
-      maskUrl: 'url("already-wrapped.png")',
+      maskUrl: 'url("already-wrapped-mask")',
     });
     const wrappedUrlMock = createMockHoloHost({ cardRect: null });
     wrappedUrlEl.props.ref?.(wrappedUrlMock.host);
     expect(wrappedUrlMock.getVars()['--holo-mask-url']).toBe(
-      'url("already-wrapped.png")'
+      'url("already-wrapped-mask")'
     );
 
     const gradientEl = HoloDecorator({
@@ -177,7 +163,9 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
     let disconnectCount = 0;
     const originalResizeObserver = globalThis.ResizeObserver;
 
-    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver =
+    Reflect.set(
+      globalThis,
+      'ResizeObserver',
       class MockResizeObserver {
         constructor(cb: () => void) {
           callbacks.push(cb);
@@ -188,18 +176,12 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
         disconnect() {
           disconnectCount += 1;
         }
-      };
+      }
+    );
 
     try {
-      const el = HoloDecorator({
-        children: <Box />,
-        type: 'text',
-      });
-      const mock = createMockHoloHost({
-        elementRect: { left: 150, top: 80, width: 100, height: 40 },
-        cardRect: { left: 50, top: 30, width: 300, height: 200 },
-      });
-
+      const el = HoloDecorator({ children: <Box />, type: 'text' });
+      const mock = createMockHoloHost();
       const cleanup = el.props.ref?.(mock.host);
       expect(typeof cleanup).toBe('function');
       expect(observed).toEqual([mock.card, mock.host]);
@@ -233,20 +215,15 @@ describe('HoloDecorator Atom (Holographic Foil & Mask Decorator)', () => {
 
   it('synchronizes initial card offsets and returns undefined when ResizeObserver is unavailable', () => {
     const originalResizeObserver = globalThis.ResizeObserver;
-    delete (globalThis as unknown as { ResizeObserver?: unknown })
-      .ResizeObserver;
+    Reflect.deleteProperty(globalThis, 'ResizeObserver');
 
     try {
-      const el = HoloDecorator({
-        children: <Box />,
-      });
+      const el = HoloDecorator({ children: <Box /> });
       const mock = createMockHoloHost({
         elementRect: { left: 90, top: 45, width: 80, height: 20 },
         cardRect: { left: 15, top: 5, width: 240, height: 160 },
       });
-
-      const cleanup = el.props.ref?.(mock.host);
-      expect(cleanup).toBeUndefined();
+      expect(el.props.ref?.(mock.host)).toBeUndefined();
       expect(mock.getVars()).toEqual({
         '--holo-mask-size': 'contain',
         '--holo-bg-size-x': '240px',

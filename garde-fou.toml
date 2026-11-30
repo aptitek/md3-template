@@ -1,0 +1,45 @@
+# Garde-fou configuration for reapt
+schema_version = 1
+
+[project]
+name = "reapt"
+archetype = "software"
+languages = ["typescript", "css", "toml"]
+features = ["task-runner", "ui", "storybook", "panda-css"]
+frameworks = ["react", "nodejs"]
+
+[domains]
+forme_globs = [
+  "styles/**",
+  "tokens/**",
+  "theme/**",
+  "design-system/**",
+  "src/index.css",
+  "src/styles/**",
+  "src/tokens/**",
+  "**/recipes/**",
+  "**/tokens/**",
+  "panda.config.*",
+]
+
+[clean_code]
+forbid_single_impl_traits = false
+
+[integrity]
+require_lock = true
+
+[paths]
+# Config-locked files protected by scripts/verify-config-lock.ts,
+# plus src/index.css (Vite build-time CSS entrypoint required by scripts/lint-exports.ts)
+ignore_paths = [
+  ".github/**",
+  ".husky/**",
+  "eslint.config.js",
+  "scripts/**",
+  "src/index.css",
+]
+entrypoints = ["src/index.ts"]
+
+[cache]
+enabled = true
+directory = ".garde-fou-cache"

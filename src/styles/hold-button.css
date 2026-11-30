@@ -6,7 +6,7 @@
   touch-action: manipulation;
   --hold-duration: 1000ms;
   --hold-retract-duration: 350ms;
-  --hold-border-width: 3px;
+  --hold-border-width: var(--border-hold);
   --hold-border-color: var(--theme-secondary);
 }
 
@@ -20,15 +20,21 @@
     transform: translateX(0) rotate(0deg);
   }
   20% {
-    transform: translateX(-6px) rotate(-1.5deg);
+    transform: translateX(var(--shake-offset-1)) rotate(-1.5deg);
   }
   40% {
-    transform: translateX(5px) rotate(1.2deg);
+    transform: translateX(var(--shake-offset-2)) rotate(1.2deg);
   }
   60% {
-    transform: translateX(-4px) rotate(-0.8deg);
+    transform: translateX(var(--shake-offset-3)) rotate(-0.8deg);
   }
   80% {
-    transform: translateX(3px) rotate(0.6deg);
+    transform: translateX(var(--shake-offset-4)) rotate(0.6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold_button[data-shaking='true'] {
+    animation: none;
   }
 }

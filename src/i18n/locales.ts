@@ -8,6 +8,6 @@ export function isSupportedLocale(value: string): boolean {
   return value === 'en' || value === 'fr';
 }
 
-export function resolveLocale(value: string): Locale {
+export function resolveLocale(value?: string): Locale {
   return value === 'fr' ? 'fr' : DEFAULT_LOCALE;
 }

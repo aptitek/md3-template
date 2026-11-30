@@ -1,7 +1,8 @@
 [tools]
+"github:aptitek/garde-fou" = "0.5.0"
 node = "26"
-pnpm = "latest"
-snyk = "latest"
+pnpm = "12.14.0"
+snyk = "1"
 
 [shell_alias]
 cmd = "pnpm run"

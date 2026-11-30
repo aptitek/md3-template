@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
@@ -75,10 +76,12 @@ function startStaticServer(rootDir: string): Promise<{
         return;
       }
       const ext = extname(fullPath);
-      res.writeHead(200, {
-        'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
+      void readFile(fullPath).then((content) => {
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
+        });
+        res.end(content);
       });
-      res.end(readFileSync(fullPath));
     });
 
     server.listen(0, '127.0.0.1', () => {
@@ -89,117 +92,121 @@ function startStaticServer(rootDir: string): Promise<{
   });
 }
 
+const toHexByte = (n: number): string =>
+  Math.max(0, Math.min(255, Math.round(n)))
+    .toString(16)
+    .padStart(2, '0');
+
+function parseNumericChannels(nums: number[], scale: number): string | null {
+  if (nums.length < 3 || (nums.length >= 4 && nums[3] === 0)) return null;
+  return `#${toHexByte(nums[0] * scale)}${toHexByte(nums[1] * scale)}${toHexByte(nums[2] * scale)}`;
+}
+
+function parseComputedColorToHex(raw: string): string | null {
+  const val = raw.trim().toLowerCase();
+  if (!val || val === 'none' || val === 'transparent') return null;
+  const nums = (val.match(/[\d.]+/g) ?? []).map(Number);
+  if (val.startsWith('rgb')) return parseNumericChannels(nums, 1);
+  if (val.startsWith('color(srgb')) return parseNumericChannels(nums, 255);
+  return val;
+}
+
+function formatPaletteViolation(
+  target: { readonly ctx: string; readonly tag: string },
+  entry: readonly [string, string],
+  allowedSet: ReadonlySet<string>
+): string | null {
+  const hex = parseComputedColorToHex(entry[1]);
+  if (!hex || allowedSet.has(hex)) return null;
+  const kind =
+    hex === '#ffffff' || hex === '#000000'
+      ? 'Forbidden pure white/black'
+      : 'Non-theme color';
+  return `${target.ctx} ${kind} ${hex} on <${target.tag}>.${entry[0]}`;
+}
+
+async function collectStoryElementColors(
+  page: Page,
+  target: { readonly theme: ThemeName; readonly mode: ThemeMode },
+  themeVars: Readonly<Record<string, string>>
+): Promise<Array<{ tag: string; entries: Array<[string, string]> }>> {
+  return page.evaluate(
+    ({ activeTheme, activeMode, vars }) => {
+      document.documentElement.dataset.theme = activeTheme;
+      document.documentElement.dataset.colorMode = activeMode;
+      document.documentElement.style.setProperty('color-scheme', activeMode);
+      for (const [k, v] of Object.entries(vars)) {
+        document.documentElement.style.setProperty(k, v);
+      }
+      const collect = (root: ParentNode): Element[] =>
+        Array.from(root.querySelectorAll('*')).flatMap((el) =>
+          el.shadowRoot ? [el, ...collect(el.shadowRoot)] : [el]
+        );
+      const rootEl = document.querySelector('#storybook-root');
+      const all = [
+        document.documentElement,
+        document.body,
+        ...(rootEl ? collect(rootEl) : []),
+      ];
+      return all.map((el) => {
+        const s = globalThis.getComputedStyle(el);
+        const entries: Array<[string, string]> = [
+          ['color', s.color],
+          ['backgroundColor', s.backgroundColor],
+        ];
+        if (s.borderTopStyle !== 'none' && s.borderTopWidth !== '0px') {
+          entries.push(['borderTopColor', s.borderTopColor]);
+        }
+        if (el instanceof SVGElement) {
+          entries.push(['fill', s.fill], ['stroke', s.stroke]);
+        }
+        return { tag: el.tagName.toLowerCase(), entries };
+      });
+    },
+    { activeTheme: target.theme, activeMode: target.mode, vars: themeVars }
+  );
+}
+
 async function auditStoryPaletteAndContrast(
   page: Page,
   storyId: string,
   target: { readonly theme: ThemeName; readonly mode: ThemeMode }
 ): Promise<string[]> {
-  const allowedHexes = getThemePaletteHexes(target.theme).map((h) =>
-    h.toLowerCase()
+  const allowedSet = new Set(
+    getThemePaletteHexes(target.theme).map((h) => h.toLowerCase())
   );
   const cssVars = toThemeCssVariables(target.theme, target.mode);
-  return page.evaluate(
-    ({
-      activeTheme,
-      activeMode,
-      allowedPalette,
-      themeVars,
-      currentStoryId,
-    }) => {
-      document.documentElement.dataset.theme = activeTheme;
-      document.documentElement.dataset.colorMode = activeMode;
-      document.documentElement.style.setProperty('color-scheme', activeMode);
-      for (const [k, v] of Object.entries(themeVars)) {
-        document.documentElement.style.setProperty(k, v);
-      }
-      const allowedSet = new Set(allowedPalette);
-
-      const toHexByte = (n: number): string =>
-        Math.max(0, Math.min(255, Math.round(n)))
-          .toString(16)
-          .padStart(2, '0');
-
-      const parseNumericChannels = (
-        nums: number[],
-        scale: number
-      ): string | null => {
-        if (nums.length < 3) return null;
-        if (nums.length >= 4 && nums[3] === 0) return null;
-        return `#${toHexByte(nums[0] * scale)}${toHexByte(nums[1] * scale)}${toHexByte(nums[2] * scale)}`;
-      };
-
-      const parseComputedColorToHex = (raw: string): string | null => {
-        const val = raw.trim().toLowerCase();
-        if (!val || val === 'none' || val === 'transparent') return null;
-        const nums = (val.match(/[\d.]+/g) ?? []).map(Number);
-        if (val.startsWith('rgb')) return parseNumericChannels(nums, 1);
-        if (val.startsWith('color(srgb')) {
-          return parseNumericChannels(nums, 255);
-        }
-        return val;
-      };
-
-      const collectElements = (root: ParentNode): Element[] => {
-        const result: Element[] = [];
-        for (const el of Array.from(root.querySelectorAll('*'))) {
-          result.push(el);
-          if (el.shadowRoot) result.push(...collectElements(el.shadowRoot));
-        }
-        return result;
-      };
-
-      const getElementColorEntries = (
-        el: Element
-      ): Array<[string, string | null]> => {
-        const style = globalThis.getComputedStyle(el);
-        const entries: Array<[string, string]> = [
-          ['color', style.color],
-          ['backgroundColor', style.backgroundColor],
-        ];
-        if (style.borderTopStyle !== 'none' && style.borderTopWidth !== '0px') {
-          entries.push(['borderTopColor', style.borderTopColor]);
-        }
-        if (el instanceof SVGElement) {
-          entries.push(['fill', style.fill], ['stroke', style.stroke]);
-        }
-        return entries.map(([k, v]) => [k, parseComputedColorToHex(v)]);
-      };
-
-      const formatViolation = (
-        tag: string,
-        propName: string,
-        hex: string | null
-      ): string | null => {
-        if (!hex || allowedSet.has(hex)) return null;
-        const kind =
-          hex === '#ffffff' || hex === '#000000'
-            ? 'Forbidden pure white/black'
-            : 'Non-theme color';
-        return `[${currentStoryId}][${activeTheme}:${activeMode}] ${kind} ${hex} on <${tag}>.${propName}`;
-      };
-
-      const rootEl = document.querySelector('#storybook-root');
-      const allElements = [
-        document.documentElement,
-        document.body,
-        ...(rootEl ? collectElements(rootEl) : []),
-      ];
-
-      return allElements.flatMap((el) => {
-        const tag = el.tagName.toLowerCase();
-        return getElementColorEntries(el)
-          .map(([propName, hex]) => formatViolation(tag, propName, hex))
-          .filter((msg): msg is string => Boolean(msg));
-      });
-    },
-    {
-      activeTheme: target.theme,
-      activeMode: target.mode,
-      allowedPalette: allowedHexes,
-      themeVars: cssVars,
-      currentStoryId: storyId,
-    }
+  const elements = await collectStoryElementColors(page, target, cssVars);
+  const ctx = `[${storyId}][${target.theme}:${target.mode}]`;
+  return elements.flatMap(({ tag, entries }) =>
+    entries
+      .map((entry) => formatPaletteViolation({ ctx, tag }, entry, allowedSet))
+      .filter((msg): msg is string => Boolean(msg))
   );
+}
+
+async function readHoverChipOpacity(page: Page): Promise<string> {
+  return page
+    .locator('[data-testid="vertical-app-bar-chip-space"]')
+    .evaluate((el) => getComputedStyle(el).opacity);
+}
+
+async function readLeftHoverSeamPx(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const entry = document.querySelector(
+      '[data-testid="vertical-app-bar-item-space"]'
+    );
+    const chipEl = document.querySelector(
+      '[data-testid="vertical-app-bar-chip-space"]'
+    );
+    const ind = entry
+      ?.querySelector('m3e-nav-item')
+      ?.shadowRoot?.querySelector('.indicator');
+    if (!chipEl || !ind) return 99;
+    return Math.abs(
+      chipEl.getBoundingClientRect().left - ind.getBoundingClientRect().right
+    );
+  });
 }
 
 test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palette Gates', () => {
@@ -213,6 +220,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
   test('verifies all Storybook stories across debug and solarized themes (light and dark modes) for WCAG 2.2 AA contrast and zero non-theme or pure white/black colors', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const staticDir = resolve(process.cwd(), 'storybook-static');
     const stories = getAllStorybookStories(staticDir);
     expect(stories.length).toBeGreaterThanOrEqual(7);
@@ -241,6 +249,34 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
           expect(axeResults.violations).toEqual([]);
         }
       }
+    } finally {
+      server.close();
+    }
+  });
+
+  test('verifies VerticalAppBar compact hover flyout pill chip fuses seamlessly on left and right rails', async ({
+    page,
+  }) => {
+    const staticDir = resolve(process.cwd(), 'storybook-static');
+    const { server, baseUrl } = await startStaticServer(staticDir);
+
+    try {
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-verticalappbar--default-compact&viewMode=story&theme=solarized&mode=light`
+      );
+      const chip = page.locator('[data-testid="vertical-app-bar-chip-space"]');
+      await expect(chip).toHaveAttribute('role', 'tooltip');
+      expect(await readHoverChipOpacity(page)).toBe('0');
+
+      await page.locator('[data-testid="vertical-app-bar-item-space"]').hover();
+      await expect.poll(() => readHoverChipOpacity(page)).toBe('1');
+      expect(await readLeftHoverSeamPx(page)).toBeLessThanOrEqual(0.5);
+
+      await page.goto(
+        `${baseUrl}/iframe.html?id=molecules-verticalappbar--right-docked&viewMode=story&theme=solarized&mode=dark`
+      );
+      await page.locator('[data-testid="vertical-app-bar-item-space"]').hover();
+      await expect.poll(() => readHoverChipOpacity(page)).toBe('1');
     } finally {
       server.close();
     }

@@ -15,33 +15,7 @@ const isStryker =
 
 export default defineConfig({
   cacheDir: 'node_modules/.cache/vite',
-  plugins: [
-    mdx(),
-    ...(isStryker
-      ? [
-          {
-            name: 'stryker-vitest-v5-testname-compat',
-            configureVitest({ project }: { project: { config: object } }) {
-              let pattern: RegExp | undefined;
-              Object.defineProperty(project.config, 'testNamePattern', {
-                configurable: true,
-                enumerable: true,
-                get: () => pattern,
-                set: (value: RegExp | undefined) => {
-                  pattern =
-                    value instanceof RegExp
-                      ? RegExp(
-                          value.source.replace(/ /g, '(?: > | )'),
-                          value.flags
-                        )
-                      : value;
-                },
-              });
-            },
-          },
-        ]
-      : []),
-  ],
+  plugins: [mdx()],
   resolve: {
     tsconfigPaths: true,
     alias: {
@@ -77,9 +51,11 @@ export default defineConfig({
           include: ['tests/unit/**/*.test.{ts,tsx}'],
           exclude: [
             'tests/unit/architecture-enforcement.test.ts',
+            'tests/unit/architecture-locks-enforcement.test.ts',
+            'tests/unit/architecture-tokens-enforcement.test.ts',
             'tests/unit/css-lint.test.ts',
             'tests/unit/markdown-lint.test.ts',
-            'tests/unit/md3-tokens.test.ts',
+            'tests/unit/md3-tokens-lint.test.ts',
             'tests/unit/security-and-deprecation.test.ts',
             'tests/unit/storybook-enforcement.test.ts',
             'tests/unit/tdd-enforcement.test.ts',
@@ -130,9 +106,14 @@ export default defineConfig({
               extends: true,
               optimizeDeps: {
                 include: [
+                  '@m3e/react/app-bar',
+                  '@m3e/react/badge',
                   '@m3e/react/button',
                   '@m3e/react/chips',
                   '@m3e/react/icon',
+                  '@m3e/react/icon-button',
+                  '@m3e/react/nav-bar',
+                  '@m3e/react/nav-rail',
                   '@m3e/react/shape',
                   '@m3e/react/switch',
                 ],

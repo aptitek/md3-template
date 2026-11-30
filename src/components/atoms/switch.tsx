@@ -7,23 +7,31 @@ import { DEFAULT_LOCALE } from '../../i18n/locales';
 import { resolveA11yString } from '../../i18n/strings';
 
 export type SwitchIconsMode = SwitchIcons;
+export type SwitchInteraction = 'interactive' | 'disabled';
 
-export interface SwitchShadowRoot {
-  readonly querySelector: (selector: string) => Element | null;
-}
+export type SwitchHandleBase = {
+  readonly hasAttribute: (name: string) => boolean;
+  readonly setAttribute: (name: string, value: string) => void;
+  readonly replaceChildren: () => void;
+  readonly insertAdjacentHTML: (position: InsertPosition, html: string) => void;
+};
 
-export interface SwitchHost {
+export type SwitchShadowRoot = {
+  readonly querySelector: (selector: string) => SwitchHandleBase | null;
+};
+
+export type SwitchHost = {
   readonly shadowRoot: SwitchShadowRoot | null;
   readonly updateComplete: Promise<boolean>;
-}
+};
 
-export interface SwitchProps {
+export type SwitchProps = {
   readonly id?: string;
   readonly name?: string;
   readonly value?: string;
   readonly checked?: boolean;
   readonly defaultChecked?: boolean;
-  readonly disabled?: boolean;
+  readonly interaction?: SwitchInteraction;
   readonly icons?: SwitchIconsMode;
   readonly icon?: string | ReactNode;
   readonly offIcon?: string | ReactNode;
@@ -31,7 +39,7 @@ export interface SwitchProps {
   readonly locale?: string;
   readonly dataTestId?: string;
   readonly onChange?: () => void;
-}
+};
 
 type SwitchElement = ReactElement<{
   readonly ref?: (element: SwitchHost | null) => void;
@@ -43,21 +51,21 @@ const switchRecipe = cva({
   base: {
     position: 'relative',
     display: 'inline-flex',
-    '--m3e-icon-size': '16px',
+    '--m3e-icon-size': 'var(--spacing-md)',
   },
   variants: {
     fullHandle: {
       true: {
-        '--m3e-switch-unselected-handle-width': '24px',
-        '--m3e-switch-unselected-handle-height': '24px',
-        '--m3e-switch-pressed-handle-width': '24px',
+        '--m3e-switch-unselected-handle-width': 'var(--spacing-lg)',
+        '--m3e-switch-unselected-handle-height': 'var(--spacing-lg)',
+        '--m3e-switch-pressed-handle-width': 'var(--spacing-lg)',
       },
     },
   },
   defaultVariants: { fullHandle: false },
 });
 
-function upgradeHandleBase(base: Element | null): void {
+function upgradeHandleBase(base: SwitchHandleBase | null): void {
   if (!base || base.hasAttribute('data-slotted')) return;
   base.setAttribute('data-slotted', 'true');
   base.replaceChildren();
@@ -118,6 +126,7 @@ function renderHandleSlot(
 
 export function Switch(props: SwitchProps): SwitchElement {
   const isChecked = props.checked ?? Boolean(props.defaultChecked);
+  const isDisabled = props.interaction === 'disabled';
   const iconsMode = resolveIconsMode(props);
   const fullHandle = iconsMode === 'both';
   return (
@@ -127,12 +136,12 @@ export function Switch(props: SwitchProps): SwitchElement {
       name={props.name}
       value={props.value}
       checked={isChecked}
-      disabled={Boolean(props.disabled)}
+      disabled={isDisabled}
       icons={iconsMode}
       className={switchRecipe({ fullHandle })}
       aria-label={resolveSwitchAriaLabel(props)}
       data-checked={String(isChecked)}
-      data-disabled={String(Boolean(props.disabled))}
+      data-disabled={String(isDisabled)}
       data-icons={iconsMode}
       data-full-handle={String(fullHandle)}
       data-testid={props.dataTestId ?? 'me3-switch'}

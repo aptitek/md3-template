@@ -8,8 +8,9 @@ allowBuilds:
   workerd: true
 
 overrides:
-  glob: '^13.0.6'
+  glob: '^14.0.2'
   handlebars: '^4.7.10'
+  minimatch: '^11.0.1'
   qs: '^6.16.0'
 
 auditConfig:

@@ -21,6 +21,8 @@ export interface A11yDictionary {
   readonly accordeonLabel: string;
   readonly holdButtonLabel: string;
   readonly mapPinLabel: string;
+  readonly verticalAppBarLabel: string;
+  readonly verticalAppBarNavLabel: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -37,6 +39,8 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     accordeonLabel: 'Interactive 3D accordion region',
     holdButtonLabel: 'Hold to confirm action',
     mapPinLabel: 'Location map pin',
+    verticalAppBarLabel: 'Application bar',
+    verticalAppBarNavLabel: 'Primary navigation',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -52,6 +56,8 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     accordeonLabel: 'Région pliable en accordéon 3D',
     holdButtonLabel: 'Maintenir pour valider cette opération',
     mapPinLabel: 'Repère géographique sur carte',
+    verticalAppBarLabel: 'Barre latérale d’application',
+    verticalAppBarNavLabel: 'Navigation principale',
   },
 } as const;
 
@@ -76,7 +82,10 @@ void i18n
     },
   });
 
-export function resolveA11yString(locale: string, key: A11yStringKey): string {
+export function resolveA11yString(
+  locale: string | undefined,
+  key: A11yStringKey
+): string {
   const validLocale: Locale = resolveLocale(locale);
   return i18n.getFixedT(validLocale)(key);
 }
