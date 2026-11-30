@@ -28,6 +28,7 @@ describe('Galaxy Atom (Stateless Solarized Kelvin Starfield Background)', () => 
     expect(ssrHtml).toContain('role="region"');
     expect(ssrHtml).toContain('aria-label="Interactive starfield background"');
     expect(ssrHtml).toContain('data-mode="fallback"');
+    expect(ssrHtml).toContain('data-force-mode="repel"');
     expect(ssrHtml).toContain('data-transparent="false"');
     expect(ssrHtml).toContain('data-spikes="4"');
     expect(ssrHtml).toContain('data-testid="galaxy-root"');
@@ -80,11 +81,13 @@ describe('Galaxy Atom (Stateless Solarized Kelvin Starfield Background)', () => 
     const webglHtml = renderToStaticMarkup(
       <Galaxy
         ariaLabel="Solarized Milky Way"
+        repulsionMode="attract"
         spikeCount={8}
         spikeAngle={22.5}
       />
     );
     expect(webglHtml).toContain('data-mode="webgl"');
+    expect(webglHtml).toContain('data-force-mode="attract"');
     expect(webglHtml).toContain('aria-label="Solarized Milky Way"');
     expect(webglHtml).toContain('data-spikes="8"');
     expect(webglHtml).toContain('class="galaxy_canvas"');

@@ -84,6 +84,7 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
       glowIntensity: 0.35,
       saturation: 1,
       mouseRepulsion: true,
+      repulsionMode: 'repel',
       repulsionStrength: 2,
       twinkleIntensity: 0.3,
       rotationSpeed: 0.1,
@@ -105,6 +106,7 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
       glowIntensity: -0.4,
       saturation: -1,
       mouseRepulsion: false,
+      repulsionMode: 'attract',
       repulsionStrength: -5,
       twinkleIntensity: -0.2,
       rotationSpeed: -0.3,
@@ -126,6 +128,7 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(custom.glowIntensity).toBe(0);
     expect(custom.saturation).toBe(0);
     expect(custom.mouseRepulsion).toBe(false);
+    expect(custom.repulsionMode).toBe('attract');
     expect(custom.repulsionStrength).toBe(0);
     expect(custom.twinkleIntensity).toBe(0);
     expect(custom.rotationSpeed).toBe(-0.3);

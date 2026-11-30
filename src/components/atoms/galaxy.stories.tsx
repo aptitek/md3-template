@@ -25,6 +25,12 @@ const meta = {
       </Box>
     ),
   ],
+  argTypes: {
+    repulsionMode: {
+      control: 'inline-radio',
+      options: ['repel', 'attract'],
+    },
+  },
   args: {
     focal: [0.5, 0.5],
     rotation: [1, 0],
@@ -37,6 +43,7 @@ const meta = {
     glowIntensity: 0.42,
     saturation: 1,
     mouseRepulsion: true,
+    repulsionMode: 'repel',
     repulsionStrength: 2,
     twinkleIntensity: 0.3,
     rotationSpeed: 0.08,
@@ -57,6 +64,18 @@ export const SixSpikesRotatedWithDeformation: Story = {
   args: {
     spikeCount: 6,
     spikeAngle: 30,
+    repulsionMode: 'repel',
+    autoCenterRepulsion: 2.4,
+    glowIntensity: 0.48,
+    density: 1.25,
+  },
+};
+
+export const AttractGravitationalLens: Story = {
+  args: {
+    spikeCount: 6,
+    spikeAngle: 30,
+    repulsionMode: 'attract',
     autoCenterRepulsion: 2.4,
     glowIntensity: 0.48,
     density: 1.25,

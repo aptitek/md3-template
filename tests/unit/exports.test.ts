@@ -90,6 +90,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(DEFAULT_MESH_PALETTE.land).toEqual([0.933, 0.91, 0.835]);
     expect(typeof Galaxy).toBe('function');
     expect(typeof galaxyShaders.resolveGalaxyConfig).toBe('function');
+    expect(galaxyShaders.resolveGalaxyConfig({}).repulsionMode).toBe('repel');
     expect(typeof galaxyWebgl.createGalaxyRenderer).toBe('function');
     expect(typeof galaxyRuntime.mount).toBe('function');
     expect(GALAXY_SHADERS.fragment).toContain('StarSpikes');

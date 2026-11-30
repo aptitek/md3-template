@@ -128,6 +128,7 @@ describe('Galaxy WebGL Renderer', () => {
     expect(harness.uniforms.get('uGlowIntensity')).toBe(0.35);
     expect(harness.uniforms.get('uSaturation')).toBe(1);
     expect(harness.uniforms.get('uMouseRepulsion')).toBe(1);
+    expect(harness.uniforms.get('uRepulsionDir')).toBe(-1);
     expect(harness.uniforms.get('uTwinkleIntensity')).toBe(0.3);
     expect(harness.uniforms.get('uRepulsionStrength')).toBe(2);
     expect(harness.uniforms.get('uMouseActiveFactor')).toBe(0.9);
@@ -155,6 +156,7 @@ describe('Galaxy WebGL Renderer', () => {
 
     const nextCfg = galaxyShaders.resolveGalaxyConfig({
       mouseRepulsion: false,
+      repulsionMode: 'attract',
       transparent: true,
       spikeCount: 6,
       spikeAngle: 45,
@@ -169,6 +171,7 @@ describe('Galaxy WebGL Renderer', () => {
     renderer.render(2);
     expect(harness.uniforms.get('uResolution')).toEqual([450, 150, 3]);
     expect(harness.uniforms.get('uMouseRepulsion')).toBe(0);
+    expect(harness.uniforms.get('uRepulsionDir')).toBe(1);
     expect(harness.uniforms.get('uTransparent')).toBe(1);
     expect(harness.uniforms.get('uSpikeCount')).toBe(6);
     expect(harness.uniforms.get('uSpikeAngle')).toBeCloseTo(Math.PI / 4, 6);

@@ -131,6 +131,9 @@ function uploadMotionUniforms(
   gl.uniform1f(loc('uRotationSpeed'), c.rotationSpeed);
 }
 
+const forceDir = (m: GalaxyConfig['repulsionMode']): number =>
+  m === 'attract' ? 1 : -1;
+
 function uploadEffectUniforms(b: GalaxyGlBundle, m: GalaxyFrameModel): void {
   const { gl, program } = b;
   const loc = (k: string) => gl.getUniformLocation(program, k);
@@ -139,6 +142,7 @@ function uploadEffectUniforms(b: GalaxyGlBundle, m: GalaxyFrameModel): void {
   gl.uniform1f(loc('uGlowIntensity'), c.glowIntensity);
   gl.uniform1f(loc('uSaturation'), c.saturation);
   gl.uniform1f(loc('uMouseRepulsion'), c.mouseRepulsion ? 1 : 0);
+  gl.uniform1f(loc('uRepulsionDir'), forceDir(c.repulsionMode));
   gl.uniform1f(loc('uTwinkleIntensity'), c.twinkleIntensity);
   gl.uniform1f(loc('uRepulsionStrength'), c.repulsionStrength);
   gl.uniform1f(loc('uMouseActiveFactor'), m.ptr.active);

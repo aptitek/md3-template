@@ -65,6 +65,7 @@ export function Galaxy(props: GalaxyProps): GalaxyElement {
       className={resolveRootClass(props.className)}
       aria-label={resolveAriaLabel(props)}
       data-mode={mode}
+      data-force-mode={cfg.repulsionMode}
       data-transparent={String(cfg.transparent)}
       data-spikes={String(cfg.spikeCount)}
       data-testid={testId}

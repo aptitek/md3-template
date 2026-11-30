@@ -43,7 +43,7 @@ export { DEFAULT_GALAXY_PALETTE, GALAXY_SHADERS } from './theme/galaxy-shaders';
 export { galaxyShaders, type GalaxyCanvasHost } from './theme/galaxy-shaders';
 export type { GalaxyConfig, GalaxyGlContext } from './theme/galaxy-shaders';
 export type { GalaxyPalette, GalaxyProps } from './theme/galaxy-shaders';
-export type { GalaxyVec3 } from './theme/galaxy-shaders';
+export type { GalaxyForceMode, GalaxyVec3 } from './theme/galaxy-shaders';
 export { galaxyWebgl, type GalaxyRenderer } from './theme/galaxy-webgl';
 export type { GalaxyPointerState } from './theme/galaxy-webgl';
 export type { GalaxyRendererOptions } from './theme/galaxy-webgl';
