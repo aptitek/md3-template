@@ -35,9 +35,20 @@ export type SwitchShadowRoot = {
   readonly querySelector: (selector: string) => SwitchHandleBase | null;
 };
 
+export type SwitchAnimatedNode = {
+  readonly setAttribute: (name: string, value: string) => void;
+};
+
 export type SwitchHost = {
   readonly shadowRoot: SwitchShadowRoot | null;
   readonly updateComplete: Promise<boolean>;
+  readonly checked?: boolean;
+  readonly hasAttribute?: (name: string) => boolean;
+  readonly setAttribute?: (name: string, value: string) => void;
+  readonly addEventListener?: (type: string, listener: () => void) => void;
+  readonly querySelectorAll?: (
+    selector: string
+  ) => Iterable<SwitchAnimatedNode>;
 };
 
 const HANDLE_STYLE_RULES = [
@@ -87,9 +98,31 @@ function syncShadowSwitch(root: SwitchShadowRoot | null): void {
   upgradeTrackBackground(root.querySelector('.track'));
 }
 
+function syncDecoratorChildren(element: SwitchHost): void {
+  const nodes = element.querySelectorAll?.('.anim_decorator');
+  if (!nodes) return;
+  const active = String(Boolean(element.checked));
+  Array.from(nodes).map((node) => node.setAttribute('data-active', active));
+}
+
+function markSyncBound(element: SwitchHost): void {
+  element.setAttribute?.('data-anim-sync', 'true');
+}
+
+function isSyncBound(element: SwitchHost): boolean {
+  return Boolean(element.hasAttribute?.('data-anim-sync'));
+}
+
+function bindDecoratorSync(element: SwitchHost): void {
+  if (!element.addEventListener || isSyncBound(element)) return;
+  markSyncBound(element);
+  element.addEventListener('change', () => syncDecoratorChildren(element));
+}
+
 function attachSwitchSlots(element: SwitchHost | null): void {
   if (!element) return;
   syncShadowSwitch(element.shadowRoot);
+  bindDecoratorSync(element);
   void element.updateComplete.then(() => {
     syncShadowSwitch(element.shadowRoot);
   });

@@ -1,9 +1,39 @@
+import { M3eIcon } from '@m3e/react/icon';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { cva } from 'styled-system/css';
-import { Flex } from 'styled-system/jsx';
+import { Box, Flex } from 'styled-system/jsx';
 import { AnimationDecorator } from '~/components/atoms/animation-decorator.tsx';
 import { Galaxy } from '~/components/atoms/galaxy.tsx';
 import { Switch } from '~/components/atoms/switch.tsx';
+
+function CommuteBackdrop({ active }: { readonly active: boolean }) {
+  return (
+    <AnimationDecorator preset="commute-path" active={active}>
+      <Box className="anim_commute_home" aria-hidden="true">
+        <M3eIcon name="home" aria-hidden="true" />
+      </Box>
+      <Box className="anim_commute_school" aria-hidden="true">
+        <M3eIcon name="school" aria-hidden="true" />
+      </Box>
+    </AnimationDecorator>
+  );
+}
+
+function CommuteWalker({ active }: { readonly active: boolean }) {
+  return (
+    <AnimationDecorator preset="commute-walker" active={active}>
+      <Box className="anim_commute_remote_icon" aria-hidden="true">
+        <M3eIcon name="laptop_chromebook" aria-hidden="true" />
+      </Box>
+      <Box className="anim_commute_walk_icon" aria-hidden="true">
+        <M3eIcon name="directions_walk" aria-hidden="true" />
+      </Box>
+      <Box className="anim_commute_school_icon" aria-hidden="true">
+        <M3eIcon name="school" aria-hidden="true" />
+      </Box>
+    </AnimationDecorator>
+  );
+}
 
 const switchShowcaseRecipe = cva({
   base: {
@@ -108,9 +138,122 @@ export const GalaxyBackdropSwitch: Story = {
   },
 };
 
+export const LanguageMapPlaneSwitchEn: Story = {
+  args: {
+    checked: false,
+    size: 'large',
+    background: <AnimationDecorator preset="channel-map" active={false} />,
+    handleContent: <AnimationDecorator preset="channel-plane" active={false} />,
+  },
+};
+
+export const LanguageMapPlaneSwitchFr: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    locale: 'fr',
+    background: <AnimationDecorator preset="channel-map" active={true} />,
+    handleContent: <AnimationDecorator preset="channel-plane" active={true} />,
+  },
+};
+
+export const LanguageFlagsPlaneSwitch: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    locale: 'fr',
+    background: <AnimationDecorator preset="channel-flags" active={true} />,
+    handleContent: <AnimationDecorator preset="channel-plane" active={true} />,
+  },
+};
+
+export const LanguageMapFlagOrbSwitch: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    locale: 'fr',
+    background: <AnimationDecorator preset="channel-map" active={true} />,
+    handleContent: (
+      <AnimationDecorator preset="locale-flag-orb" active={true} />
+    ),
+  },
+};
+
+export const StudentCommuteSwitchRemote: Story = {
+  args: {
+    checked: false,
+    size: 'large',
+    background: <CommuteBackdrop active={false} />,
+    handleContent: <CommuteWalker active={false} />,
+  },
+};
+
+export const StudentCommuteSwitchInPerson: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    background: <CommuteBackdrop active={true} />,
+    handleContent: <CommuteWalker active={true} />,
+  },
+};
+
+export const SecurityAccessSwitchOpen: Story = {
+  args: {
+    checked: false,
+    size: 'large',
+    background: <AnimationDecorator preset="security-vault" active={false} />,
+    handleContent: (
+      <AnimationDecorator preset="security-padlock" active={false} />
+    ),
+  },
+};
+
+export const SecurityAccessSwitchRestricted: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    background: <AnimationDecorator preset="security-vault" active={true} />,
+    handleContent: (
+      <AnimationDecorator preset="security-padlock" active={true} />
+    ),
+  },
+};
+
 export const FancySwitchesShowcase: Story = {
   render: () => (
     <Flex className={switchShowcaseRecipe()}>
+      <Switch
+        checked={false}
+        size="large"
+        background={
+          <AnimationDecorator preset="security-vault" active={false} />
+        }
+        handleContent={
+          <AnimationDecorator preset="security-padlock" active={false} />
+        }
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={
+          <AnimationDecorator preset="security-vault" active={true} />
+        }
+        handleContent={
+          <AnimationDecorator preset="security-padlock" active={true} />
+        }
+      />
+      <Switch
+        checked={false}
+        size="large"
+        background={<CommuteBackdrop active={false} />}
+        handleContent={<CommuteWalker active={false} />}
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={<CommuteBackdrop active={true} />}
+        handleContent={<CommuteWalker active={true} />}
+      />
       <Switch
         checked={false}
         size="large"
@@ -130,6 +273,56 @@ export const FancySwitchesShowcase: Story = {
         }
       />
       <Switch
+        checked={false}
+        size="large"
+        background={<AnimationDecorator preset="channel-map" active={false} />}
+        handleContent={
+          <AnimationDecorator preset="channel-plane" active={false} />
+        }
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={<AnimationDecorator preset="channel-map" active={true} />}
+        handleContent={
+          <AnimationDecorator preset="channel-plane" active={true} />
+        }
+      />
+      <Switch
+        checked={false}
+        size="large"
+        background={
+          <AnimationDecorator preset="channel-flags" active={false} />
+        }
+        handleContent={
+          <AnimationDecorator preset="channel-plane" active={false} />
+        }
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={<AnimationDecorator preset="channel-flags" active={true} />}
+        handleContent={
+          <AnimationDecorator preset="channel-plane" active={true} />
+        }
+      />
+      <Switch
+        checked={false}
+        size="large"
+        background={<AnimationDecorator preset="channel-map" active={false} />}
+        handleContent={
+          <AnimationDecorator preset="locale-flag-orb" active={false} />
+        }
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={<AnimationDecorator preset="channel-map" active={true} />}
+        handleContent={
+          <AnimationDecorator preset="locale-flag-orb" active={true} />
+        }
+      />
+      <Switch
         checked={true}
         size="large"
         background={
@@ -141,16 +334,6 @@ export const FancySwitchesShowcase: Story = {
         }
         handleContent={
           <AnimationDecorator preset="sparkle-burst" active={true} />
-        }
-      />
-      <Switch
-        checked={false}
-        size="large"
-        background={
-          <AnimationDecorator preset="radar-pulse" trigger="always" />
-        }
-        handleContent={
-          <AnimationDecorator preset="orbital-compass" active={false} />
         }
       />
       <Switch

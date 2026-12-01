@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Security / Restricted Access Presets: Vault Track & Animated Padlock
+   ========================================================================== */
+
+.anim_decorator[data-preset='security-vault'][data-active='true']::before,
+.anim_decorator[data-preset='security-vault'][data-trigger='always']::before,
+.anim_decorator[data-preset='security-vault'][data-trigger='hover']:hover::before,
+.anim_decorator[data-preset='security-vault'][data-engaged='true']::before {
+  opacity: 1;
+}
+
+.anim_vault_grid path {
+  stroke: color-mix(in srgb, var(--theme-primary) 16%, transparent);
+  stroke-width: 3;
+  transition: stroke var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_vault_grid path,
+.anim_decorator[data-trigger='always'] .anim_vault_grid path,
+.anim_decorator[data-trigger='hover']:hover .anim_vault_grid path,
+.anim_decorator[data-engaged='true'] .anim_vault_grid path {
+  stroke: color-mix(in srgb, var(--theme-error) 24%, transparent);
+}
+
+.anim_vault_scan {
+  fill: color-mix(in srgb, var(--theme-error) 22%, transparent);
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.anim_decorator[data-active='true'] .anim_vault_scan,
+.anim_decorator[data-trigger='always'] .anim_vault_scan,
+.anim_decorator[data-trigger='hover']:hover .anim_vault_scan,
+.anim_decorator[data-engaged='true'] .anim_vault_scan {
+  opacity: 1;
+  animation: anim-vault-sweep calc(var(--anim-duration) * 10) ease-in-out
+    infinite;
+}
+
+.anim_vault_open_badge,
+.anim_vault_locked_badge {
+  transition:
+    opacity var(--anim-duration) var(--anim-ease),
+    transform var(--anim-duration) var(--anim-ease);
+}
+
+.anim_vault_open_badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.anim_vault_locked_badge {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.anim_decorator[data-active='true'] .anim_vault_open_badge,
+.anim_decorator[data-trigger='hover']:hover .anim_vault_open_badge,
+.anim_decorator[data-engaged='true'] .anim_vault_open_badge {
+  opacity: 0;
+  transform: scale(0.75);
+}
+
+.anim_decorator[data-active='true'] .anim_vault_locked_badge,
+.anim_decorator[data-trigger='hover']:hover .anim_vault_locked_badge,
+.anim_decorator[data-engaged='true'] .anim_vault_locked_badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.anim_vault_ring {
+  stroke: var(--theme-primary);
+  stroke-width: 1.8;
+}
+
+.anim_vault_check {
+  stroke: var(--theme-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.anim_vault_shield {
+  fill: color-mix(in srgb, var(--theme-error) 25%, transparent);
+  stroke: var(--theme-error);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.anim_vault_bar {
+  stroke: var(--theme-error);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* ==========================================================================
+   Preset: Security Padlock (Lifting / Snapping Shackle Handle)
+   ========================================================================== */
+
+.anim_decorator[data-preset='security-padlock'] {
+  overflow: visible;
+}
+
+.anim_padlock_puck {
+  stroke: var(--theme-primary);
+}
+
+.anim_decorator[data-active='true'] .anim_padlock_puck,
+.anim_decorator[data-trigger='hover']:hover .anim_padlock_puck,
+.anim_decorator[data-engaged='true'] .anim_padlock_puck {
+  stroke: var(--theme-error);
+}
+
+.anim_padlock_assembly {
+  transform-box: view-box;
+  transform-origin: 16px 19px;
+}
+
+.anim_decorator[data-active='true'] .anim_padlock_assembly,
+.anim_decorator[data-trigger='hover']:hover .anim_padlock_assembly,
+.anim_decorator[data-trigger='press']:active .anim_padlock_assembly,
+.anim_decorator[data-engaged='true'] .anim_padlock_assembly {
+  animation: anim-padlock-clunk calc(var(--anim-duration) * 1.4)
+    var(--anim-ease) both;
+}
+
+.anim_padlock_shackle {
+  stroke: var(--theme-primary);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 20.4px 15px;
+  transform: translateY(-2.4px) rotate(26deg);
+  transition: stroke var(--anim-duration) var(--anim-ease);
+  animation: anim-shackle-open calc(var(--anim-duration) * 1.45)
+    var(--anim-ease) both;
+}
+
+.anim_decorator[data-active='true'] .anim_padlock_shackle,
+.anim_decorator[data-trigger='always'] .anim_padlock_shackle,
+.anim_decorator[data-trigger='hover']:hover .anim_padlock_shackle,
+.anim_decorator[data-trigger='press']:active .anim_padlock_shackle,
+.anim_decorator[data-engaged='true'] .anim_padlock_shackle {
+  stroke: var(--theme-error);
+  animation: anim-shackle-close calc(var(--anim-duration) * 1.35)
+    var(--anim-ease) both;
+}
+
+.anim_padlock_body {
+  fill: var(--theme-primary);
+  transition: fill var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_padlock_body,
+.anim_decorator[data-trigger='always'] .anim_padlock_body,
+.anim_decorator[data-trigger='hover']:hover .anim_padlock_body,
+.anim_decorator[data-trigger='press']:active .anim_padlock_body,
+.anim_decorator[data-engaged='true'] .anim_padlock_body {
+  fill: var(--theme-error);
+}
+
+.anim_padlock_key {
+  transform-box: view-box;
+  transform-origin: 16px 20px;
+  transform: rotate(0deg);
+  transition: transform calc(var(--anim-duration) * 1.2) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_padlock_key,
+.anim_decorator[data-trigger='always'] .anim_padlock_key,
+.anim_decorator[data-trigger='hover']:hover .anim_padlock_key,
+.anim_decorator[data-trigger='press']:active .anim_padlock_key,
+.anim_decorator[data-engaged='true'] .anim_padlock_key {
+  transform: rotate(90deg);
+}
+
+.anim_padlock_keyhole {
+  fill: var(--theme-surface-container-lowest);
+}
+
+.anim_padlock_keyslot {
+  stroke: var(--theme-surface-container-lowest);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+@keyframes anim-shackle-open {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  42% {
+    transform: translateY(-3.4px) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-2.4px) rotate(28deg);
+  }
+}
+
+@keyframes anim-shackle-close {
+  0% {
+    transform: translateY(-2.4px) rotate(28deg);
+  }
+  45% {
+    transform: translateY(-3px) rotate(0deg);
+  }
+  82% {
+    transform: translateY(0.8px) rotate(0deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes anim-padlock-clunk {
+  0%,
+  55% {
+    transform: translateY(0) scale(1);
+  }
+  75% {
+    transform: translateY(1.2px) scale(1.04, 0.96);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes anim-vault-sweep {
+  0% {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(132px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim_decorator[data-preset='security-vault'],
+  .anim_decorator[data-preset='security-vault']::before,
+  .anim_vault_grid path,
+  .anim_vault_scan,
+  .anim_vault_open_badge,
+  .anim_vault_locked_badge,
+  .anim_padlock_puck,
+  .anim_padlock_assembly,
+  .anim_padlock_shackle,
+  .anim_padlock_body,
+  .anim_padlock_key {
+    animation: none;
+    transition: none;
+  }
+}

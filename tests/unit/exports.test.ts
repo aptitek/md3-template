@@ -14,6 +14,7 @@ import {
   AnimationDecorator,
   animationDecorator,
   applyTheme,
+  COMMUTE_ANIMATION_PRESETS,
   computeMeshMatrices,
   createAccordeonMeshRenderer,
   createAccordeonPlaneGeometry,
@@ -42,6 +43,7 @@ import {
   i18n,
   isMeshWebGLSupported,
   isSupportedLocale,
+  LANGUAGE_ANIMATION_PRESETS,
   MapPin,
   md3Breakpoints,
   md3Recipes,
@@ -56,6 +58,7 @@ import {
   resolveMeshThemePalette,
   resolveThemeMode,
   resolveThemeName,
+  SECURITY_ANIMATION_PRESETS,
   solarizedPalette,
   solarizedTheme,
   STANDARD_SEMANTIC_TOKENS,
@@ -80,6 +83,13 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof AnimationDecorator).toBe('function');
     expect(typeof animationDecorator.resolveMarkup).toBe('function');
     expect(ANIMATION_PRESETS['celestial-sky']).toContain('<svg');
+    expect(LANGUAGE_ANIMATION_PRESETS['channel-map']).toContain('anim_land_fr');
+    expect(COMMUTE_ANIMATION_PRESETS['commute-path']).toContain(
+      'anim_footprints'
+    );
+    expect(SECURITY_ANIMATION_PRESETS['security-padlock']).toContain(
+      'anim_padlock_shackle'
+    );
     expect(typeof switchShadow.attachSwitchSlots).toBe('function');
     expect(typeof accordeonSpatial.resolvePanelCount).toBe('function');
     expect(typeof createAccordeonMeshRenderer).toBe('function');

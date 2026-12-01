@@ -59,7 +59,8 @@
   transition: background var(--anim-duration) var(--anim-ease);
 }
 
-.anim_decorator[data-preset='celestial-sky']::before {
+.anim_decorator[data-preset='celestial-sky']::before,
+.anim_decorator[data-preset='security-vault']::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -73,7 +74,8 @@
   pointer-events: none;
 }
 
-[data-theme='debug'] .anim_decorator[data-preset='celestial-sky']::before {
+[data-theme='debug'] .anim_decorator[data-preset='celestial-sky']::before,
+[data-theme='debug'] .anim_decorator[data-preset='security-vault']::before {
   background: linear-gradient(
     180deg,
     var(--colors-neon-void) 0%,
@@ -275,9 +277,8 @@
   filter: drop-shadow(
     0 0 4px color-mix(in srgb, var(--colors-yellow) 65%, transparent)
   );
-  transition:
-    transform calc(var(--anim-duration) * 1.2) var(--anim-ease),
-    opacity var(--anim-duration) var(--anim-ease);
+  animation: anim-sun-rise calc(var(--anim-duration) * 1.5) var(--anim-ease)
+    both;
 }
 
 [data-theme='debug'] .anim_sun_rays {
@@ -293,10 +294,9 @@
   transform-box: fill-box;
   transform-origin: center;
   opacity: 0;
-  transform: scale(0.45) rotate(-55deg);
-  transition:
-    transform calc(var(--anim-duration) * 1.35) var(--anim-ease),
-    opacity var(--anim-duration) var(--anim-ease);
+  transform: scale(0.45) rotate(-65deg);
+  animation: anim-moon-set calc(var(--anim-duration) * 1.5) var(--anim-ease)
+    both;
 }
 
 .anim_moon_disc {
@@ -339,8 +339,7 @@
 .anim_decorator[data-trigger='hover']:hover .anim_sun_disc,
 .anim_decorator[data-trigger='press']:active .anim_sun_disc,
 .anim_decorator[data-engaged='true'] .anim_sun_disc {
-  opacity: 0;
-  transform: scale(0.5);
+  animation: anim-sun-set calc(var(--anim-duration) * 1.5) var(--anim-ease) both;
 }
 
 .anim_decorator[data-active='true'] .anim_moon_group,
@@ -348,15 +347,68 @@
 .anim_decorator[data-trigger='hover']:hover .anim_moon_group,
 .anim_decorator[data-trigger='press']:active .anim_moon_group,
 .anim_decorator[data-engaged='true'] .anim_moon_group {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
+  animation: anim-moon-rise calc(var(--anim-duration) * 1.5) var(--anim-ease)
+    both;
+}
+
+@keyframes anim-sun-rise {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-70deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08) rotate(12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes anim-sun-set {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.35) rotate(80deg);
+  }
+}
+
+@keyframes anim-moon-rise {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-80deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes anim-moon-set {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-65deg);
+  }
 }
 
 /* ==========================================================================
    Preset 3: Aurora Waves (Flowing Multi-Layer Theme Ribbon Backdrop)
    ========================================================================== */
 
-.anim_decorator[data-preset='aurora-waves'] {
+.anim_decorator[data-preset='aurora-waves'],
+.anim_decorator[data-preset='security-vault'] {
   background: linear-gradient(
     135deg,
     var(--theme-surface-container-highest) 0%,

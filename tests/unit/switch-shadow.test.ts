@@ -87,4 +87,56 @@ describe('switch-shadow domain module', () => {
       querySelector: () => null,
     });
   });
+
+  it('binds a native change listener once to sync data-active on slotted AnimationDecorator children', async () => {
+    const hostAttrs: Record<string, string> = {};
+    const listeners: (() => void)[] = [];
+    const childAttrs: Record<string, string> = {};
+    const queried: string[] = [];
+
+    const host: SwitchHost = {
+      shadowRoot: null,
+      updateComplete: Promise.resolve(true),
+      checked: true,
+      hasAttribute: (name) => name in hostAttrs,
+      setAttribute: (name, value) => {
+        hostAttrs[name] = value;
+      },
+      addEventListener: (_type, listener) => {
+        listeners.push(listener);
+      },
+      querySelectorAll: (selector) => {
+        queried.push(selector);
+        return [
+          {
+            setAttribute: (name, value) => {
+              childAttrs[name] = value;
+            },
+          },
+        ];
+      },
+    };
+
+    switchShadow.attachSwitchSlots(host);
+    switchShadow.attachSwitchSlots(host);
+    expect(hostAttrs['data-anim-sync']).toBe('true');
+    expect(listeners).toHaveLength(1);
+
+    listeners[0]?.();
+    expect(queried).toEqual(['.anim_decorator']);
+    expect(childAttrs['data-active']).toBe('true');
+
+    // Handles host without querySelectorAll cleanly
+    const noQueryListeners: (() => void)[] = [];
+    switchShadow.attachSwitchSlots({
+      shadowRoot: null,
+      updateComplete: Promise.resolve(true),
+      checked: false,
+      addEventListener: (_type, listener) => {
+        noQueryListeners.push(listener);
+      },
+    });
+    noQueryListeners[0]?.();
+    expect(noQueryListeners).toHaveLength(1);
+  });
 });

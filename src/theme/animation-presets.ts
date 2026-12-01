@@ -1,4 +1,16 @@
 import type { ReactNode } from 'react';
+import {
+  COMMUTE_ANIMATION_PRESETS,
+  type CommuteAnimationPresetName,
+} from './commute-animation-presets';
+import {
+  LANGUAGE_ANIMATION_PRESETS,
+  type LanguageAnimationPresetName,
+} from './language-animation-presets';
+import {
+  SECURITY_ANIMATION_PRESETS,
+  type SecurityAnimationPresetName,
+} from './security-animation-presets';
 
 export type AnimationPresetName =
   | 'celestial-sky'
@@ -6,7 +18,10 @@ export type AnimationPresetName =
   | 'aurora-waves'
   | 'sparkle-burst'
   | 'radar-pulse'
-  | 'orbital-compass';
+  | 'orbital-compass'
+  | LanguageAnimationPresetName
+  | CommuteAnimationPresetName
+  | SecurityAnimationPresetName;
 
 export type AnimationSpeed = 'fast' | 'normal' | 'slow';
 export type AnimationTrigger = 'state' | 'hover' | 'press' | 'always';
@@ -69,16 +84,11 @@ const CELESTIAL_SKY_SVG = [
   '<circle class="anim_halo_inner" cx="30" cy="28" r="15" />',
   '</g>',
   '<g class="anim_clouds_back">',
-  '<circle cx="48" cy="54" r="14" />',
-  '<circle cx="68" cy="50" r="16" />',
-  '<circle cx="90" cy="53" r="15" />',
-  '<circle cx="109" cy="48" r="16" />',
-  '</g>',
-  '<g class="anim_clouds_front">',
-  '<circle cx="54" cy="59" r="13" />',
-  '<circle cx="75" cy="56" r="15" />',
-  '<circle cx="96" cy="58" r="14" />',
-  '<circle cx="115" cy="53" r="15" />',
+  '<circle cx="48" cy="54" r="14" /><circle cx="68" cy="50" r="16" />',
+  '<circle cx="90" cy="53" r="15" /><circle cx="109" cy="48" r="16" />',
+  '</g><g class="anim_clouds_front">',
+  '<circle cx="54" cy="59" r="13" /><circle cx="75" cy="56" r="15" />',
+  '<circle cx="96" cy="58" r="14" /><circle cx="115" cy="53" r="15" />',
   '</g>',
   '<g class="anim_stars">',
   '<path class="anim_star anim_star_a" d="M22 10 L23.6 14.4 L28 16 L23.6 17.6 L22 22 L20.4 17.6 L16 16 L20.4 14.4 Z" />',
@@ -95,14 +105,10 @@ const CELESTIAL_SKY_SVG = [
 const CELESTIAL_ORB_SVG = [
   '<svg class="anim_svg anim_celestial_orb" viewBox="0 0 32 32" aria-hidden="true">',
   '<g class="anim_sun_rays">',
-  '<line x1="16" y1="2.2" x2="16" y2="5.4" />',
-  '<line x1="16" y1="26.6" x2="16" y2="29.8" />',
-  '<line x1="2.2" y1="16" x2="5.4" y2="16" />',
-  '<line x1="26.6" y1="16" x2="29.8" y2="16" />',
-  '<line x1="6.2" y1="6.2" x2="8.5" y2="8.5" />',
-  '<line x1="23.5" y1="23.5" x2="25.8" y2="25.8" />',
-  '<line x1="25.8" y1="6.2" x2="23.5" y2="8.5" />',
-  '<line x1="8.5" y1="23.5" x2="6.2" y2="25.8" />',
+  '<line x1="16" y1="2.2" x2="16" y2="5.4" /><line x1="16" y1="26.6" x2="16" y2="29.8" />',
+  '<line x1="2.2" y1="16" x2="5.4" y2="16" /><line x1="26.6" y1="16" x2="29.8" y2="16" />',
+  '<line x1="6.2" y1="6.2" x2="8.5" y2="8.5" /><line x1="23.5" y1="23.5" x2="25.8" y2="25.8" />',
+  '<line x1="25.8" y1="6.2" x2="23.5" y2="8.5" /><line x1="8.5" y1="23.5" x2="6.2" y2="25.8" />',
   '</g>',
   '<circle class="anim_sun_disc" cx="16" cy="16" r="9.4" />',
   '<g class="anim_moon_group">',
@@ -159,6 +165,9 @@ export const ANIMATION_PRESETS: Record<AnimationPresetName, string> = {
   'sparkle-burst': SPARKLE_BURST_SVG,
   'radar-pulse': RADAR_PULSE_SVG,
   'orbital-compass': ORBITAL_COMPASS_SVG,
+  ...LANGUAGE_ANIMATION_PRESETS,
+  ...COMMUTE_ANIMATION_PRESETS,
+  ...SECURITY_ANIMATION_PRESETS,
 } as const;
 
 type EngagementSpec = {

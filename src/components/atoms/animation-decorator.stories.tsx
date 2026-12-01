@@ -178,11 +178,29 @@ export const AllPresetsGallery: Story = {
       <Box className={wideStageRecipe()}>
         <AnimationDecorator preset="aurora-waves" active={true} />
       </Box>
+      <Box className={wideStageRecipe()}>
+        <AnimationDecorator preset="channel-map" active={false} />
+      </Box>
+      <Box className={wideStageRecipe()}>
+        <AnimationDecorator preset="channel-flags" active={true} />
+      </Box>
       <Box className={orbStageRecipe()}>
         <AnimationDecorator preset="celestial-orb" active={false} />
       </Box>
       <Box className={orbStageRecipe()}>
         <AnimationDecorator preset="celestial-orb" active={true} />
+      </Box>
+      <Box className={orbStageRecipe()}>
+        <AnimationDecorator preset="channel-plane" active={false} />
+      </Box>
+      <Box className={orbStageRecipe()}>
+        <AnimationDecorator preset="channel-plane" active={true} />
+      </Box>
+      <Box className={orbStageRecipe()}>
+        <AnimationDecorator preset="locale-flag-orb" active={false} />
+      </Box>
+      <Box className={orbStageRecipe()}>
+        <AnimationDecorator preset="locale-flag-orb" active={true} />
       </Box>
       <Box className={orbStageRecipe()}>
         <AnimationDecorator preset="sparkle-burst" active={true} />

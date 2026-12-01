@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Student Commute Presets: Walk to School (In-Person) <-> Walk Home (Remote)
+   ========================================================================== */
+
+.anim_decorator[data-preset='commute-path'] {
+  background: linear-gradient(
+    180deg,
+    var(--theme-surface-container-highest) 0%,
+    var(--theme-surface-container) 100%
+  );
+}
+
+.anim_commute_lawn {
+  fill: color-mix(in srgb, var(--theme-primary) 26%, transparent);
+}
+
+.anim_commute_road {
+  stroke: color-mix(in srgb, var(--theme-outline) 55%, transparent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 4;
+}
+
+.anim_step {
+  fill: var(--theme-on-surface-variant);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anim_step_1 {
+  animation: anim-step-pop calc(var(--anim-duration) * 6) ease-in-out infinite;
+}
+
+.anim_step_2 {
+  animation: anim-step-pop calc(var(--anim-duration) * 6) ease-in-out
+    calc(var(--anim-duration) * 1.1) infinite;
+}
+
+.anim_step_3 {
+  animation: anim-step-pop calc(var(--anim-duration) * 6) ease-in-out
+    calc(var(--anim-duration) * 2.2) infinite;
+}
+
+.anim_step_4 {
+  animation: anim-step-pop calc(var(--anim-duration) * 6) ease-in-out
+    calc(var(--anim-duration) * 3.3) infinite;
+}
+
+.anim_step_5 {
+  animation: anim-step-pop calc(var(--anim-duration) * 6) ease-in-out
+    calc(var(--anim-duration) * 4.4) infinite;
+}
+
+.anim_decorator[data-preset='commute-path'] .anim_decorator_content {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--spacing-sm);
+  pointer-events: none;
+  --m3e-icon-size: 18px;
+}
+
+.anim_commute_home,
+.anim_commute_school {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform var(--anim-duration) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease),
+    color var(--anim-duration) var(--anim-ease);
+}
+
+.anim_commute_home {
+  color: var(--theme-tertiary);
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.anim_commute_school {
+  color: var(--theme-on-surface-variant);
+  opacity: 0.55;
+  transform: scale(0.9);
+}
+
+.anim_decorator[data-active='true'] .anim_commute_home,
+.anim_decorator[data-trigger='hover']:hover .anim_commute_home,
+.anim_decorator[data-engaged='true'] .anim_commute_home {
+  color: var(--theme-on-surface-variant);
+  opacity: 0.55;
+  transform: scale(0.9);
+}
+
+.anim_decorator[data-active='true'] .anim_commute_school,
+.anim_decorator[data-trigger='hover']:hover .anim_commute_school,
+.anim_decorator[data-engaged='true'] .anim_commute_school {
+  color: var(--theme-primary);
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* ==========================================================================
+   Preset: Commute Walker (Playful Bouncing MD Icon Handle)
+   ========================================================================== */
+
+.anim_decorator[data-preset='commute-walker'] {
+  overflow: visible;
+}
+
+.anim_walker_puck,
+.anim_padlock_puck {
+  fill: var(--theme-surface-container-lowest);
+  stroke: var(--theme-tertiary);
+  stroke-width: 1.8;
+  filter: drop-shadow(
+    0 2px 4px color-mix(in srgb, var(--theme-shadow) 36%, transparent)
+  );
+  transition: stroke var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_walker_puck,
+.anim_decorator[data-trigger='hover']:hover .anim_walker_puck,
+.anim_decorator[data-engaged='true'] .anim_walker_puck {
+  stroke: var(--theme-primary);
+}
+
+.anim_walker_dust {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transform: scaleX(1);
+  transition: transform var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_walker_dust,
+.anim_decorator[data-trigger='hover']:hover .anim_walker_dust,
+.anim_decorator[data-engaged='true'] .anim_walker_dust {
+  transform: scaleX(-1);
+}
+
+.anim_dust_a,
+.anim_dust_b {
+  fill: color-mix(in srgb, var(--theme-outline) 55%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: anim-dust-puff calc(var(--anim-duration) * 3.2) ease-out infinite;
+}
+
+.anim_dust_b {
+  animation-delay: calc(var(--anim-duration) * 1.4);
+}
+
+.anim_decorator[data-preset='commute-walker'] .anim_decorator_content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--theme-tertiary);
+  --m3e-icon-size: 19px;
+  transition: color var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-preset='commute-walker'][data-active='true']
+  .anim_decorator_content,
+.anim_decorator[data-preset='commute-walker'][data-trigger='hover']:hover
+  .anim_decorator_content,
+.anim_decorator[data-preset='commute-walker'][data-engaged='true']
+  .anim_decorator_content {
+  color: var(--theme-primary);
+}
+
+.anim_commute_remote_icon,
+.anim_commute_school_icon,
+.anim_commute_walk_icon {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.anim_commute_remote_icon {
+  opacity: 1;
+  animation: anim-commute-arrive calc(var(--anim-duration) * 2.2)
+    var(--anim-ease) both;
+}
+
+.anim_commute_school_icon {
+  opacity: 0;
+  animation: anim-commute-depart calc(var(--anim-duration) * 2.2)
+    var(--anim-ease) both;
+}
+
+.anim_commute_walk_icon {
+  opacity: 0;
+  animation: anim-commute-walk-home calc(var(--anim-duration) * 2.2)
+    var(--anim-ease) both;
+}
+
+.anim_decorator[data-active='true'] .anim_commute_remote_icon,
+.anim_decorator[data-trigger='hover']:hover .anim_commute_remote_icon,
+.anim_decorator[data-engaged='true'] .anim_commute_remote_icon {
+  opacity: 0;
+  animation: anim-commute-depart calc(var(--anim-duration) * 2.2)
+    var(--anim-ease) both;
+}
+
+.anim_decorator[data-active='true'] .anim_commute_school_icon,
+.anim_decorator[data-trigger='hover']:hover .anim_commute_school_icon,
+.anim_decorator[data-engaged='true'] .anim_commute_school_icon {
+  opacity: 1;
+  animation: anim-commute-arrive calc(var(--anim-duration) * 2.2)
+    var(--anim-ease) both;
+}
+
+.anim_decorator[data-active='true'] .anim_commute_walk_icon,
+.anim_decorator[data-trigger='hover']:hover .anim_commute_walk_icon,
+.anim_decorator[data-engaged='true'] .anim_commute_walk_icon {
+  animation: anim-commute-walk-school calc(var(--anim-duration) * 2.2)
+    var(--anim-ease) both;
+}
+
+@keyframes anim-commute-depart {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  24% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+}
+
+@keyframes anim-commute-arrive {
+  0%,
+  72% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes anim-commute-walk-school {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scaleX(1) translateY(0) rotate(-6deg);
+  }
+  34% {
+    opacity: 1;
+    transform: scaleX(1) translateY(-2.4px) rotate(8deg);
+  }
+  54% {
+    opacity: 1;
+    transform: scaleX(1) translateY(0) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scaleX(1) translateY(-2px) rotate(6deg);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes anim-commute-walk-home {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scaleX(-1) translateY(0) rotate(-6deg);
+  }
+  34% {
+    opacity: 1;
+    transform: scaleX(-1) translateY(-2.4px) rotate(8deg);
+  }
+  54% {
+    opacity: 1;
+    transform: scaleX(-1) translateY(0) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scaleX(-1) translateY(-2px) rotate(6deg);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scaleX(-1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes anim-dust-puff {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4) translateX(-3px);
+  }
+}
+
+@keyframes anim-step-pop {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  45% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim_step,
+  .anim_commute_home,
+  .anim_commute_school,
+  .anim_walker_puck,
+  .anim_walker_dust,
+  .anim_dust_a,
+  .anim_dust_b,
+  .anim_commute_remote_icon,
+  .anim_commute_school_icon,
+  .anim_commute_walk_icon {
+    animation: none;
+    transition: none;
+  }
+}

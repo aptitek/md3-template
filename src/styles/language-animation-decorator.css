@@ -1,0 +1,518 @@
+/* ==========================================================================
+   Language Switch Presets: English Channel Map, UK/FR Flags & Flying Plane
+   ========================================================================== */
+
+.anim_decorator[data-preset='channel-map'] {
+  background: linear-gradient(
+    180deg,
+    var(--theme-tertiary) 0%,
+    var(--theme-info) 100%
+  );
+}
+
+[data-theme='debug'] .anim_decorator[data-preset='channel-map'] {
+  background: linear-gradient(
+    180deg,
+    var(--colors-neon-indigo) 0%,
+    var(--colors-neon-abyss) 100%
+  );
+}
+
+.anim_sea_waves path {
+  stroke: color-mix(in srgb, var(--colors-base3) 22%, transparent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  animation: anim-wave-flow calc(var(--anim-duration) * 18) ease-in-out infinite
+    alternate;
+}
+
+[data-theme='debug'] .anim_sea_waves path {
+  stroke: color-mix(in srgb, var(--colors-neon-cyan) 28%, transparent);
+}
+
+.anim_land_uk,
+.anim_land_fr {
+  fill: var(--colors-base2);
+  stroke: color-mix(in srgb, var(--colors-base01) 65%, transparent);
+  stroke-width: 1;
+  transition:
+    fill var(--anim-duration) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_land_uk {
+  fill: var(--colors-base3);
+}
+
+.anim_land_fr {
+  fill: color-mix(in srgb, var(--colors-base2) 82%, transparent);
+}
+
+.anim_decorator[data-active='true'] .anim_land_uk,
+.anim_decorator[data-trigger='hover']:hover .anim_land_uk,
+.anim_decorator[data-engaged='true'] .anim_land_uk {
+  fill: color-mix(in srgb, var(--colors-base2) 82%, transparent);
+}
+
+.anim_decorator[data-active='true'] .anim_land_fr,
+.anim_decorator[data-trigger='hover']:hover .anim_land_fr,
+.anim_decorator[data-engaged='true'] .anim_land_fr {
+  fill: var(--colors-base3);
+}
+
+[data-theme='debug'] .anim_land_uk,
+[data-theme='debug'] .anim_land_fr {
+  fill: var(--colors-neon-aqua);
+  stroke: var(--colors-neon-cyan);
+}
+
+[data-theme='debug'] .anim_decorator[data-active='true'] .anim_land_uk {
+  fill: var(--colors-neon-aqua);
+}
+
+[data-theme='debug'] .anim_decorator[data-active='true'] .anim_land_fr {
+  fill: var(--colors-neon-lime);
+}
+
+.anim_beacon {
+  fill: var(--theme-error);
+  stroke: var(--colors-base3);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform var(--anim-duration) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_beacon_fr {
+  opacity: 0.55;
+  transform: scale(0.8);
+}
+
+.anim_decorator[data-active='true'] .anim_beacon_uk,
+.anim_decorator[data-trigger='hover']:hover .anim_beacon_uk,
+.anim_decorator[data-engaged='true'] .anim_beacon_uk {
+  opacity: 0.55;
+  transform: scale(0.8);
+}
+
+.anim_decorator[data-active='true'] .anim_beacon_fr,
+.anim_decorator[data-trigger='hover']:hover .anim_beacon_fr,
+.anim_decorator[data-engaged='true'] .anim_beacon_fr {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+[data-theme='debug'] .anim_beacon {
+  fill: var(--colors-neon-magenta);
+  stroke: var(--colors-neon-yellow);
+}
+
+.anim_flight_arc {
+  stroke: color-mix(in srgb, var(--colors-base3) 34%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.anim_flight_dash {
+  stroke: var(--colors-base3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 4 4;
+  animation: anim-flight-flow calc(var(--anim-duration) * 6) linear infinite;
+}
+
+.anim_decorator[data-active='true'] .anim_flight_dash,
+.anim_decorator[data-trigger='hover']:hover .anim_flight_dash,
+.anim_decorator[data-engaged='true'] .anim_flight_dash {
+  animation: anim-flight-flow-reverse calc(var(--anim-duration) * 6) linear
+    infinite;
+}
+
+[data-theme='debug'] .anim_flight_arc {
+  stroke: color-mix(in srgb, var(--colors-neon-yellow) 36%, transparent);
+}
+
+[data-theme='debug'] .anim_flight_dash {
+  stroke: var(--colors-neon-yellow);
+}
+
+.anim_channel_clouds {
+  fill: color-mix(in srgb, var(--colors-base3) 82%, transparent);
+  animation: anim-cloud-drift calc(var(--anim-duration) * 22) ease-in-out
+    infinite alternate;
+}
+
+[data-theme='debug'] .anim_channel_clouds {
+  fill: color-mix(in srgb, var(--colors-neon-cyan) 78%, transparent);
+}
+
+/* ==========================================================================
+   Preset: Channel Flags (Stylized UK Union Jack <-> French Tricolore)
+   ========================================================================== */
+
+.anim_flag_blue {
+  fill: var(--colors-blue);
+}
+
+.anim_flag_white {
+  fill: var(--colors-base3);
+}
+
+.anim_flag_red {
+  fill: var(--colors-red);
+}
+
+.anim_flag_white_stroke {
+  stroke: var(--colors-base3);
+  stroke-width: 8;
+}
+
+.anim_flag_red_diag {
+  stroke: var(--colors-red);
+  stroke-width: 3.4;
+}
+
+.anim_flag_white_cross {
+  stroke: var(--colors-base3);
+  stroke-width: 11;
+}
+
+.anim_flag_red_cross {
+  stroke: var(--colors-red);
+  stroke-width: 6;
+}
+
+.anim_flag_divider {
+  stroke: color-mix(in srgb, var(--colors-base03) 45%, transparent);
+  stroke-width: 1.6;
+}
+
+[data-theme='debug'] .anim_flag_divider {
+  stroke: color-mix(in srgb, var(--colors-neon-void) 55%, transparent);
+}
+
+.anim_flag_uk_side,
+.anim_flag_fr_side {
+  transition: opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_flag_fr_side {
+  opacity: 0.65;
+}
+
+.anim_decorator[data-active='true'] .anim_flag_uk_side,
+.anim_decorator[data-trigger='hover']:hover .anim_flag_uk_side,
+.anim_decorator[data-engaged='true'] .anim_flag_uk_side {
+  opacity: 0.65;
+}
+
+.anim_decorator[data-active='true'] .anim_flag_fr_side,
+.anim_decorator[data-trigger='hover']:hover .anim_flag_fr_side,
+.anim_decorator[data-engaged='true'] .anim_flag_fr_side {
+  opacity: 1;
+}
+
+[data-theme='debug'] .anim_flag_blue {
+  fill: var(--colors-neon-indigo);
+}
+
+[data-theme='debug'] .anim_flag_white {
+  fill: var(--colors-neon-cyan);
+}
+
+[data-theme='debug'] .anim_flag_red {
+  fill: var(--colors-neon-magenta);
+}
+
+[data-theme='debug'] .anim_flag_white_stroke,
+[data-theme='debug'] .anim_flag_white_cross,
+[data-theme='debug'] .anim_orb_white_diag,
+[data-theme='debug'] .anim_orb_white_cross {
+  stroke: var(--colors-neon-cyan);
+}
+
+[data-theme='debug'] .anim_flag_red_diag,
+[data-theme='debug'] .anim_flag_red_cross,
+[data-theme='debug'] .anim_orb_red_diag,
+[data-theme='debug'] .anim_orb_red_cross {
+  stroke: var(--colors-neon-magenta);
+}
+
+/* ==========================================================================
+   Preset: Channel Plane (Nawsome/silent-owl-45 Inspired Handle Airliner)
+   ========================================================================== */
+
+.anim_decorator[data-preset='channel-plane'] {
+  overflow: visible;
+}
+
+.anim_plane_puck {
+  fill: var(--colors-base02);
+  stroke: color-mix(in srgb, var(--colors-base3) 65%, transparent);
+  stroke-width: 1.4;
+  filter: drop-shadow(
+    0 2px 4px color-mix(in srgb, var(--theme-shadow) 42%, transparent)
+  );
+  transition: fill var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_plane_puck {
+  fill: var(--colors-base03);
+}
+
+[data-theme='debug'] .anim_plane_puck {
+  fill: var(--colors-neon-indigo);
+  stroke: var(--colors-neon-cyan);
+}
+
+[data-theme='debug'] .anim_decorator[data-active='true'] .anim_plane_puck {
+  fill: var(--colors-neon-void);
+}
+
+.anim_plane_craft {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transform: rotate(90deg);
+  transition: transform calc(var(--anim-duration) * 1.4) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_plane_craft,
+.anim_decorator[data-trigger='always'] .anim_plane_craft,
+.anim_decorator[data-trigger='hover']:hover .anim_plane_craft,
+.anim_decorator[data-trigger='press']:active .anim_plane_craft,
+.anim_decorator[data-engaged='true'] .anim_plane_craft {
+  transform: rotate(-90deg);
+}
+
+.anim_plane_shadow {
+  fill: color-mix(in srgb, var(--colors-base03) 45%, transparent);
+  transform: translate(1.2px, 1.4px);
+}
+
+[data-theme='debug'] .anim_plane_shadow {
+  fill: color-mix(in srgb, var(--colors-neon-void) 55%, transparent);
+}
+
+.anim_plane_body {
+  fill: var(--colors-base3);
+  stroke: color-mix(in srgb, var(--colors-base1) 55%, transparent);
+  stroke-width: 0.7;
+  transition: fill var(--anim-duration) var(--anim-ease);
+}
+
+[data-theme='debug'] .anim_plane_body {
+  fill: var(--colors-neon-cyan);
+  stroke: var(--colors-neon-yellow);
+}
+
+.anim_plane_trail {
+  stroke: color-mix(in srgb, var(--colors-base3) 82%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  animation: anim-twinkle calc(var(--anim-duration) * 5) ease-in-out infinite;
+}
+
+[data-theme='debug'] .anim_plane_trail {
+  stroke: color-mix(in srgb, var(--colors-neon-yellow) 85%, transparent);
+}
+
+/* ==========================================================================
+   Preset: Locale Flag Orb (Morphing UK <-> FR Medallion Handle)
+   ========================================================================== */
+
+.anim_orb_white_diag {
+  stroke: var(--colors-base3);
+  stroke-width: 4.5;
+}
+
+.anim_orb_red_diag {
+  stroke: var(--colors-red);
+  stroke-width: 2;
+}
+
+.anim_orb_white_cross {
+  stroke: var(--colors-base3);
+  stroke-width: 6.4;
+}
+
+.anim_orb_red_cross {
+  stroke: var(--colors-red);
+  stroke-width: 3.4;
+}
+
+.anim_orb_uk,
+.anim_orb_fr,
+.anim_orb_plane {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+}
+
+.anim_orb_uk {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  animation: anim-orb-flag-in calc(var(--anim-duration) * 1.8) var(--anim-ease)
+    both;
+}
+
+.anim_orb_fr {
+  opacity: 0;
+  transform: scale(0.5) rotate(-45deg);
+  animation: anim-orb-flag-out calc(var(--anim-duration) * 1.8) var(--anim-ease)
+    both;
+}
+
+.anim_orb_plane {
+  opacity: 0;
+  animation: anim-orb-plane-west calc(var(--anim-duration) * 1.8)
+    var(--anim-ease) both;
+}
+
+.anim_orb_plane_body {
+  fill: var(--theme-surface-container-lowest);
+  stroke: var(--theme-tertiary);
+  stroke-width: 1.2;
+}
+
+.anim_decorator[data-active='true'] .anim_orb_uk,
+.anim_decorator[data-trigger='always'] .anim_orb_uk,
+.anim_decorator[data-trigger='hover']:hover .anim_orb_uk,
+.anim_decorator[data-trigger='press']:active .anim_orb_uk,
+.anim_decorator[data-engaged='true'] .anim_orb_uk {
+  opacity: 0;
+  animation: anim-orb-flag-out calc(var(--anim-duration) * 1.8) var(--anim-ease)
+    both;
+}
+
+.anim_decorator[data-active='true'] .anim_orb_fr,
+.anim_decorator[data-trigger='always'] .anim_orb_fr,
+.anim_decorator[data-trigger='hover']:hover .anim_orb_fr,
+.anim_decorator[data-trigger='press']:active .anim_orb_fr,
+.anim_decorator[data-engaged='true'] .anim_orb_fr {
+  opacity: 1;
+  animation: anim-orb-flag-in calc(var(--anim-duration) * 1.8) var(--anim-ease)
+    both;
+}
+
+.anim_decorator[data-active='true'] .anim_orb_plane,
+.anim_decorator[data-trigger='always'] .anim_orb_plane,
+.anim_decorator[data-trigger='hover']:hover .anim_orb_plane,
+.anim_decorator[data-trigger='press']:active .anim_orb_plane,
+.anim_decorator[data-engaged='true'] .anim_orb_plane {
+  animation: anim-orb-plane-east calc(var(--anim-duration) * 1.8)
+    var(--anim-ease) both;
+}
+
+.anim_decorator[data-active='true'] .anim_orb_plane_body {
+  stroke: var(--theme-error);
+}
+
+@keyframes anim-orb-flag-out {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  28% {
+    opacity: 0;
+    transform: scale(0.4) rotate(55deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(55deg);
+  }
+}
+
+@keyframes anim-orb-flag-in {
+  0%,
+  68% {
+    opacity: 0;
+    transform: scale(0.45) rotate(-55deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes anim-orb-plane-east {
+  0%,
+  16% {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.45);
+  }
+  42%,
+  62% {
+    opacity: 1;
+    transform: rotate(90deg) scale(1.06);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.45);
+  }
+}
+
+@keyframes anim-orb-plane-west {
+  0%,
+  16% {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.45);
+  }
+  42%,
+  62% {
+    opacity: 1;
+    transform: rotate(-90deg) scale(1.06);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.45);
+  }
+}
+
+.anim_orb_rim {
+  stroke: var(--theme-surface-container-lowest);
+  stroke-width: 1.8;
+  filter: drop-shadow(
+    0 1px 3px color-mix(in srgb, var(--theme-shadow) 36%, transparent)
+  );
+}
+
+@keyframes anim-flight-flow {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes anim-flight-flow-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim_sea_waves path,
+  .anim_land_uk,
+  .anim_land_fr,
+  .anim_beacon,
+  .anim_flight_dash,
+  .anim_channel_clouds,
+  .anim_flag_uk_side,
+  .anim_flag_fr_side,
+  .anim_plane_craft,
+  .anim_plane_body,
+  .anim_plane_trail,
+  .anim_orb_uk,
+  .anim_orb_fr,
+  .anim_orb_plane {
+    animation: none;
+    transition: none;
+  }
+}
