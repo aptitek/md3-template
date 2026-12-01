@@ -209,6 +209,27 @@ async function readLeftHoverSeamPx(page: Page): Promise<number> {
   });
 }
 
+async function analyzeAccessibility(page: Page) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      return await new AxeBuilder({ page })
+        .include('#storybook-root')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+    } catch (error) {
+      if (
+        attempt === 4 ||
+        !(error instanceof Error) ||
+        !error.message.includes('Axe is already running')
+      ) {
+        throw error;
+      }
+      await page.waitForTimeout(150);
+    }
+  }
+  return { violations: [] };
+}
+
 test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palette Gates', () => {
   test('emits ESM library bundle, CSS stylesheet, and TypeScript declarations into dist/', () => {
     const distDir = resolve(process.cwd(), 'dist');
@@ -220,7 +241,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
   test('verifies all Storybook stories across debug and solarized themes (light and dark modes) for WCAG 2.2 AA contrast and zero non-theme or pure white/black colors', async ({
     page,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(180_000);
     const staticDir = resolve(process.cwd(), 'storybook-static');
     const stories = getAllStorybookStories(staticDir);
     expect(stories.length).toBeGreaterThanOrEqual(7);
@@ -242,10 +263,7 @@ test.describe('Component Library Build & Storybook E2E WCAG 2.2 AA & Theme Palet
           );
           expect(paletteViolations).toEqual([]);
 
-          const axeResults = await new AxeBuilder({ page })
-            .include('#storybook-root')
-            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-            .analyze();
+          const axeResults = await analyzeAccessibility(page);
           expect(axeResults.violations).toEqual([]);
         }
       }

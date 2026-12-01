@@ -1,11 +1,11 @@
 import { M3eIcon } from '@m3e/react/icon';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import {
-  Switch,
-  type SwitchHandleBase,
-  type SwitchHost,
-} from '../../src/components/atoms/switch.tsx';
+import { Switch } from '../../src/components/atoms/switch.tsx';
+import type {
+  SwitchHandleBase,
+  SwitchHost,
+} from '../../src/theme/switch-shadow.ts';
 
 function createMockBaseElement(alreadySlotted = false): {
   readonly element: SwitchHandleBase;
@@ -201,7 +201,12 @@ describe('Switch Atom (Extending M3eSwitch with Slotted Handle Icons)', () => {
     refCallback?.(hostWithReadyShadow);
     await hostWithReadyShadow.updateComplete;
 
-    expect(queriedSelectors).toEqual(['.handle .base', '.handle .base']);
+    expect(queriedSelectors).toEqual([
+      '.handle .base',
+      '.track',
+      '.handle .base',
+      '.track',
+    ]);
     expect(mockBase.hasSlottedAttr()).toBe(true);
     expect(mockBase.getReplacedCount()).toBe(1);
     expect(mockBase.getInsertPosition()).toBe('afterbegin');
@@ -242,5 +247,36 @@ describe('Switch Atom (Extending M3eSwitch with Slotted Handle Icons)', () => {
     await deferredHost.updateComplete;
     expect(deferredBase.getReplacedCount()).toBe(1);
     expect(deferredBase.hasSlottedAttr()).toBe(true);
+  });
+
+  it('supports `background`, `handleContent`, and `size="large"` slots for animated theme switches', () => {
+    const decoratedHtml = renderToStaticMarkup(
+      <Switch
+        checked={true}
+        size="large"
+        background={<M3eIcon name="cloud" data-bg-layer="sky" />}
+        handleContent={<M3eIcon name="sunny" data-handle-layer="orb" />}
+        dataTestId="celestial-switch"
+      />
+    );
+    expect(decoratedHtml).toContain('data-testid="celestial-switch"');
+    expect(decoratedHtml).toContain('data-size="large"');
+    expect(decoratedHtml).toContain('data-icons="none"');
+    expect(decoratedHtml).toContain('data-full-handle="true"');
+    expect(decoratedHtml).toContain('data-has-background="true"');
+    expect(decoratedHtml).toContain('data-has-handle-content="true"');
+    expect(decoratedHtml).toContain('slot="background"');
+    expect(decoratedHtml).toContain('data-testid="switch-background"');
+    expect(decoratedHtml).toContain('data-bg-layer="sky"');
+    expect(decoratedHtml).toContain('slot="handle"');
+    expect(decoratedHtml).toContain('data-testid="switch-handle-content"');
+    expect(decoratedHtml).toContain('data-handle-layer="orb"');
+
+    const defaultHtml = renderToStaticMarkup(<Switch />);
+    expect(defaultHtml).toContain('data-size="medium"');
+    expect(defaultHtml).toContain('data-has-background="false"');
+    expect(defaultHtml).toContain('data-has-handle-content="false"');
+    expect(defaultHtml).not.toContain('switch-background');
+    expect(defaultHtml).not.toContain('switch-handle-content');
   });
 });

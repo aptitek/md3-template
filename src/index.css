@@ -1,10 +1,12 @@
 @import './tokens/theme-tokens.css';
 @import './styles/theme.css';
 @import './styles/accordeon.css';
+@import './styles/animation-decorator.css';
 @import './styles/flip-card.css';
 @import './styles/galaxy.css';
 @import './styles/hold-button.css';
 @import './styles/holo-decorator.css';
 @import './styles/map-pin.css';
+@import './styles/switch.css';
 @import './styles/vertical-app-bar.css';
 @layer reset, base, tokens, recipes, utilities;

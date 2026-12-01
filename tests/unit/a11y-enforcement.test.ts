@@ -159,6 +159,7 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'unexpectedErrorDetails',
       'switchLabel',
       'accordeonLabel',
+      'animationDecoratorLabel',
       'flipCardLabel',
       'galaxyLabel',
       'holdButtonLabel',
@@ -195,6 +196,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'flipCardLabel')).toBe(
       'Carte recto-verso interactive'
+    );
+    expect(resolveA11yString('en', 'animationDecoratorLabel')).toBe(
+      'Animated vector decoration'
+    );
+    expect(resolveA11yString('fr', 'animationDecoratorLabel')).toBe(
+      'Décoration vectorielle animée'
     );
     expect(resolveA11yString('en', 'holdButtonLabel')).toBe(
       'Hold to confirm action'

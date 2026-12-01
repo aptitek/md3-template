@@ -10,6 +10,9 @@ import {
   Accordeon,
   ACCORDEON_SHADERS,
   accordeonSpatial,
+  ANIMATION_PRESETS,
+  AnimationDecorator,
+  animationDecorator,
   applyTheme,
   computeMeshMatrices,
   createAccordeonMeshRenderer,
@@ -60,6 +63,7 @@ import {
   StrategicSectionBoundary,
   SUPPORTED_LOCALES,
   Switch,
+  switchShadow,
   syncAccordeonMeshHost,
   THEME_MODES,
   THEME_NAMES,
@@ -73,6 +77,10 @@ import {
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
     expect(typeof Accordeon).toBe('function');
+    expect(typeof AnimationDecorator).toBe('function');
+    expect(typeof animationDecorator.resolveMarkup).toBe('function');
+    expect(ANIMATION_PRESETS['celestial-sky']).toContain('<svg');
+    expect(typeof switchShadow.attachSwitchSlots).toBe('function');
     expect(typeof accordeonSpatial.resolvePanelCount).toBe('function');
     expect(typeof createAccordeonMeshRenderer).toBe('function');
     expect(typeof createAccordeonPlaneGeometry).toBe('function');

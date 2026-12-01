@@ -1,0 +1,673 @@
+.anim_decorator {
+  --anim-duration: var(--motion-normal);
+  --anim-ease: var(--motion-ease);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.anim_decorator[data-speed='fast'] {
+  --anim-duration: var(--motion-fast);
+}
+
+.anim_decorator[data-speed='slow'] {
+  --anim-duration: var(--motion-slow);
+}
+
+.anim_decorator_stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.anim_decorator_content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.anim_svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+/* ==========================================================================
+   Preset 1: Celestial Sky (Solarized Day <-> Starry Night Switch Backdrop)
+   ========================================================================== */
+
+.anim_decorator[data-preset='celestial-sky'] {
+  background: linear-gradient(
+    180deg,
+    var(--theme-tertiary) 0%,
+    var(--theme-info) 100%
+  );
+  transition: background var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-preset='celestial-sky']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    var(--colors-base03) 0%,
+    var(--colors-base02) 100%
+  );
+  transition: opacity var(--anim-duration) var(--anim-ease);
+  pointer-events: none;
+}
+
+[data-theme='debug'] .anim_decorator[data-preset='celestial-sky']::before {
+  background: linear-gradient(
+    180deg,
+    var(--colors-neon-void) 0%,
+    var(--colors-neon-indigo) 100%
+  );
+}
+
+.anim_decorator[data-preset='celestial-sky'][data-active='true']::before,
+.anim_decorator[data-preset='celestial-sky'][data-trigger='always']::before,
+.anim_decorator[data-preset='celestial-sky'][data-trigger='hover']:hover::before,
+.anim_decorator[data-preset='celestial-sky'][data-trigger='press']:active::before,
+.anim_decorator[data-preset='celestial-sky'][data-engaged='true']::before {
+  opacity: 1;
+}
+
+.anim_halo {
+  transform: translateX(0);
+  transition: transform calc(var(--anim-duration) * 1.4) var(--anim-ease);
+}
+
+.anim_halo_outer {
+  fill: color-mix(in srgb, var(--colors-base3) 12%, transparent);
+}
+
+.anim_halo_mid {
+  fill: color-mix(in srgb, var(--colors-base3) 18%, transparent);
+}
+
+.anim_halo_inner {
+  fill: color-mix(in srgb, var(--colors-base3) 24%, transparent);
+}
+
+[data-theme='debug'] .anim_halo_outer {
+  fill: color-mix(in srgb, var(--colors-neon-cyan) 12%, transparent);
+}
+
+[data-theme='debug'] .anim_halo_mid {
+  fill: color-mix(in srgb, var(--colors-neon-cyan) 18%, transparent);
+}
+
+[data-theme='debug'] .anim_halo_inner {
+  fill: color-mix(in srgb, var(--colors-neon-cyan) 24%, transparent);
+}
+
+.anim_clouds_back {
+  fill: color-mix(in srgb, var(--colors-base2) 72%, transparent);
+  transform: translate(0, 0);
+  transition:
+    transform calc(var(--anim-duration) * 1.5) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+  animation: anim-cloud-drift calc(var(--anim-duration) * 26) ease-in-out
+    infinite alternate;
+}
+
+.anim_clouds_front {
+  fill: var(--colors-base3);
+  transform: translate(0, 0);
+  transition:
+    transform calc(var(--anim-duration) * 1.35) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+  animation: anim-cloud-drift calc(var(--anim-duration) * 20) ease-in-out
+    infinite alternate-reverse;
+}
+
+[data-theme='debug'] .anim_clouds_back {
+  fill: color-mix(in srgb, var(--colors-neon-aqua) 72%, transparent);
+}
+
+[data-theme='debug'] .anim_clouds_front {
+  fill: var(--colors-neon-cyan);
+}
+
+.anim_stars {
+  opacity: 0;
+  transform: translateY(-24px);
+  transition:
+    transform calc(var(--anim-duration) * 1.4) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_star,
+.anim_star_dot {
+  fill: var(--colors-base3);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-theme='debug'] .anim_star,
+[data-theme='debug'] .anim_star_dot {
+  fill: var(--colors-neon-yellow);
+}
+
+.anim_shooting_star {
+  stroke: color-mix(in srgb, var(--colors-base3) 80%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 28;
+  stroke-dashoffset: 28;
+  opacity: 0;
+}
+
+[data-theme='debug'] .anim_shooting_star {
+  stroke: color-mix(in srgb, var(--colors-neon-yellow) 80%, transparent);
+}
+
+.anim_decorator[data-active='true'] .anim_halo,
+.anim_decorator[data-trigger='always'] .anim_halo,
+.anim_decorator[data-trigger='hover']:hover .anim_halo,
+.anim_decorator[data-trigger='press']:active .anim_halo,
+.anim_decorator[data-engaged='true'] .anim_halo {
+  transform: translateX(60px);
+}
+
+.anim_decorator[data-active='true'] .anim_clouds_back,
+.anim_decorator[data-trigger='always'] .anim_clouds_back,
+.anim_decorator[data-trigger='hover']:hover .anim_clouds_back,
+.anim_decorator[data-trigger='press']:active .anim_clouds_back,
+.anim_decorator[data-engaged='true'] .anim_clouds_back {
+  transform: translateY(34px);
+  opacity: 0;
+  animation: none;
+}
+
+.anim_decorator[data-active='true'] .anim_clouds_front,
+.anim_decorator[data-trigger='always'] .anim_clouds_front,
+.anim_decorator[data-trigger='hover']:hover .anim_clouds_front,
+.anim_decorator[data-trigger='press']:active .anim_clouds_front,
+.anim_decorator[data-engaged='true'] .anim_clouds_front {
+  transform: translateY(40px);
+  opacity: 0;
+  animation: none;
+}
+
+.anim_decorator[data-active='true'] .anim_stars,
+.anim_decorator[data-trigger='always'] .anim_stars,
+.anim_decorator[data-trigger='hover']:hover .anim_stars,
+.anim_decorator[data-trigger='press']:active .anim_stars,
+.anim_decorator[data-engaged='true'] .anim_stars {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.anim_decorator[data-active='true'] .anim_star_a,
+.anim_decorator[data-trigger='always'] .anim_star_a,
+.anim_decorator[data-trigger='hover']:hover .anim_star_a,
+.anim_decorator[data-engaged='true'] .anim_star_a {
+  animation: anim-twinkle calc(var(--anim-duration) * 9) ease-in-out infinite;
+}
+
+.anim_decorator[data-active='true'] .anim_star_b,
+.anim_decorator[data-trigger='always'] .anim_star_b,
+.anim_decorator[data-trigger='hover']:hover .anim_star_b,
+.anim_decorator[data-engaged='true'] .anim_star_b {
+  animation: anim-twinkle calc(var(--anim-duration) * 12) ease-in-out
+    calc(var(--anim-duration) * 3) infinite;
+}
+
+.anim_decorator[data-active='true'] .anim_star_c,
+.anim_decorator[data-trigger='always'] .anim_star_c,
+.anim_decorator[data-trigger='hover']:hover .anim_star_c,
+.anim_decorator[data-engaged='true'] .anim_star_c {
+  animation: anim-twinkle calc(var(--anim-duration) * 10) ease-in-out
+    calc(var(--anim-duration) * 5) infinite;
+}
+
+.anim_decorator[data-active='true'] .anim_shooting_star,
+.anim_decorator[data-trigger='always'] .anim_shooting_star {
+  animation: anim-shoot calc(var(--anim-duration) * 18) var(--anim-ease)
+    infinite;
+}
+
+/* ==========================================================================
+   Preset 2: Celestial Orb (Morphing Golden Sun <-> Cratered Moon Handle)
+   ========================================================================== */
+
+.anim_decorator[data-preset='celestial-orb'] {
+  overflow: visible;
+}
+
+.anim_sun_rays {
+  stroke: var(--colors-yellow);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 1;
+  transition:
+    opacity var(--anim-duration) var(--anim-ease),
+    transform calc(var(--anim-duration) * 1.4) var(--anim-ease);
+  animation: anim-spin-slow calc(var(--anim-duration) * 48) linear infinite;
+}
+
+.anim_sun_disc {
+  fill: var(--colors-yellow);
+  stroke: color-mix(in srgb, var(--colors-orange) 60%, transparent);
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--colors-yellow) 65%, transparent)
+  );
+  transition:
+    transform calc(var(--anim-duration) * 1.2) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+[data-theme='debug'] .anim_sun_rays {
+  stroke: var(--colors-neon-yellow);
+}
+
+[data-theme='debug'] .anim_sun_disc {
+  fill: var(--colors-neon-yellow);
+  stroke: color-mix(in srgb, var(--colors-neon-orange) 70%, transparent);
+}
+
+.anim_moon_group {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.45) rotate(-55deg);
+  transition:
+    transform calc(var(--anim-duration) * 1.35) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_moon_disc {
+  fill: var(--colors-base3);
+  stroke: color-mix(in srgb, var(--colors-base1) 45%, transparent);
+  stroke-width: 1;
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--colors-base3) 65%, transparent)
+  );
+}
+
+.anim_moon_crater {
+  fill: color-mix(in srgb, var(--colors-base1) 75%, transparent);
+}
+
+[data-theme='debug'] .anim_moon_disc {
+  fill: var(--colors-neon-cyan);
+  stroke: color-mix(in srgb, var(--colors-neon-aqua) 45%, transparent);
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--colors-neon-cyan) 65%, transparent)
+  );
+}
+
+[data-theme='debug'] .anim_moon_crater {
+  fill: color-mix(in srgb, var(--colors-neon-indigo) 75%, transparent);
+}
+
+.anim_decorator[data-active='true'] .anim_sun_rays,
+.anim_decorator[data-trigger='always'] .anim_sun_rays,
+.anim_decorator[data-trigger='hover']:hover .anim_sun_rays,
+.anim_decorator[data-trigger='press']:active .anim_sun_rays,
+.anim_decorator[data-engaged='true'] .anim_sun_rays {
+  opacity: 0;
+  transform: scale(0.35) rotate(75deg);
+  animation: none;
+}
+
+.anim_decorator[data-active='true'] .anim_sun_disc,
+.anim_decorator[data-trigger='always'] .anim_sun_disc,
+.anim_decorator[data-trigger='hover']:hover .anim_sun_disc,
+.anim_decorator[data-trigger='press']:active .anim_sun_disc,
+.anim_decorator[data-engaged='true'] .anim_sun_disc {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.anim_decorator[data-active='true'] .anim_moon_group,
+.anim_decorator[data-trigger='always'] .anim_moon_group,
+.anim_decorator[data-trigger='hover']:hover .anim_moon_group,
+.anim_decorator[data-trigger='press']:active .anim_moon_group,
+.anim_decorator[data-engaged='true'] .anim_moon_group {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* ==========================================================================
+   Preset 3: Aurora Waves (Flowing Multi-Layer Theme Ribbon Backdrop)
+   ========================================================================== */
+
+.anim_decorator[data-preset='aurora-waves'] {
+  background: linear-gradient(
+    135deg,
+    var(--theme-surface-container-highest) 0%,
+    var(--theme-surface-container) 100%
+  );
+  transition: background var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-preset='aurora-waves'][data-active='true'],
+.anim_decorator[data-preset='aurora-waves'][data-trigger='always'],
+.anim_decorator[data-preset='aurora-waves'][data-trigger='hover']:hover,
+.anim_decorator[data-preset='aurora-waves'][data-engaged='true'] {
+  background: linear-gradient(
+    135deg,
+    var(--colors-base03) 0%,
+    var(--colors-base02) 100%
+  );
+}
+
+[data-theme='debug']
+  .anim_decorator[data-preset='aurora-waves'][data-active='true'] {
+  background: linear-gradient(
+    135deg,
+    var(--colors-neon-void) 0%,
+    var(--colors-neon-indigo) 100%
+  );
+}
+
+.anim_wave {
+  transition:
+    transform calc(var(--anim-duration) * 1.4) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_wave_a {
+  fill: color-mix(in srgb, var(--theme-primary) 45%, transparent);
+  animation: anim-wave-flow calc(var(--anim-duration) * 16) ease-in-out infinite
+    alternate;
+}
+
+.anim_wave_b {
+  fill: color-mix(in srgb, var(--theme-tertiary) 42%, transparent);
+  animation: anim-wave-flow calc(var(--anim-duration) * 20) ease-in-out infinite
+    alternate-reverse;
+}
+
+.anim_wave_c {
+  fill: none;
+  stroke: color-mix(in srgb, var(--theme-secondary) 72%, transparent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.55;
+  animation: anim-wave-flow calc(var(--anim-duration) * 14) ease-in-out infinite
+    alternate;
+}
+
+.anim_decorator[data-active='true'] .anim_wave_a,
+.anim_decorator[data-trigger='always'] .anim_wave_a,
+.anim_decorator[data-trigger='hover']:hover .anim_wave_a,
+.anim_decorator[data-engaged='true'] .anim_wave_a {
+  fill: color-mix(in srgb, var(--theme-primary) 72%, transparent);
+}
+
+.anim_decorator[data-active='true'] .anim_wave_b,
+.anim_decorator[data-trigger='always'] .anim_wave_b,
+.anim_decorator[data-trigger='hover']:hover .anim_wave_b,
+.anim_decorator[data-engaged='true'] .anim_wave_b {
+  fill: color-mix(in srgb, var(--theme-tertiary) 68%, transparent);
+}
+
+.anim_decorator[data-active='true'] .anim_wave_c,
+.anim_decorator[data-trigger='always'] .anim_wave_c,
+.anim_decorator[data-trigger='hover']:hover .anim_wave_c,
+.anim_decorator[data-engaged='true'] .anim_wave_c {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Preset 4: Sparkle Burst (Starburst Emblem for Handles, Chips & Buttons)
+   ========================================================================== */
+
+.anim_decorator[data-preset='sparkle-burst'] {
+  overflow: visible;
+}
+
+.anim_sparkle_main {
+  fill: var(--theme-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform calc(var(--anim-duration) * 1.2) var(--anim-ease),
+    fill var(--anim-duration) var(--anim-ease);
+}
+
+.anim_sparkle_orb {
+  fill: var(--theme-secondary);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.45;
+  transform: scale(0.65);
+  transition:
+    transform calc(var(--anim-duration) * 1.2) var(--anim-ease),
+    opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_sparkle_main,
+.anim_decorator[data-trigger='always'] .anim_sparkle_main,
+.anim_decorator[data-trigger='hover']:hover .anim_sparkle_main,
+.anim_decorator[data-trigger='press']:active .anim_sparkle_main,
+.anim_decorator[data-engaged='true'] .anim_sparkle_main {
+  fill: var(--colors-yellow);
+  transform: rotate(45deg) scale(1.08);
+  animation: anim-twinkle calc(var(--anim-duration) * 8) ease-in-out infinite;
+}
+
+[data-theme='debug'] .anim_decorator[data-active='true'] .anim_sparkle_main {
+  fill: var(--colors-neon-yellow);
+}
+
+.anim_decorator[data-active='true'] .anim_sparkle_orb,
+.anim_decorator[data-trigger='always'] .anim_sparkle_orb,
+.anim_decorator[data-trigger='hover']:hover .anim_sparkle_orb,
+.anim_decorator[data-trigger='press']:active .anim_sparkle_orb,
+.anim_decorator[data-engaged='true'] .anim_sparkle_orb {
+  opacity: 1;
+  transform: scale(1.15);
+  animation: anim-twinkle calc(var(--anim-duration) * 6) ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Preset 5: Radar Pulse (Sonar Rings & Sweep)
+   ========================================================================== */
+
+.anim_radar_ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--theme-primary) 55%, transparent);
+  stroke-width: 1.8;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anim_radar_sweep {
+  fill: color-mix(in srgb, var(--theme-tertiary) 45%, transparent);
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  opacity: 0.35;
+  transition: opacity var(--anim-duration) var(--anim-ease);
+}
+
+.anim_radar_core {
+  fill: var(--theme-primary);
+}
+
+.anim_decorator[data-active='true'] .anim_radar_ring_a,
+.anim_decorator[data-trigger='always'] .anim_radar_ring_a,
+.anim_decorator[data-trigger='hover']:hover .anim_radar_ring_a,
+.anim_decorator[data-engaged='true'] .anim_radar_ring_a {
+  animation: anim-radar-expand calc(var(--anim-duration) * 7) var(--anim-ease)
+    infinite;
+}
+
+.anim_decorator[data-active='true'] .anim_radar_ring_b,
+.anim_decorator[data-trigger='always'] .anim_radar_ring_b,
+.anim_decorator[data-trigger='hover']:hover .anim_radar_ring_b,
+.anim_decorator[data-engaged='true'] .anim_radar_ring_b {
+  animation: anim-radar-expand calc(var(--anim-duration) * 7) var(--anim-ease)
+    calc(var(--anim-duration) * 3.5) infinite;
+}
+
+.anim_decorator[data-active='true'] .anim_radar_sweep,
+.anim_decorator[data-trigger='always'] .anim_radar_sweep,
+.anim_decorator[data-trigger='hover']:hover .anim_radar_sweep,
+.anim_decorator[data-engaged='true'] .anim_radar_sweep {
+  opacity: 0.9;
+  animation: anim-spin-slow calc(var(--anim-duration) * 10) linear infinite;
+}
+
+/* ==========================================================================
+   Preset 6: Orbital Compass (Precision Rotating Needle)
+   ========================================================================== */
+
+.anim_compass_ring {
+  fill: color-mix(
+    in srgb,
+    var(--theme-surface-container-lowest) 92%,
+    transparent
+  );
+  stroke: var(--theme-outline);
+  stroke-width: 1.6;
+}
+
+.anim_compass_needle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(0deg);
+  transition: transform calc(var(--anim-duration) * 1.4) var(--anim-ease);
+}
+
+.anim_compass_north {
+  fill: var(--theme-error);
+}
+
+.anim_compass_south {
+  fill: var(--theme-tertiary);
+}
+
+.anim_compass_hub {
+  fill: var(--theme-on-surface);
+}
+
+.anim_decorator[data-active='true'] .anim_compass_needle,
+.anim_decorator[data-trigger='always'] .anim_compass_needle,
+.anim_decorator[data-trigger='hover']:hover .anim_compass_needle,
+.anim_decorator[data-trigger='press']:active .anim_compass_needle,
+.anim_decorator[data-engaged='true'] .anim_compass_needle {
+  transform: rotate(135deg);
+}
+
+/* ==========================================================================
+   Shared Keyframes & Reduced Motion
+   ========================================================================== */
+
+@keyframes anim-cloud-drift {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes anim-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes anim-shoot {
+  0%,
+  72% {
+    stroke-dashoffset: 28;
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.95;
+  }
+  92% {
+    stroke-dashoffset: -28;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -28;
+    opacity: 0;
+  }
+}
+
+@keyframes anim-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes anim-wave-flow {
+  from {
+    transform: translateX(-6px) translateY(1px);
+  }
+  to {
+    transform: translateX(6px) translateY(-2px);
+  }
+}
+
+@keyframes anim-radar-expand {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim_decorator,
+  .anim_decorator::before,
+  .anim_halo,
+  .anim_clouds_back,
+  .anim_clouds_front,
+  .anim_stars,
+  .anim_star,
+  .anim_star_dot,
+  .anim_shooting_star,
+  .anim_sun_rays,
+  .anim_sun_disc,
+  .anim_moon_group,
+  .anim_wave,
+  .anim_sparkle_main,
+  .anim_sparkle_orb,
+  .anim_radar_ring,
+  .anim_radar_sweep,
+  .anim_compass_needle {
+    animation: none;
+    transition: none;
+  }
+}

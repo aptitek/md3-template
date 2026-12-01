@@ -1,0 +1,12 @@
+.switch_large {
+  --m3e-switch-track-width: calc(var(--spacing-xl) * 2 + var(--spacing-md));
+  --m3e-switch-track-height: calc(var(--spacing-xl) + var(--spacing-sm));
+  --m3e-switch-unselected-handle-width: var(--spacing-xl);
+  --m3e-switch-unselected-handle-height: var(--spacing-xl);
+  --m3e-switch-with-icon-handle-width: var(--spacing-xl);
+  --m3e-switch-with-icon-handle-height: var(--spacing-xl);
+  --m3e-switch-selected-handle-width: var(--spacing-xl);
+  --m3e-switch-selected-handle-height: var(--spacing-xl);
+  --m3e-switch-pressed-handle-width: var(--spacing-xl);
+  --m3e-switch-pressed-handle-height: var(--spacing-xl);
+}
