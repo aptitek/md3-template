@@ -430,5 +430,8 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
       }
     );
     expect(() => noRemoveCleanup?.()).not.toThrow();
+    expect(verticalAppBarShadow.SHADOW_HTML).not.toContain(
+      '--m3e-app-bar-container-color:var(--theme-surface)'
+    );
   });
 });

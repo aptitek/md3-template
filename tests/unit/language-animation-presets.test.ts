@@ -37,5 +37,6 @@ describe('language-animation-presets domain module', () => {
     expect(LANGUAGE_ANIMATION_PRESETS['locale-flag-orb']).toContain(
       'anim_orb_fr'
     );
+    expect(LANGUAGE_ANIMATION_PRESETS['channel-map']).toContain('M16.2 2.6L');
   });
 });

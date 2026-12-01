@@ -208,5 +208,6 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
     expect(GALAXY_SHADERS.fragment).toContain('uSpikeAngle');
     expect(GALAXY_SHADERS.fragment).toContain('KelvinColor');
     expect(GALAXY_SHADERS.fragment).not.toContain('MAT45');
+    expect(galaxyShaders.isGalaxyWebGLSupported()).toBe(false);
   });
 });

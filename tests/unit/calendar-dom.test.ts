@@ -195,5 +195,6 @@ describe('calendar-dom live tear-off controller', () => {
       }
     );
     expect(dom.dayNum.state.text).toBe('3');
+    expect(typeof calendarDom.stepFromTarget).toBe('function');
   });
 });

@@ -208,5 +208,6 @@ describe('Galaxy WebGL Renderer', () => {
     expect(harness.uniforms.get('uSurfaceColor')).toEqual([0.5, 0.5, 0.5]);
     renderer.destroy();
     expect(harness.getStats().lostContextCount).toBe(0);
+    expect(typeof galaxyWebgl.createGalaxyRenderer).toBe('function');
   });
 });

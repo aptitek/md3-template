@@ -160,5 +160,6 @@ describe('Accordeon Shaders, Geometry & Theme Palette Math', () => {
     expect(ACCORDEON_SHADERS.fragment).toContain(
       'float bezelHighlight = spec * vBezel * 0.22;'
     );
+    expect(ACCORDEON_SHADERS.vertex).toContain('precision highp float;');
   });
 });

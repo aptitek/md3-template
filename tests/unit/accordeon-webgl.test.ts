@@ -187,5 +187,6 @@ describe('Accordeon WebGL Renderer', () => {
     expect(harness.getStats().enabledAttribs).toEqual([0]);
     renderer.destroy();
     expect(harness.getStats().lostContextCount).toBe(0);
+    expect(typeof createAccordeonMeshRenderer).toBe('function');
   });
 });

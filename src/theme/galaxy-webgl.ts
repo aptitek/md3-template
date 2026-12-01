@@ -8,6 +8,13 @@ import {
   type GalaxyPalette,
   type GalaxyVec3,
 } from './galaxy-shaders';
+import {
+  webglProgram,
+  type RgbVec3,
+  type WebGlShaderContext,
+} from './webgl-program';
+
+export { webglProgram, type RgbVec3, type WebGlShaderContext };
 
 export interface GalaxyPointerState {
   readonly x: number;
@@ -48,40 +55,12 @@ interface GalaxyFrameModel {
 
 const QUAD_VERTS = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
 
-function buildShader(
-  gl: GalaxyGlContext,
-  kind: number,
-  source: string
-): WebGLShader | null {
-  const sh = gl.createShader(kind);
-  if (!sh) return null;
-  gl.shaderSource(sh, source);
-  gl.compileShader(sh);
-  return gl.getShaderParameter(sh, gl.COMPILE_STATUS)
-    ? sh
-    : (gl.deleteShader(sh), null);
-}
-
-function linkShaders(
-  gl: GalaxyGlContext,
-  vs: WebGLShader,
-  fs: WebGLShader
-): WebGLProgram | null {
-  const prog = gl.createProgram();
-  if (!prog) return null;
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  return gl.getProgramParameter(prog, gl.LINK_STATUS)
-    ? prog
-    : (gl.deleteProgram(prog), null);
-}
-
-function buildProgram(gl: GalaxyGlContext): WebGLProgram | null {
-  const vs = buildShader(gl, gl.VERTEX_SHADER, GALAXY_SHADERS.vertex);
-  const fs = buildShader(gl, gl.FRAGMENT_SHADER, GALAXY_SHADERS.fragment);
-  return vs && fs ? linkShaders(gl, vs, fs) : null;
-}
+const buildProgram = (gl: GalaxyGlContext): WebGLProgram | null =>
+  webglProgram.createProgram(
+    gl,
+    GALAXY_SHADERS.vertex,
+    GALAXY_SHADERS.fragment
+  );
 
 const openGlContext = (c: GalaxyCanvasHost): GalaxyGlContext | null =>
   c.getContext

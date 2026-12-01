@@ -138,5 +138,6 @@ describe('switch-shadow domain module', () => {
     });
     noQueryListeners[0]?.();
     expect(noQueryListeners).toHaveLength(1);
+    expect(typeof switchShadow.attachSwitchSlots).toBe('function');
   });
 });

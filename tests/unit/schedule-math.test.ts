@@ -133,5 +133,6 @@ describe('schedule-math pure layout and navigation', () => {
     keyFn(ev(' '));
     expect(hits).toBe(2);
     expect(prevented).toBe(2);
+    expect(scheduleMath.formatTime(90)).toBe('01:30');
   });
 });

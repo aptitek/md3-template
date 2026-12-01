@@ -188,5 +188,8 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
     defaultEl.props.ref?.(noCeHost.host);
     expect(noCeBase.isUpgraded()).toBe(true);
     expect(noCeBase.getInsertCount()).toBe(1);
+    expect(noCeBase.getInsertedHtml()).not.toContain(
+      '--m3e-filled-button-container'
+    );
   });
 });

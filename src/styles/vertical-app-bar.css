@@ -21,6 +21,28 @@
     var(--spacing-sm) + var(--spacing-xs)
   );
   --vertical-app-bar-bottom-gap: calc(var(--spacing-sm) + var(--spacing-xs));
+  --m3e-app-bar-container-color: var(--theme-surface);
+  --m3e-app-bar-container-color-on-scroll: var(
+    --theme-surface-container-lowest
+  );
+  --m3e-nav-bar-container-color: transparent;
+  --m3e-nav-item-active-container-color: var(--theme-primary);
+  --m3e-nav-item-active-icon-color: var(--theme-on-primary);
+  --m3e-nav-item-active-label-text-color: var(--theme-on-surface);
+  --m3e-nav-item-active-hover-state-layer-color: var(--theme-on-primary);
+  --m3e-nav-item-active-focus-state-layer-color: var(--theme-on-primary);
+  --m3e-nav-item-active-pressed-state-layer-color: var(--theme-on-primary);
+  --m3e-nav-item-inactive-icon-color: var(--theme-on-surface-variant);
+  --m3e-nav-item-inactive-label-text-color: var(--theme-on-surface-variant);
+  --m3e-nav-item-inactive-hover-state-layer-color: var(--theme-on-surface);
+  --m3e-nav-item-inactive-focus-state-layer-color: var(--theme-on-surface);
+  --m3e-nav-item-inactive-pressed-state-layer-color: var(--theme-on-surface);
+  --m3e-icon-button-standard-unselected-icon-color: var(
+    --theme-on-surface-variant
+  );
+  --m3e-icon-button-standard-hover-state-layer-color: var(--theme-on-surface);
+  --m3e-badge-container-color: var(--theme-error);
+  --m3e-badge-color: var(--theme-on-error);
   transition:
     inline-size var(--motion-normal) var(--motion-ease),
     background-color var(--motion-fast) var(--motion-ease),

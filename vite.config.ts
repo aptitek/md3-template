@@ -24,6 +24,7 @@ export default defineConfig({
     },
   },
   build: {
+    target: 'esnext',
     lib: {
       entry: path.resolve(dirname, 'src/index.ts'),
       name: 'Reapt',

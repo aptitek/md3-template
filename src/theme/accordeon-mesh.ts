@@ -9,6 +9,13 @@ import {
   createAccordeonMeshRenderer,
   type MeshRendererInstance,
 } from './accordeon-webgl';
+import { domUtils } from './dom-utils';
+
+export {
+  createAccordeonMeshRenderer,
+  isMeshWebGLSupported,
+  resolveMeshThemePalette,
+};
 
 export type AccordeonMode = 'css' | 'mesh';
 const MESH_FOLD_DURATION_MS = 500;
@@ -45,18 +52,8 @@ export function stepMeshProgress(
   return { next: { ...anim, current }, done: elapsed >= 1 };
 }
 
-function scheduleMeshFrame(cb: (now: number) => void): number {
-  const raf = globalThis.requestAnimationFrame;
-  return typeof raf === 'function'
-    ? raf(cb)
-    : Number(setTimeout(() => cb(nowTime()), 16));
-}
-
-function cancelMeshFrame(id: number): void {
-  const caf = globalThis.cancelAnimationFrame;
-  if (typeof caf === 'function') return caf(id);
-  clearTimeout(id);
-}
+const scheduleMeshFrame = domUtils.requestTick;
+const cancelMeshFrame = domUtils.cancelTick;
 
 const canRenderMesh = (forceFallback?: boolean): boolean =>
   !forceFallback && isMeshWebGLSupported();
@@ -67,27 +64,10 @@ export const resolveEffectiveAccordeonMode = (opts: {
 }): AccordeonMode =>
   opts.mode === 'mesh' && canRenderMesh(opts.forceFallback) ? 'mesh' : 'css';
 
-const asDomElement = (t: unknown): Element | null =>
-  typeof globalThis.Element !== 'undefined' && t instanceof globalThis.Element
-    ? t
-    : null;
-
-const getDocElement = (): Element | null =>
-  typeof globalThis.document !== 'undefined'
-    ? globalThis.document.documentElement
-    : null;
-
-const resolveStyleTarget = (canvas: MeshCanvasHost): Element | null =>
-  asDomElement(canvas) ?? getDocElement();
-
-function readCanvasThemePalette(canvas: MeshCanvasHost): MeshThemePalette {
-  const el = resolveStyleTarget(canvas);
-  if (!el || typeof globalThis.getComputedStyle !== 'function') {
-    return DEFAULT_MESH_PALETTE;
-  }
-  const style = globalThis.getComputedStyle(el);
-  return resolveMeshThemePalette((name) => style.getPropertyValue(name));
-}
+const readCanvasThemePalette = (canvas: MeshCanvasHost): MeshThemePalette => {
+  const readVar = domUtils.readCssVars(canvas);
+  return readVar ? resolveMeshThemePalette(readVar) : DEFAULT_MESH_PALETTE;
+};
 
 const readAttr = (c: MeshCanvasHost, a: string): string | null =>
   c.getAttribute ? c.getAttribute(a) : null;
@@ -97,47 +77,25 @@ function parseAttrNumber(c: MeshCanvasHost, attr: string, fb: number): number {
   return Number.isFinite(parsed) ? parsed : fb;
 }
 
-const resolveResizeEl = (c: MeshCanvasHost): Element | null =>
-  c.parentElement ?? asDomElement(c);
-
-function observeMeshResize(
+const observeMeshResize = (
   canvas: MeshCanvasHost,
   renderer: MeshRendererInstance
-): () => void {
-  const target = resolveResizeEl(canvas);
-  const Obs = globalThis.ResizeObserver;
-  if (!target || typeof Obs !== 'function') return () => undefined;
-  const ro = new Obs((entries) =>
-    entries.forEach(
-      (e) => (
-        renderer.resize(e.contentRect.width, e.contentRect.height),
-        renderer.render()
-      )
-    )
+): (() => void) =>
+  domUtils.watchResize(
+    canvas.parentElement ?? domUtils.asElement(canvas),
+    (w, h) => (renderer.resize(w, h), renderer.render())
   );
-  ro.observe(target);
-  return () => ro.disconnect();
-}
 
-function observeThemeChanges(
+const observeThemeChanges = (
   canvas: MeshCanvasHost,
   renderer: MeshRendererInstance
-): () => void {
-  const docEl = getDocElement();
-  const Obs = globalThis.MutationObserver;
-  if (!docEl || typeof Obs !== 'function') return () => undefined;
-  const mo = new Obs(
+): (() => void) =>
+  domUtils.watchTheme(
     () => (
       renderer.setPalette(readCanvasThemePalette(canvas)),
       renderer.render()
     )
   );
-  mo.observe(docEl, {
-    attributes: true,
-    attributeFilter: ['data-theme', 'data-color-mode', 'style'],
-  });
-  return () => mo.disconnect();
-}
 
 type AnimCtx = {
   readonly renderer: MeshRendererInstance;

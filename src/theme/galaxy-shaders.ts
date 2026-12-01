@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { solarizedPalette } from '../tokens/md3';
 import type { MeshCanvasHost } from './accordeon-shaders';
+import { webglProgram, type RgbVec3 } from './webgl-program';
 
 export type GalaxyGlContext = WebGLRenderingContext;
-export type GalaxyVec3 = readonly [number, number, number];
+export type GalaxyVec3 = RgbVec3;
 export type GalaxyCanvasHost = Omit<MeshCanvasHost, 'getAttribute'>;
 export type GalaxyForceMode = 'repel' | 'attract';
 
@@ -69,16 +70,7 @@ export interface GalaxyPalette {
   readonly starWhite: GalaxyVec3;
 }
 
-const parseByte = (hex: string, idx: number): number =>
-  Math.round((Number.parseInt(hex.slice(idx, idx + 2), 16) / 255) * 1000) /
-  1000;
-const parseUncheckedHex = (hex: string): GalaxyVec3 => [
-  parseByte(hex, 1),
-  parseByte(hex, 3),
-  parseByte(hex, 5),
-];
-const hexToVec3 = (raw: string): GalaxyVec3 | null =>
-  /^#[0-9a-fA-F]{6}$/.test(raw.trim()) ? parseUncheckedHex(raw.trim()) : null;
+const { parseHexRgb: parseUncheckedHex, resolveColorVar } = webglProgram;
 
 export const DEFAULT_GALAXY_PALETTE: GalaxyPalette = {
   bg: parseUncheckedHex(solarizedPalette.base03),
@@ -89,11 +81,7 @@ export const DEFAULT_GALAXY_PALETTE: GalaxyPalette = {
   starWhite: parseUncheckedHex(solarizedPalette.base3),
 } as const;
 
-const pickToken = (
-  readVar: ((k: string) => string) | undefined,
-  token: string,
-  fb: GalaxyVec3
-): GalaxyVec3 => (readVar ? (hexToVec3(readVar(token)) ?? fb) : fb);
+const pickToken = resolveColorVar;
 
 const resolveGalaxyPalette = (
   readVar?: (token: string) => string
@@ -160,9 +148,7 @@ function resolveGalaxyConfig(p: GalaxyProps): GalaxyConfig {
   };
 }
 
-const isGalaxyWebGLSupported = (): boolean =>
-  typeof globalThis.window !== 'undefined' &&
-  Boolean(globalThis.window.WebGLRenderingContext);
+const isGalaxyWebGLSupported = webglProgram.isWebGLSupported;
 
 const getDeviceScale = (): number =>
   typeof globalThis.window === 'undefined'

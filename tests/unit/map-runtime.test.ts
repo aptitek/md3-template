@@ -206,5 +206,6 @@ describe('map-runtime camera and fold orchestration', () => {
       'zoom-in'
     );
     expect(log).toHaveLength(4);
+    expect(typeof mapRuntime.runAction).toBe('function');
   });
 });

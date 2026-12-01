@@ -271,5 +271,6 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     galaxyRuntime.getInstance(canvas)?.renderFrame(500);
     cleanup?.();
     expect(harness.getStats().lostContextCount).toBe(1);
+    expect(typeof galaxyRuntime.mountCanvas).toBe('function');
   });
 });

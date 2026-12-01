@@ -228,5 +228,6 @@ describe('digital-clock-dom live controller', () => {
       currentTarget: null,
     });
     expect(toggled).toHaveLength(1);
+    expect(typeof digitalClockDom.makeMeridiemToggle).toBe('function');
   });
 });

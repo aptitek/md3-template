@@ -1,4 +1,5 @@
 import { analogClockMath, type AnalogClockProps } from './analog-clock-math';
+import { domUtils } from './dom-utils';
 
 type ClockEndpoint = NonNullable<AnalogClockProps['activeEndpoint']>;
 import {
@@ -43,16 +44,12 @@ const NAV_KEYS: Readonly<Record<string, DigitalClockSegment>> = {
 
 const queryNode = (p: DigitalNode | DigitalHost, sel: string) =>
   p.querySelector ? p.querySelector(sel) : null;
-const hasClosest = (t: EventTarget | null | undefined): boolean =>
-  Boolean(t && typeof t === 'object' && 'closest' in t);
-
-function findHost(target: EventTarget | null | undefined): DigitalHost | null {
-  if (!hasClosest(target)) return null;
-  const closest = Reflect.get(Object(target), 'closest');
-  return typeof closest === 'function'
-    ? closest.call(target, '.digital_clock')
-    : null;
-}
+const findHost = (
+  target: EventTarget | null | undefined
+): DigitalHost | null => {
+  const hit = domUtils.closest(target, '.digital_clock');
+  return hit && typeof hit === 'object' ? Object(hit) : null;
+};
 
 const nextFlipToken = (card: DigitalNode): string =>
   (card.getAttribute ? card.getAttribute('data-flip') : null) === 'a'

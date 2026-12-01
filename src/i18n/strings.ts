@@ -1,55 +1,9 @@
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
-import {
-  DEFAULT_LOCALE,
-  resolveLocale,
-  SUPPORTED_LOCALES,
-  type Locale,
-} from './locales';
+import { DEFAULT_LOCALE, resolveLocale, SUPPORTED_LOCALES } from './locales';
 
-export type A11yDictionary = Readonly<
-  Record<
-    | 'appMain'
-    | 'appTitle'
-    | 'appDescription'
-    | 'errorTitle'
-    | 'errorBoundaryLabel'
-    | 'notFoundTitle'
-    | 'notFoundDetails'
-    | 'unexpectedErrorDetails'
-    | 'switchLabel'
-    | 'accordeonLabel'
-    | 'holdButtonLabel'
-    | 'mapPinLabel'
-    | 'verticalAppBarLabel'
-    | 'verticalAppBarNavLabel'
-    | 'galaxyLabel'
-    | 'flipCardLabel'
-    | 'animationDecoratorLabel'
-    | 'analogClockLabel'
-    | 'digitalClockLabel'
-    | 'digitalClockIncrement'
-    | 'digitalClockDecrement'
-    | 'digitalClockHours'
-    | 'digitalClockMinutes'
-    | 'calendarLabel'
-    | 'calendarPrev'
-    | 'calendarNext'
-    | 'calendarTearOff'
-    | 'mapLabel'
-    | 'mapZoomIn'
-    | 'mapZoomOut'
-    | 'mapReset'
-    | 'mapToggleFold'
-    | 'scheduleLabel'
-    | 'scheduleToday'
-    | 'scheduleEmpty',
-    string
-  >
->;
-
-export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
+export const A11Y_STRINGS = {
   en: {
     appMain: 'Main application content',
     appTitle: 'Reapt Component Library',
@@ -86,6 +40,9 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     scheduleLabel: 'Interactive schedule calendar',
     scheduleToday: 'Today',
     scheduleEmpty: 'No scheduled events',
+    timelineLabel: 'Interactive timeline',
+    timelinePrev: 'Previous timeline entry',
+    timelineNext: 'Next timeline entry',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -124,10 +81,14 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     scheduleLabel: 'Calendrier de planification interactif',
     scheduleToday: 'Aujourd’hui',
     scheduleEmpty: 'Aucun événement planifié',
+    timelineLabel: 'Frise chronologique interactive',
+    timelinePrev: 'Entrée chronologique précédente',
+    timelineNext: 'Entrée chronologique suivante',
   },
 } as const;
 
-export type A11yStringKey = keyof A11yDictionary;
+export type A11yStringKey = keyof typeof A11Y_STRINGS.en;
+export type A11yDictionary = Readonly<Record<A11yStringKey, string>>;
 
 export const i18n: I18nInstance = i18next.createInstance();
 

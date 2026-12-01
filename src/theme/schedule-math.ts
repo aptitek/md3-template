@@ -1,4 +1,5 @@
 import { calendarMath } from './calendar-math';
+import { domUtils } from './dom-utils';
 
 type ScheduleView = 'day' | 'week' | 'month' | 'agenda';
 type ScheduleEventTone =
@@ -66,8 +67,7 @@ const VIEW_LABELS: Readonly<
 const resolveLang = (locale?: string): 'en' | 'fr' =>
   locale?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
 
-const pad2 = (n: number): string =>
-  String(Math.max(0, Math.floor(n))).padStart(2, '0');
+const pad2 = domUtils.pad2;
 const formatTime = (mins: number): string =>
   `${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`;
 

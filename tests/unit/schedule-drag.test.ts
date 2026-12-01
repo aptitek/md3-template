@@ -93,7 +93,8 @@ describe('schedule-drag move and resize controller', () => {
     expect(clickSpy).toHaveBeenCalledTimes(0);
     scheduleDrag.fireIfNotDragged(card, clickSpy);
     expect(clickSpy).toHaveBeenCalledTimes(1);
-    expect(scheduleDrag.consumeDragged(null)).toBe(false);
+    scheduleDrag.fireIfNotDragged(null, clickSpy);
+    expect(clickSpy).toHaveBeenCalledTimes(2);
 
     // Drag with no onChange callback
     scheduleDrag.startDrag(ptr(150, 120), EVENT, { bounds: BOUNDS });

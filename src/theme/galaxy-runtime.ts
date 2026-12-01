@@ -1,7 +1,14 @@
 import { galaxyShaders, type GalaxyCanvasHost } from './galaxy-shaders';
 import type { GalaxyConfig, GalaxyPalette } from './galaxy-shaders';
-import { galaxyWebgl, type GalaxyPointerState } from './galaxy-webgl';
+import {
+  galaxyWebgl,
+  webglProgram,
+  type GalaxyPointerState,
+} from './galaxy-webgl';
 import type { GalaxyRenderer } from './galaxy-webgl';
+import { domUtils } from './dom-utils';
+
+export { galaxyShaders, galaxyWebgl, webglProgram };
 
 export type GalaxyRect = Readonly<
   Record<'left' | 'top' | 'width' | 'height', number>
@@ -53,68 +60,23 @@ const stepGalaxyPointer = (
   active: lerp(cur.active, target.active, alpha),
 });
 
-const getDocRoot = (): Element | null =>
-  typeof globalThis.document === 'undefined'
-    ? null
-    : globalThis.document.documentElement;
+const sampleThemePalette = (canvas: GalaxyCanvasHost): GalaxyPalette => {
+  const readVar = domUtils.readCssVars(canvas);
+  return readVar
+    ? galaxyShaders.resolveGalaxyPalette(readVar)
+    : galaxyShaders.DEFAULT_GALAXY_PALETTE;
+};
 
-const asElement = (n: unknown): Element | null =>
-  typeof globalThis.Element !== 'undefined' && n instanceof globalThis.Element
-    ? n
-    : null;
+const { requestTick, cancelTick, watchTheme } = domUtils;
 
-const styleTarget = (c: GalaxyCanvasHost): Element | null =>
-  asElement(c) ?? getDocRoot();
-
-function sampleThemePalette(canvas: GalaxyCanvasHost): GalaxyPalette {
-  const el = styleTarget(canvas);
-  if (!el || typeof globalThis.getComputedStyle !== 'function') {
-    return galaxyShaders.DEFAULT_GALAXY_PALETTE;
-  }
-  const cs = globalThis.getComputedStyle(el);
-  return galaxyShaders.resolveGalaxyPalette((k) => cs.getPropertyValue(k));
-}
-
-const requestTick = (cb: (ms: number) => void): number =>
-  typeof globalThis.requestAnimationFrame === 'function'
-    ? globalThis.requestAnimationFrame(cb)
-    : Number(setTimeout(() => cb(readClockMs()), 16));
-
-function cancelTick(id: number): void {
-  if (typeof globalThis.cancelAnimationFrame === 'function') {
-    return globalThis.cancelAnimationFrame(id);
-  }
-  clearTimeout(id);
-}
-
-const resolveResizeEl = (c: GalaxyCanvasHost): Element | null =>
-  c.parentElement ?? asElement(c);
-
-function watchResize(
+const watchResize = (
   canvas: GalaxyCanvasHost,
   onResize: (w: number, h: number) => void
-): () => void {
-  const host = resolveResizeEl(canvas);
-  const Ro = globalThis.ResizeObserver;
-  if (!host || typeof Ro !== 'function') return () => undefined;
-  const obs = new Ro((list) =>
-    list.forEach((e) => onResize(e.contentRect.width, e.contentRect.height))
+): (() => void) =>
+  domUtils.watchResize(
+    canvas.parentElement ?? domUtils.asElement(canvas),
+    onResize
   );
-  obs.observe(host);
-  return () => obs.disconnect();
-}
-
-function watchTheme(onTheme: () => void): () => void {
-  const docRoot = getDocRoot();
-  const Mo = globalThis.MutationObserver;
-  if (!docRoot || typeof Mo !== 'function') return () => undefined;
-  const obs = new Mo(() => onTheme());
-  obs.observe(docRoot, {
-    attributes: true,
-    attributeFilter: ['data-theme', 'data-color-mode', 'style'],
-  });
-  return () => obs.disconnect();
-}
 
 function stopRaf(raf: Map<'id', number>): void {
   const curId = raf.get('id');

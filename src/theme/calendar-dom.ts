@@ -1,4 +1,7 @@
 import { calendarMath, type CalendarProps } from './calendar-math';
+import { domUtils } from './dom-utils';
+
+export type { CalendarProps };
 
 type CalendarDate = NonNullable<CalendarProps['value']>;
 type CalendarResolved = ReturnType<typeof calendarMath.resolveState>;
@@ -43,15 +46,10 @@ const setText = (root: CalHost, sel: string, text: string): void => {
   q(root, sel)?.replaceChildren(text);
 };
 
-const isObj = (v: unknown): boolean => Boolean(v && typeof v === 'object');
-
-function findHost(target: EventTarget | null | undefined): CalHost | null {
-  if (!isObj(target)) return null;
-  const closest = Reflect.get(Object(target), 'closest');
-  return typeof closest === 'function'
-    ? closest.call(target, '.calendar')
-    : null;
-}
+const findHost = (target: EventTarget | null | undefined): CalHost | null => {
+  const hit = domUtils.closest(target, '.calendar');
+  return hit && typeof hit === 'object' ? Object(hit) : null;
+};
 
 const getTearAttr = (ghost: CalNode): string =>
   ghost.getAttribute ? (ghost.getAttribute('data-tear') ?? '') : '';
@@ -204,19 +202,16 @@ function stepFromTarget(
   applyDate(live, nextDate, ctx.onChange);
 }
 
-const queryChildCell = (target: unknown): CalNode | null => {
-  const qs = Reflect.get(Object(target), 'querySelector');
-  return typeof qs === 'function' ? qs.call(target, '[data-cal-cell]') : null;
-};
-const readAttrDate = (node: CalNode | null): string | null =>
-  node?.getAttribute ? node.getAttribute('data-date') : null;
-
 function readLiveCellKey(
   target: EventTarget | null | undefined,
   fallback: string
 ): string {
-  if (!isObj(target)) return fallback;
-  return readAttrDate(queryChildCell(target)) ?? fallback;
+  const date = domUtils.call(
+    domUtils.call(target, 'querySelector', '[data-cal-cell]'),
+    'getAttribute',
+    'data-date'
+  );
+  return typeof date === 'string' ? date : fallback;
 }
 
 function selectDateKey(

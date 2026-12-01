@@ -6,6 +6,7 @@ import type {
 } from 'maplibre-gl';
 import { mapState } from './map-state';
 import { mapStyle } from './map-style';
+import { domUtils } from './dom-utils';
 
 export { mapState, mapStyle };
 
@@ -201,14 +202,12 @@ function mountHost(
   registerEntry(host, createEntry(host, state, opts));
 }
 
-const isObj = (v: unknown): boolean => Boolean(v && typeof v === 'object');
-function closestRoot(
+const closestRoot = (
   target: EventTarget | null | undefined
-): MapDomNode | null {
-  if (!isObj(target)) return null;
-  const fn = Reflect.get(Object(target), 'closest');
-  return typeof fn === 'function' ? fn.call(target, '.map_root') : null;
-}
+): MapDomNode | null => {
+  const hit = domUtils.closest(target, '.map_root');
+  return hit && typeof hit === 'object' ? Object(hit) : null;
+};
 
 const findEntry = (target: EventTarget | null | undefined): MapEntry | null => {
   const root = closestRoot(target);

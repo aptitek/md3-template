@@ -8,6 +8,15 @@ import {
   type MeshGlContext,
   type MeshThemePalette,
 } from './accordeon-shaders';
+import { webglProgram } from './webgl-program';
+
+export {
+  ACCORDEON_SHADERS,
+  computeMeshMatrices,
+  createAccordeonPlaneGeometry,
+  DEFAULT_MESH_PALETTE,
+  measureMeshCanvas,
+};
 
 export type MeshRendererOptions = {
   readonly canvas: MeshCanvasHost;
@@ -58,36 +67,12 @@ type RenderState = Readonly<
 const numOr = (v: number | undefined, d: number): number => v ?? d;
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 
-const compileGlShader = (gl: MeshGlContext, type: number, src: string) => {
-  const s = gl.createShader(type);
-  if (!s) return null;
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  return gl.getShaderParameter(s, gl.COMPILE_STATUS)
-    ? s
-    : (gl.deleteShader(s), null);
-};
-
-const linkGlProgram = (gl: MeshGlContext, vs: WebGLShader, fs: WebGLShader) => {
-  const p = gl.createProgram();
-  if (!p) return null;
-  gl.attachShader(p, vs);
-  gl.attachShader(p, fs);
-  gl.linkProgram(p);
-  return gl.getProgramParameter(p, gl.LINK_STATUS)
-    ? p
-    : (gl.deleteProgram(p), null);
-};
-
-function createGlProgram(gl: MeshGlContext): WebGLProgram | null {
-  const vs = compileGlShader(gl, gl.VERTEX_SHADER, ACCORDEON_SHADERS.vertex);
-  const fs = compileGlShader(
+const createGlProgram = (gl: MeshGlContext): WebGLProgram | null =>
+  webglProgram.createProgram(
     gl,
-    gl.FRAGMENT_SHADER,
+    ACCORDEON_SHADERS.vertex,
     ACCORDEON_SHADERS.fragment
   );
-  return vs && fs ? linkGlProgram(gl, vs, fs) : null;
-}
 
 function uploadBuffer(
   gl: MeshGlContext,

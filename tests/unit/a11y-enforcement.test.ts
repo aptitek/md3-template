@@ -261,5 +261,8 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(i18n.isInitialized).toBe(true);
     const fallback = resolveA11yString('unknown', 'appMain');
     expect(fallback).toBe(A11Y_STRINGS.en.appMain);
+    expect(resolveA11yString('fr', 'timelineLabel')).toBe(
+      A11Y_STRINGS.fr.timelineLabel
+    );
   });
 });

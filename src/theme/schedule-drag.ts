@@ -1,4 +1,11 @@
-import { scheduleMath, type ScheduleEvent } from './schedule-math';
+import {
+  scheduleMath,
+  type ScheduleCalendarProps,
+  type ScheduleEvent,
+} from './schedule-math';
+import { domUtils } from './dom-utils';
+
+export type { ScheduleCalendarProps };
 
 type DragMode = 'move' | 'resize-start' | 'resize-end';
 type Bounds = { readonly startHour: number; readonly endHour: number };
@@ -78,20 +85,12 @@ const clampRange = (s: Session, delta: number) => {
   return { sMin, eMin: sMin + dur };
 };
 
-const getFn = (v: unknown, k: string): unknown =>
-  typeof v === 'object' && v !== null ? Reflect.get(v, k) : null;
-
-const readEdgeAttr = (el: unknown): string | null => {
-  const fn = getFn(el, 'getAttribute');
-  return typeof fn === 'function' ? String(fn.call(el, 'data-edge')) : null;
-};
-
-const closestEdge = (target: unknown): string | null => {
-  const fn = getFn(target, 'closest');
-  return typeof fn === 'function'
-    ? readEdgeAttr(fn.call(target, '[data-edge]'))
-    : null;
-};
+const closestEdge = (target: unknown): unknown =>
+  domUtils.call(
+    domUtils.call(target, 'closest', '[data-edge]'),
+    'getAttribute',
+    'data-edge'
+  );
 
 const resolveMode = (target: unknown): DragMode => {
   const edge = closestEdge(target);
@@ -245,12 +244,11 @@ const fireIfNotDragged = (card: CardHost | null, fn?: () => void): void => {
   if (!consumeDragged(card)) fn?.();
 };
 
+export { scheduleMath, type ScheduleEvent };
 export const scheduleDrag = {
-  SNAP,
   snapDelta,
   startDrag,
   moveDrag,
   endDrag,
-  consumeDragged,
   fireIfNotDragged,
 };
