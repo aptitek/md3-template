@@ -10,6 +10,9 @@ import {
   Accordeon,
   ACCORDEON_SHADERS,
   accordeonSpatial,
+  AnalogClock,
+  analogClockMath,
+  analogClockRuntime,
   ANIMATION_PRESETS,
   AnimationDecorator,
   animationDecorator,
@@ -26,6 +29,8 @@ import {
   DEFAULT_THEME,
   DEFAULT_THEME_MODE,
   defineTheme,
+  DigitalClock,
+  digitalClockState,
   easeOutCubic,
   ErrorBoundaryView,
   FlipCard,
@@ -81,6 +86,11 @@ import {
 describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
   it('re-exports all components, error boundaries, i18n helpers, theme engine, and MD3 tokens from src/index.ts', () => {
     expect(typeof Accordeon).toBe('function');
+    expect(typeof AnalogClock).toBe('function');
+    expect(typeof DigitalClock).toBe('function');
+    expect(typeof digitalClockState.resolveState).toBe('function');
+    expect(typeof analogClockMath.buildCookiePath).toBe('function');
+    expect(typeof analogClockRuntime.renderClockSvg).toBe('function');
     expect(typeof AnimationDecorator).toBe('function');
     expect(typeof animationDecorator.resolveMarkup).toBe('function');
     expect(ANIMATION_PRESETS['celestial-sky']).toContain('<svg');

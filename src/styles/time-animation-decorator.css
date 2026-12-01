@@ -21,7 +21,9 @@
 }
 
 .anim_dial_ampm,
-.anim_dial_24h {
+.anim_dial_24h,
+.anim_ampm_am,
+.anim_ampm_pm {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -221,8 +223,102 @@
   84%,
   100% {
     opacity: 0;
-    transform: rotate(0deg) scale(0.6);
+    transform: rotate(0deg) scale(0.58);
   }
+}
+
+.anim_ampm_am {
+  stroke: var(--theme-tertiary);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.anim_ampm_horizon {
+  stroke: color-mix(in srgb, var(--theme-tertiary) 55%, transparent);
+  stroke-width: 1.5;
+}
+
+.anim_ampm_pm {
+  stroke: var(--theme-info);
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.anim_ampm_star {
+  fill: var(--theme-info);
+  stroke: none;
+}
+
+.anim_decorator[data-active='true'] .anim_ampm_am,
+.anim_decorator[data-engaged='true'] .anim_ampm_am {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.anim_decorator[data-active='true'] .anim_ampm_pm,
+.anim_decorator[data-engaged='true'] .anim_ampm_pm {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.anim_decorator[data-preset='ampm-orb'] {
+  overflow: visible;
+}
+
+.anim_ampm_puck {
+  fill: var(--theme-surface-container-lowest);
+  stroke: var(--theme-tertiary);
+  stroke-width: 1.8;
+  transition: stroke var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_ampm_puck,
+.anim_decorator[data-engaged='true'] .anim_ampm_puck {
+  stroke: var(--theme-info);
+}
+
+.anim_ampm_sun,
+.anim_ampm_moon {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transition:
+    opacity var(--anim-duration) var(--anim-ease),
+    transform calc(var(--anim-duration) * 1.4) cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.anim_ampm_sun {
+  stroke: var(--theme-tertiary);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.anim_ampm_sun_core {
+  fill: var(--theme-tertiary);
+  stroke: none;
+}
+
+.anim_ampm_moon {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.55);
+}
+
+.anim_ampm_crescent,
+.anim_ampm_moon_star {
+  fill: var(--theme-info);
+}
+
+.anim_decorator[data-active='true'] .anim_ampm_sun,
+.anim_decorator[data-engaged='true'] .anim_ampm_sun {
+  opacity: 0;
+  transform: rotate(75deg) scale(0.5);
+}
+
+.anim_decorator[data-active='true'] .anim_ampm_moon,
+.anim_decorator[data-engaged='true'] .anim_ampm_moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -232,7 +328,12 @@
   .anim_clock_puck,
   .anim_clock_12,
   .anim_clock_24,
-  .anim_clock_hands {
+  .anim_clock_hands,
+  .anim_ampm_am,
+  .anim_ampm_pm,
+  .anim_ampm_puck,
+  .anim_ampm_sun,
+  .anim_ampm_moon {
     animation: none;
     transition: none;
   }

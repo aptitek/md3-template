@@ -1,6 +1,9 @@
 @import './tokens/theme-tokens.css';
 @import './styles/theme.css';
 @import './styles/accordeon.css';
+@import './styles/analog-clock.css';
+@import './styles/digital-clock.css';
+@import './styles/calendar.css';
 @import './styles/animation-decorator.css';
 @import './styles/commute-animation-decorator.css';
 @import './styles/language-animation-decorator.css';

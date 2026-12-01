@@ -1,0 +1,181 @@
+.digital_clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--theme-on-surface);
+}
+
+.digital_clock_step_btn {
+  --m3e-button-container-shape: var(--radius-full);
+  --m3e-icon-size: 20px;
+}
+
+.digital_clock_display {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  background-color: var(--theme-surface-container-high);
+  border: var(--border-hairline) solid var(--theme-outline-variant);
+  outline: none;
+}
+
+.digital_clock_display:focus-visible {
+  box-shadow: 0 0 0 2px var(--theme-primary);
+}
+
+.digital_clock_group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.digital_clock_flap_trigger {
+  --m3e-button-container-height: auto;
+  --m3e-button-leading-space: 0px;
+  --m3e-button-trailing-space: 0px;
+  --m3e-button-container-shape: var(--radius-md);
+  --m3e-button-label-text-color: var(--theme-on-surface);
+  display: inline-flex;
+  min-inline-size: 0;
+}
+
+.digital_clock_segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  background-color: transparent;
+  perspective: 460px;
+  transition:
+    border-color 260ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.digital_clock_segment[data-selected='true'] {
+  border-color: var(--theme-primary);
+  background-color: color-mix(in srgb, var(--theme-primary) 12%, transparent);
+}
+
+.digital_clock_flap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 48px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+    180deg,
+    var(--theme-surface-container-lowest) 0%,
+    var(--theme-surface-container-lowest) 48.5%,
+    var(--theme-surface-container) 51.5%,
+    var(--theme-surface-container) 100%
+  );
+  border: var(--border-hairline) solid var(--theme-outline-variant);
+  box-shadow:
+    inset 0 1px 0
+      color-mix(in srgb, var(--theme-surface-bright) 55%, transparent),
+    0 2px 5px color-mix(in srgb, var(--theme-shadow) 20%, transparent);
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+
+.digital_clock_flap::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 1.5px;
+  background-color: color-mix(in srgb, var(--theme-shadow) 36%, transparent);
+  pointer-events: none;
+}
+
+.digital_clock_flap[data-flip='a'] {
+  animation: digital-flap-flip-a 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.digital_clock_flap[data-flip='b'] {
+  animation: digital-flap-flip-b 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.digital_clock_flap_value {
+  font-family: var(--font-family-mono), monospace;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--theme-on-surface);
+}
+
+.digital_clock_sep {
+  font-family: var(--font-family-mono), monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--theme-primary);
+}
+
+.digital_clock_ampm {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 2px;
+}
+
+.digital_clock_arrow {
+  display: inline-flex;
+  align-items: center;
+  color: var(--theme-on-surface-variant);
+  --m3e-icon-size: 16px;
+}
+
+.digital_clock_duration {
+  padding-inline: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+  border-radius: var(--radius-full);
+  background-color: var(--theme-primary-container);
+  color: var(--theme-on-primary-container);
+  font-family: var(--font-family-mono), monospace;
+  font-size: var(--font-size-min);
+  font-weight: 700;
+}
+
+@keyframes digital-flap-flip-a {
+  0% {
+    transform: rotateX(-86deg) scaleY(0.92);
+    opacity: 0.55;
+  }
+  58% {
+    transform: rotateX(12deg) scaleY(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(0deg) scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes digital-flap-flip-b {
+  0% {
+    transform: rotateX(-85deg) scaleY(0.93);
+    opacity: 0.56;
+  }
+  56% {
+    transform: rotateX(11deg) scaleY(1.015);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(0deg) scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digital_clock_flap,
+  .digital_clock_segment {
+    animation: none;
+    transition: none;
+  }
+}

@@ -26,6 +26,16 @@ export interface A11yDictionary {
   readonly galaxyLabel: string;
   readonly flipCardLabel: string;
   readonly animationDecoratorLabel: string;
+  readonly analogClockLabel: string;
+  readonly digitalClockLabel: string;
+  readonly digitalClockIncrement: string;
+  readonly digitalClockDecrement: string;
+  readonly digitalClockHours: string;
+  readonly digitalClockMinutes: string;
+  readonly calendarLabel: string;
+  readonly calendarPrev: string;
+  readonly calendarNext: string;
+  readonly calendarTearOff: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -47,6 +57,16 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     galaxyLabel: 'Interactive starfield background',
     flipCardLabel: 'Interactive flippable card',
     animationDecoratorLabel: 'Animated vector decoration',
+    analogClockLabel: 'Analog clock time selector',
+    digitalClockLabel: 'Digital flip clock time selector',
+    digitalClockIncrement: 'Increase selected time unit',
+    digitalClockDecrement: 'Decrease selected time unit',
+    digitalClockHours: 'Hours segment',
+    digitalClockMinutes: 'Minutes segment',
+    calendarLabel: 'Tear-off paper calendar',
+    calendarPrev: 'Previous date',
+    calendarNext: 'Next date',
+    calendarTearOff: 'Tear off sheet for next day',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -67,6 +87,16 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     galaxyLabel: 'Arrière-plan céleste étoilé',
     flipCardLabel: 'Carte recto-verso interactive',
     animationDecoratorLabel: 'Décoration vectorielle animée',
+    analogClockLabel: 'Horloge analogique de sélection horaire',
+    digitalClockLabel: 'Horloge numérique à volets basculants',
+    digitalClockIncrement: 'Augmenter l’unité horaire sélectionnée',
+    digitalClockDecrement: 'Diminuer l’unité horaire sélectionnée',
+    digitalClockHours: 'Segment des heures',
+    digitalClockMinutes: 'Segment des minutes',
+    calendarLabel: 'Calendrier éphéméride à feuillets détachables',
+    calendarPrev: 'Date précédente',
+    calendarNext: 'Date suivante',
+    calendarTearOff: 'Détacher le feuillet pour le jour suivant',
   },
 } as const;
 

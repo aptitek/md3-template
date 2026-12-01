@@ -1,4 +1,5 @@
-export type TimeAnimationPresetName = 'time-dial' | 'time-clock';
+export type TimeAnimationPresetName =
+  'time-dial' | 'time-clock' | 'ampm-dial' | 'ampm-orb';
 
 const TIME_DIAL_SVG = [
   '<svg class="anim_svg anim_time_dial" viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
@@ -44,7 +45,43 @@ const TIME_CLOCK_SVG = [
   '</svg>',
 ].join('');
 
+const AMPM_DIAL_SVG = [
+  '<svg class="anim_svg anim_ampm_dial" viewBox="0 0 120 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
+  '<g class="anim_ampm_am">',
+  '<path d="M68 35 L74 20 L80 35 M70.2 30.2 L77.8 30.2" />',
+  '<path d="M87 35 L87 20 L93 29 L99 20 L99 35" />',
+  '<path class="anim_ampm_horizon" d="M66 42 Q84 36 102 42" />',
+  '</g>',
+  '<g class="anim_ampm_pm">',
+  '<path d="M22 35 L22 20 L29 20 C33 20 33 28 29 28 L22 28" />',
+  '<path d="M39 35 L39 20 L45 29 L51 20 L51 35" />',
+  '<circle class="anim_ampm_star" cx="24" cy="11" r="1.4" />',
+  '<circle class="anim_ampm_star" cx="44" cy="10" r="1.1" />',
+  '<circle class="anim_ampm_star" cx="56" cy="15" r="1.3" />',
+  '</g>',
+  '</svg>',
+].join('');
+
+const AMPM_ORB_SVG = [
+  '<svg class="anim_svg anim_ampm_orb" viewBox="0 0 32 32" aria-hidden="true">',
+  '<circle class="anim_ampm_puck" cx="16" cy="16" r="14.2" />',
+  '<g class="anim_ampm_sun">',
+  '<circle class="anim_ampm_sun_core" cx="16" cy="16" r="5.2" />',
+  '<line x1="16" y1="6.4" x2="16" y2="8.8" /><line x1="16" y1="23.2" x2="16" y2="25.6" />',
+  '<line x1="6.4" y1="16" x2="8.8" y2="16" /><line x1="23.2" y1="16" x2="25.6" y2="16" />',
+  '<line x1="9.2" y1="9.2" x2="11" y2="11" /><line x1="21" y1="21" x2="22.8" y2="22.8" />',
+  '<line x1="22.8" y1="9.2" x2="21" y2="11" /><line x1="11" y1="21" x2="9.2" y2="22.8" />',
+  '</g>',
+  '<g class="anim_ampm_moon">',
+  '<path class="anim_ampm_crescent" d="M19.8 9.4 A7.4 7.4 0 1 0 22.6 21.2 A5.8 5.8 0 1 1 19.8 9.4 Z" />',
+  '<circle class="anim_ampm_moon_star" cx="22.4" cy="12" r="1.2" />',
+  '</g>',
+  '</svg>',
+].join('');
+
 export const TIME_ANIMATION_PRESETS: Record<TimeAnimationPresetName, string> = {
   'time-dial': TIME_DIAL_SVG,
   'time-clock': TIME_CLOCK_SVG,
+  'ampm-dial': AMPM_DIAL_SVG,
+  'ampm-orb': AMPM_ORB_SVG,
 } as const;

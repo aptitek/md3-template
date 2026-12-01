@@ -6,6 +6,8 @@ describe('time-animation-presets domain module', () => {
     expect(Object.keys(TIME_ANIMATION_PRESETS)).toEqual([
       'time-dial',
       'time-clock',
+      'ampm-dial',
+      'ampm-orb',
     ]);
     for (const svg of Object.values(TIME_ANIMATION_PRESETS)) {
       expect(svg).toContain('<svg');
@@ -17,5 +19,9 @@ describe('time-animation-presets domain module', () => {
     expect(TIME_ANIMATION_PRESETS['time-clock']).toContain('anim_clock_12');
     expect(TIME_ANIMATION_PRESETS['time-clock']).toContain('anim_clock_24');
     expect(TIME_ANIMATION_PRESETS['time-clock']).toContain('anim_clock_minute');
+    expect(TIME_ANIMATION_PRESETS['ampm-dial']).toContain('anim_ampm_am');
+    expect(TIME_ANIMATION_PRESETS['ampm-dial']).toContain('anim_ampm_pm');
+    expect(TIME_ANIMATION_PRESETS['ampm-orb']).toContain('anim_ampm_sun');
+    expect(TIME_ANIMATION_PRESETS['ampm-orb']).toContain('anim_ampm_moon');
   });
 });

@@ -237,9 +237,39 @@ export const TimeModeSwitch24h: Story = {
   },
 };
 
+export const AmPmSwitchAM: Story = {
+  args: {
+    checked: false,
+    size: 'large',
+    background: <AnimationDecorator preset="ampm-dial" active={false} />,
+    handleContent: <AnimationDecorator preset="ampm-orb" active={false} />,
+  },
+};
+
+export const AmPmSwitchPM: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    background: <AnimationDecorator preset="ampm-dial" active={true} />,
+    handleContent: <AnimationDecorator preset="ampm-orb" active={true} />,
+  },
+};
+
 export const FancySwitchesShowcase: Story = {
   render: () => (
     <Flex className={switchShowcaseRecipe()}>
+      <Switch
+        checked={false}
+        size="large"
+        background={<AnimationDecorator preset="ampm-dial" active={false} />}
+        handleContent={<AnimationDecorator preset="ampm-orb" active={false} />}
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={<AnimationDecorator preset="ampm-dial" active={true} />}
+        handleContent={<AnimationDecorator preset="ampm-orb" active={true} />}
+      />
       <Switch
         checked={false}
         size="large"

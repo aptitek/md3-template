@@ -159,6 +159,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
       'unexpectedErrorDetails',
       'switchLabel',
       'accordeonLabel',
+      'analogClockLabel',
+      'digitalClockLabel',
+      'digitalClockIncrement',
+      'digitalClockDecrement',
+      'digitalClockHours',
+      'digitalClockMinutes',
       'animationDecoratorLabel',
       'flipCardLabel',
       'galaxyLabel',
@@ -202,6 +208,18 @@ describe('Localized Accessibility Strings (i18n)', () => {
     );
     expect(resolveA11yString('fr', 'animationDecoratorLabel')).toBe(
       'Décoration vectorielle animée'
+    );
+    expect(resolveA11yString('en', 'analogClockLabel')).toBe(
+      'Analog clock time selector'
+    );
+    expect(resolveA11yString('fr', 'analogClockLabel')).toBe(
+      'Horloge analogique de sélection horaire'
+    );
+    expect(resolveA11yString('en', 'digitalClockLabel')).toBe(
+      'Digital flip clock time selector'
+    );
+    expect(resolveA11yString('fr', 'digitalClockLabel')).toBe(
+      'Horloge numérique à volets basculants'
     );
     expect(resolveA11yString('en', 'holdButtonLabel')).toBe(
       'Hold to confirm action'

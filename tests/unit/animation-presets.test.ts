@@ -82,6 +82,8 @@ describe('animation-presets domain module', () => {
       'security-padlock',
       'time-dial',
       'time-clock',
+      'ampm-dial',
+      'ampm-orb',
     ]);
     for (const svg of Object.values(ANIMATION_PRESETS)) {
       expect(svg).toContain('<svg');
