@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { DigitalClock } from '../../src/components/molecules/digital-clock.tsx';
+import {
+  DigitalClock,
+  Switch,
+} from '../../src/components/molecules/digital-clock.tsx';
 
 describe('DigitalClock Atom', () => {
   it('renders split-flap 24h time clock with + on left, - on right, and selected minutes flap', () => {
@@ -21,6 +24,7 @@ describe('DigitalClock Atom', () => {
     expect(html.indexOf('digital-clock-display')).toBeLessThan(
       html.indexOf('digital-clock-minus')
     );
+    expect(typeof Switch).toBe('function');
   });
 
   it('renders 15-minute duration mode, 12h AM/PM suffix, period start/end mode, and French labels', () => {

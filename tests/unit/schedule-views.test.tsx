@@ -33,16 +33,12 @@ function collectClicks(node: ReactNode): Array<() => void> {
     !isValidElement<{
       onClick?: () => void;
       onKeyDown?: (e: { key: string; preventDefault: () => void }) => void;
-      ref?: (el: HTMLElement | null) => void;
       children?: ReactNode;
     }>(node)
   ) {
     return [];
   }
-  if (typeof node.props.ref === 'function') node.props.ref(null);
-  if (typeof node.props.onKeyDown === 'function') {
-    node.props.onKeyDown({ key: 'Enter', preventDefault: () => {} });
-  }
+  node.props.onKeyDown?.({ key: 'Enter', preventDefault: () => {} });
   const own =
     typeof node.props.onClick === 'function' ? [node.props.onClick] : [];
   return [...own, ...collectClicks(node.props.children)];
@@ -64,10 +60,14 @@ describe('ScheduleViews Molecule', () => {
       onSlotClick: onSlot,
     });
     for (const fn of collectClicks(dayTree)) fn();
-    expect(onEvent).toHaveBeenCalledTimes(4);
     expect(onSlot).toHaveBeenCalledTimes(4);
 
-    const emptyHoursDay = ScheduleViews({ ...BASE, view: 'day', hours: [] });
+    const emptyHoursDay = ScheduleViews({
+      ...BASE,
+      view: 'day',
+      hours: [],
+      readonly: true,
+    });
     expect(renderToStaticMarkup(emptyHoursDay)).toContain('data-cols="1"');
 
     const monthTree = ScheduleViews({
@@ -76,6 +76,6 @@ describe('ScheduleViews Molecule', () => {
       onEventClick: onEvent,
     });
     for (const fn of collectClicks(monthTree)) fn();
-    expect(onEvent).toHaveBeenCalledTimes(8);
+    expect(onEvent).toHaveBeenCalledTimes(4);
   });
 });

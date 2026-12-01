@@ -8,7 +8,9 @@ import { calendarMath } from '../../theme/calendar-math';
 import {
   scheduleMath,
   type ScheduleCalendarProps,
+  type ScheduleEvent,
 } from '../../theme/schedule-math';
+import { ScheduleCard } from '../atoms/schedule-card';
 import { ScheduleViews } from '../molecules/schedule-views';
 
 type Cfg = ReturnType<typeof scheduleMath.resolveConfig>;
@@ -16,40 +18,42 @@ type NavCtx = {
   readonly date: Cfg['initDate'];
   readonly view: Cfg['initView'];
   readonly lang: Cfg['lang'];
-  readonly onStep: (dir: 1 | -1) => void;
-  readonly onToday: () => void;
-  readonly onView: (v: Cfg['initView']) => void;
+  readonly events: readonly ScheduleEvent[];
+  readonly setDate: (d: Cfg['initDate']) => void;
+  readonly setView: (v: Cfg['initView']) => void;
+  readonly onChange: (ev: ScheduleEvent) => void;
 };
 
 const label = (p: ScheduleCalendarProps, k: A11yStringKey): string =>
   resolveA11yString(p.locale ?? DEFAULT_LOCALE, k);
 const rootCls = (c?: string) => (c ? `schedule_cal ${c}` : 'schedule_cal');
-const badge = (text?: string) =>
-  text ? <Box className="schedule_event_badge">{text}</Box> : null;
 
-const navBtn = (p: ScheduleCalendarProps, ctx: NavCtx, dir: 1 | -1) => {
-  const m = calendarMath.getNavMeta(dir);
-  return (
-    <M3eButton
-      variant="text"
-      className="schedule_icon_btn"
-      aria-label={label(p, m.key)}
-      data-testid={dir === -1 ? 'schedule-prev' : 'schedule-next'}
-      onClick={() => ctx.onStep(dir)}
-    >
-      <M3eIcon name={m.icon} aria-hidden="true" />
-    </M3eButton>
-  );
-};
+const navBtn = (p: ScheduleCalendarProps, ctx: NavCtx, dir: 1 | -1) => (
+  <M3eButton
+    variant="text"
+    className="schedule_icon_btn"
+    aria-label={label(p, calendarMath.getNavMeta(dir).key)}
+    data-testid={dir === -1 ? 'schedule-prev' : 'schedule-next'}
+    onClick={() =>
+      ctx.setDate(scheduleMath.stepScheduleDate(ctx.date, ctx.view, dir))
+    }
+  >
+    <M3eIcon name={calendarMath.getNavMeta(dir).icon} aria-hidden="true" />
+  </M3eButton>
+);
 
-const renderNav = (p: ScheduleCalendarProps, ctx: NavCtx) => (
+const renderNav = (
+  p: ScheduleCalendarProps,
+  ctx: NavCtx,
+  init: Cfg['initDate']
+) => (
   <Box className="schedule_nav">
     {navBtn(p, ctx, -1)}
     <M3eButton
       variant="tonal"
       className="schedule_today_btn"
       data-testid="schedule-today"
-      onClick={ctx.onToday}
+      onClick={() => ctx.setDate(init)}
     >
       {label(p, 'scheduleToday')}
     </M3eButton>
@@ -69,7 +73,7 @@ const renderViews = (ctx: NavCtx) => (
         className="schedule_view_btn"
         aria-pressed={ctx.view === v}
         data-testid={`schedule-view-${v}`}
-        onClick={() => ctx.onView(v)}
+        onClick={() => ctx.setView(v)}
       >
         {scheduleMath.viewLabel(v, ctx.lang)}
       </M3eButton>
@@ -77,28 +81,8 @@ const renderViews = (ctx: NavCtx) => (
   </Box>
 );
 
-const agendaRow = (
-  it: ReturnType<typeof scheduleMath.groupAgenda>[number]['items'][number],
-  p: ScheduleCalendarProps
-) => (
-  <Box
-    key={it.event.id}
-    role="button"
-    tabIndex={0}
-    className="schedule_agenda_row"
-    data-tone={it.tone}
-    onClick={() => p.onEventClick?.(it.event)}
-    onKeyDown={scheduleMath.onKeyActivate(() => p.onEventClick?.(it.event))}
-  >
-    <Box className="schedule_agenda_time">{it.timeRange}</Box>
-    <Box className="schedule_agenda_title">{it.event.title}</Box>
-    <Box className="schedule_agenda_dur">{it.duration}</Box>
-    {badge(it.event.badge)}
-  </Box>
-);
-
-const renderAgenda = (p: ScheduleCalendarProps, cfg: Cfg) => {
-  const groups = scheduleMath.groupAgenda(cfg.events, cfg.lang);
+const renderAgenda = (p: ScheduleCalendarProps, ctx: NavCtx) => {
+  const groups = scheduleMath.groupAgenda(ctx.events, ctx.lang);
   if (groups.length === 0)
     return <Box className="schedule_empty">{label(p, 'scheduleEmpty')}</Box>;
   return (
@@ -106,28 +90,35 @@ const renderAgenda = (p: ScheduleCalendarProps, cfg: Cfg) => {
       {groups.map((g) => (
         <Box key={g.dateKey} className="schedule_agenda_day">
           <Box className="schedule_agenda_heading">{g.heading}</Box>
-          {g.items.map((it) => agendaRow(it, p))}
+          {g.items.map((it) => (
+            <ScheduleCard
+              key={it.event.id}
+              agenda={it}
+              onEventClick={p.onEventClick}
+            />
+          ))}
         </Box>
       ))}
     </Box>
   );
 };
 
-const renderPanel = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) =>
-  ctx.view === 'agenda' ? (
-    renderAgenda(p, cfg)
-  ) : (
+const renderPanel = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => {
+  if (ctx.view === 'agenda') return renderAgenda(p, ctx);
+  return (
     <ScheduleViews
       date={ctx.date}
       view={ctx.view}
       lang={cfg.lang}
       hours={cfg.hours}
-      events={cfg.events}
+      events={ctx.events}
       readonly={p.readonly}
       onEventClick={p.onEventClick}
+      onEventChange={ctx.onChange}
       onSlotClick={p.onSlotClick}
     />
   );
+};
 
 const renderShell = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => (
   <Box
@@ -139,7 +130,7 @@ const renderShell = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => (
     data-testid={p.dataTestId ?? 'schedule-calendar'}
   >
     <Box className="schedule_toolbar">
-      {renderNav(p, ctx)}
+      {renderNav(p, ctx, cfg.initDate)}
       {renderViews(ctx)}
     </Box>
     {renderPanel(p, ctx, cfg)}
@@ -150,9 +141,19 @@ export function ScheduleCalendar(props: ScheduleCalendarProps): ReactElement {
   const cfg = scheduleMath.resolveConfig(props);
   const [date, setDate] = useState(cfg.initDate);
   const [view, setView] = useState(cfg.initView);
-  const onStep = (d: 1 | -1) =>
-    setDate(scheduleMath.stepScheduleDate(date, view, d));
-  const onToday = () => setDate(cfg.initDate);
-  const ctx = { date, view, lang: cfg.lang, onStep, onToday, onView: setView };
+  const [events, setEvents] = useState(cfg.events);
+  const onChange = (next: ScheduleEvent) => {
+    setEvents(events.map((ev) => (ev.id === next.id ? next : ev)));
+    props.onEventChange?.(next);
+  };
+  const ctx = {
+    date,
+    view,
+    lang: cfg.lang,
+    events,
+    setDate,
+    setView,
+    onChange,
+  };
   return renderShell(props, ctx, cfg);
 }

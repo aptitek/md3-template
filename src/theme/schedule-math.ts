@@ -33,6 +33,7 @@ export type ScheduleCalendarProps = {
   readonly className?: string;
   readonly dataTestId?: string;
   readonly onEventClick?: (event: ScheduleEvent) => void;
+  readonly onEventChange?: (event: ScheduleEvent) => void;
   readonly onSlotClick?: (isoDateTime: string) => void;
 };
 

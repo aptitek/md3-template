@@ -109,6 +109,9 @@ describe('schedule-math pure layout and navigation', () => {
     expect(scheduleMath.parseIsoParts('2026-12-01T99:99')?.minutes).toBe(6039);
     expect(scheduleMath.parseIsoParts('2026-12-01Txx:yy')?.minutes).toBe(0);
     expect(scheduleMath.stepScheduleDate(d, 'agenda', 1).day).toBe(8);
+    expect(
+      scheduleMath.resolveConfig({ onEventChange: () => {} }).initView
+    ).toBe('week');
     expect(scheduleMath.resolveConfig({}).hours).toHaveLength(11);
     expect(
       scheduleMath.resolveConfig({ startHour: 18, endHour: 10 }).hours

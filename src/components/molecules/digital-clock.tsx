@@ -156,3 +156,4 @@ export function DigitalClock(props: DigitalClockProps): ReactElement {
     </Box>
   );
 }
+export { Switch };

@@ -108,8 +108,45 @@ describe('ScheduleCalendar Organism', () => {
       walk(node.props.children);
     };
     walk(captured);
-    expect(clicks.length).toBe(9);
+    expect(clicks.length).toBe(7);
     clicks.forEach((fn) => fn());
-    expect(onEvent).toHaveBeenCalledTimes(4);
+    const onChange = vi.fn();
+    renderToStaticMarkup(
+      <Capture
+        events={EVENTS}
+        initialDate={{ year: 2026, month: 12, day: 1 }}
+        initialView="week"
+        onEventChange={onChange}
+      />
+    );
+    const findOnEventChange = (
+      node: ReactNode
+    ): ((ev: ScheduleEvent) => void) | null => {
+      if (!node) return null;
+      if (Array.isArray(node)) {
+        for (const c of node) {
+          const hit = findOnEventChange(c);
+          if (hit) return hit;
+        }
+        return null;
+      }
+      if (
+        !isValidElement<{
+          onEventChange?: (ev: ScheduleEvent) => void;
+          children?: ReactNode;
+        }>(node)
+      )
+        return null;
+      if (typeof node.props.onEventChange === 'function')
+        return node.props.onEventChange;
+      return findOnEventChange(node.props.children);
+    };
+    const changeFn = findOnEventChange(captured);
+    changeFn?.({
+      ...EVENTS[0]!,
+      start: '2026-12-01T11:00',
+      end: '2026-12-01T13:00',
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 });

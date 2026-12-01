@@ -7,11 +7,10 @@ import {
   type ScheduleCalendarProps,
   type ScheduleEvent,
 } from '../../theme/schedule-math';
+import { ScheduleCard } from '../atoms/schedule-card';
 
-type Positioned = ReturnType<typeof scheduleMath.layoutDayEvents>[number];
-type DayCell = ReturnType<typeof calendarMath.buildWeekCells>[number];
-
-type ScheduleViewsProps = {
+type Cell = ReturnType<typeof calendarMath.buildWeekCells>[number];
+type ViewsProps = {
   readonly date: typeof scheduleMath.DEFAULT_DATE;
   readonly view: NonNullable<ScheduleCalendarProps['initialView']>;
   readonly lang: 'en' | 'fr';
@@ -19,39 +18,14 @@ type ScheduleViewsProps = {
   readonly events: readonly ScheduleEvent[];
   readonly readonly?: boolean;
   readonly onEventClick?: (e: ScheduleEvent) => void;
+  readonly onEventChange?: (e: ScheduleEvent) => void;
   readonly onSlotClick?: (iso: string) => void;
 };
 
-const opt = (cls: string, text?: string) =>
-  text ? <Box className={cls}>{text}</Box> : null;
+const keyAct = (ev: ScheduleEvent, p: ViewsProps) =>
+  scheduleMath.onKeyActivate(() => p.onEventClick?.(ev));
 
-const evCard = (it: Positioned, onClick?: (e: ScheduleEvent) => void) => (
-  <Box
-    key={it.event.id}
-    ref={(el) => scheduleMath.applyEventVars(el, it)}
-    className="schedule_event"
-    data-tone={it.tone}
-    data-testid={`schedule-event-${it.event.id}`}
-  >
-    <Box
-      role="button"
-      tabIndex={0}
-      className="schedule_event_btn"
-      aria-label={`${it.event.title} ${it.timeRange}`}
-      onClick={() => onClick?.(it.event)}
-      onKeyDown={scheduleMath.onKeyActivate(() => onClick?.(it.event))}
-    >
-      <Box className="schedule_event_head">
-        <Box className="schedule_event_title">{it.event.title}</Box>
-        {opt('schedule_event_badge', it.event.badge)}
-      </Box>
-      <Box className="schedule_event_meta">{it.timeRange}</Box>
-      {opt('schedule_event_sub', it.event.subtitle)}
-    </Box>
-  </Box>
-);
-
-const dayCol = (d: DayCell, p: ScheduleViewsProps) => {
+const dayCol = (d: Cell, p: ViewsProps) => {
   const b = { startHour: p.hours[0] ?? 8, endHour: (p.hours.at(-1) ?? 19) + 1 };
   const evs = scheduleMath.layoutDayEvents(p.events, d.key, b);
   return (
@@ -66,12 +40,21 @@ const dayCol = (d: DayCell, p: ScheduleViewsProps) => {
           onClick={() => p.onSlotClick?.(scheduleMath.buildSlotIso(d.key, h))}
         />
       ))}
-      {evs.map((it) => evCard(it, p.onEventClick))}
+      {evs.map((it) => (
+        <ScheduleCard
+          key={it.event.id}
+          item={it}
+          bounds={b}
+          readonly={p.readonly}
+          onEventClick={p.onEventClick}
+          onEventChange={p.onEventChange}
+        />
+      ))}
     </Box>
   );
 };
 
-const daysHead = (days: readonly DayCell[]) => (
+const daysHead = (days: readonly Cell[]) => (
   <Box className="schedule_days_head" role="row">
     <Box className="schedule_gutter_head" aria-hidden="true" />
     {days.map((d) => (
@@ -88,7 +71,7 @@ const daysHead = (days: readonly DayCell[]) => (
   </Box>
 );
 
-const timeGrid = (p: ScheduleViewsProps) => {
+const timeGrid = (p: ViewsProps) => {
   const days = scheduleMath.buildDayList(p.date, p.view, p.lang);
   return (
     <Box
@@ -111,7 +94,7 @@ const timeGrid = (p: ScheduleViewsProps) => {
   );
 };
 
-const monthCell = (c: DayCell, p: ScheduleViewsProps) => (
+const monthCell = (c: Cell, p: ViewsProps) => (
   <Box
     key={c.key}
     className="schedule_month_cell"
@@ -129,9 +112,7 @@ const monthCell = (c: DayCell, p: ScheduleViewsProps) => (
           className="schedule_month_pill"
           data-tone={it.tone}
           onClick={() => p.onEventClick?.(it.event)}
-          onKeyDown={scheduleMath.onKeyActivate(() =>
-            p.onEventClick?.(it.event)
-          )}
+          onKeyDown={keyAct(it.event, p)}
         >
           {it.event.title}
         </Box>
@@ -139,7 +120,7 @@ const monthCell = (c: DayCell, p: ScheduleViewsProps) => (
   </Box>
 );
 
-const monthGrid = (p: ScheduleViewsProps) => (
+const monthGrid = (p: ViewsProps) => (
   <Box className="schedule_month_wrap" role="grid">
     <Box className="schedule_month_head" role="row">
       {calendarMath.getWeekdayHeaders(p.lang).map((wd) => (
@@ -154,6 +135,6 @@ const monthGrid = (p: ScheduleViewsProps) => (
   </Box>
 );
 
-export function ScheduleViews(props: ScheduleViewsProps): ReactElement {
+export function ScheduleViews(props: ViewsProps): ReactElement {
   return props.view === 'month' ? monthGrid(props) : timeGrid(props);
 }

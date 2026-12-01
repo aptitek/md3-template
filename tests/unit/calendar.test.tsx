@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Calendar } from '../../src/components/molecules/calendar.tsx';
+import {
+  Calendar,
+  CalendarSheet,
+} from '../../src/components/molecules/calendar.tsx';
 
 describe('Calendar Atom', () => {
   it('renders simple and complete tear-off paper sheets with big day number and binder header', () => {
@@ -16,6 +19,7 @@ describe('Calendar Atom', () => {
     expect(simpleHtml).toContain('Tuesday');
     expect(simpleHtml).toContain('data-testid="calendar-tear-btn"');
     expect(simpleHtml).toContain('calendar_tear_ghost');
+    expect(typeof CalendarSheet).toBe('function');
 
     const completeHtml = renderToStaticMarkup(
       <Calendar

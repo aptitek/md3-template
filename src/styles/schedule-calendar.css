@@ -185,6 +185,55 @@
   z-index: 4;
 }
 
+.schedule_event[data-editable='true'] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.schedule_event[data-dragging='true'] {
+  cursor: grabbing;
+  z-index: 10;
+  transition: none;
+  transform: translateX(var(--ev-drag-x, 0px)) scale(1.01);
+  box-shadow: 0 10px 24px
+    color-mix(in srgb, var(--theme-shadow) 34%, transparent);
+  opacity: 0.94;
+}
+
+.schedule_resize_handle {
+  position: absolute;
+  inset-inline: 8px;
+  block-size: 8px;
+  cursor: ns-resize;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.schedule_resize_handle[data-edge='start'] {
+  inset-block-start: 0;
+}
+
+.schedule_resize_handle[data-edge='end'] {
+  inset-block-end: 0;
+}
+
+.schedule_resize_handle::after {
+  content: '';
+  inline-size: 26px;
+  block-size: 3px;
+  border-radius: var(--radius-full);
+  background-color: var(--theme-on-surface-variant);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.schedule_event:hover .schedule_resize_handle::after,
+.schedule_event[data-dragging='true'] .schedule_resize_handle::after {
+  opacity: 0.55;
+}
+
 .schedule_event[data-tone='secondary'],
 .schedule_month_pill[data-tone='secondary'],
 .schedule_agenda_row[data-tone='secondary'] {

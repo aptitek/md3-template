@@ -70,6 +70,8 @@ import {
   resolveMeshThemePalette,
   resolveThemeMode,
   resolveThemeName,
+  ScheduleCard,
+  scheduleDrag,
   SECURITY_ANIMATION_PRESETS,
   solarizedPalette,
   solarizedTheme,
@@ -139,6 +141,11 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof MapPin).toBe('function');
     expect(typeof Switch).toBe('function');
     expect(typeof VerticalAppBar).toBe('function');
+    expect(typeof ScheduleCalendar).toBe('function');
+    expect(typeof ScheduleCard).toBe('function');
+    expect(typeof ScheduleViews).toBe('function');
+    expect(typeof scheduleDrag.startDrag).toBe('function');
+    expect(typeof scheduleMath.layoutDayEvents).toBe('function');
     expect(typeof verticalAppBarShadow.mount).toBe('function');
     expect(typeof verticalAppBarState.resolveSpec).toBe('function');
     expect(typeof ErrorBoundaryView).toBe('function');
