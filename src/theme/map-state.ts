@@ -114,10 +114,16 @@ const resolvePinInter = (p: MapProps) => ({
   showPin: p.showPin ?? true,
   interactive: p.interactive ?? true,
 });
+const hasWebGl2 = (): boolean => {
+  if (typeof globalThis.document === 'undefined') return true;
+  const cvs = globalThis.document.createElement('canvas');
+  return Boolean(cvs.getContext('webgl2'));
+};
+
 const resolveVisualFlags = (p: MapProps) => ({
   showControls: Boolean(p.showControls),
   enable3dBuildings: p.enable3dBuildings ?? true,
-  disableWebGL: Boolean(p.disableWebGL),
+  disableWebGL: Boolean(p.disableWebGL) || !hasWebGl2(),
 });
 
 const resolveState = (p: MapProps): MapResolved => ({
@@ -139,8 +145,36 @@ const formatDim = (val?: string | number): string | undefined =>
 const formatCoords = (lat: number, lon: number): string =>
   `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
 
+const MAP_CONTROLS = [
+  {
+    action: 'toggle-fold' as const,
+    icon: 'unfold_more',
+    key: 'mapToggleFold' as const,
+    cls: 'map_control_btn',
+  },
+  {
+    action: 'zoom-in' as const,
+    icon: 'add',
+    key: 'mapZoomIn' as const,
+    cls: 'map_control_btn map_control_nav',
+  },
+  {
+    action: 'zoom-out' as const,
+    icon: 'remove',
+    key: 'mapZoomOut' as const,
+    cls: 'map_control_btn map_control_nav',
+  },
+  {
+    action: 'reset' as const,
+    icon: 'restart_alt',
+    key: 'mapReset' as const,
+    cls: 'map_control_btn map_control_nav',
+  },
+] as const;
+
 export const mapState = {
   DEFAULT_COORDS,
+  MAP_CONTROLS,
   resolveState,
   resolveStyleSpec,
   formatDim,

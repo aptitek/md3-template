@@ -72,10 +72,10 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
       'data-vertical-app-bar="true"'
     );
     expect(verticalAppBarShadow.SHADOW_HTML).toContain(
-      ':host([data-mode="compact"])'
+      ':host([data-side="left"]) .wrapper'
     );
     expect(verticalAppBarShadow.SHADOW_HTML).toContain(
-      ':host([data-mode="expanded"])'
+      ':host([data-side="right"]) .wrapper'
     );
     expect(verticalAppBarShadow.SHADOW_HTML).toContain('slot name="header"');
     expect(verticalAppBarShadow.SHADOW_HTML).toContain('slot name="footer"');
@@ -432,6 +432,9 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
     expect(() => noRemoveCleanup?.()).not.toThrow();
     expect(verticalAppBarShadow.SHADOW_HTML).not.toContain(
       '--m3e-app-bar-container-color:var(--theme-surface)'
+    );
+    expect(verticalAppBarShadow.SHADOW_HTML).not.toContain(
+      ':host([data-mode="compact"])'
     );
   });
 });

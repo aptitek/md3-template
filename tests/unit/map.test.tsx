@@ -81,10 +81,15 @@ describe('Map3D Molecule', () => {
         readonly children: [
           {
             props: {
+              mode?: string;
               onToggle?: (f: boolean) => void;
               children: {
                 props: {
-                  children: [{ props: { ref?: (n: null) => void } }, unknown];
+                  children: [
+                    unknown,
+                    { props: { ref?: (n: null) => void } },
+                    unknown,
+                  ];
                 };
               };
             };
@@ -100,8 +105,9 @@ describe('Map3D Molecule', () => {
       }
     ).children;
     acc.props.onToggle?.(false);
-    acc.props.children.props.children[0].props.ref?.(null);
+    acc.props.children.props.children[1].props.ref?.(null);
     controls.props.children[0]?.props.onClick?.({ currentTarget: null });
     expect(toggled).toEqual([false]);
+    expect(acc.props.mode).toBe('mesh');
   });
 });

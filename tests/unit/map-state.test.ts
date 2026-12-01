@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mapState } from '../../src/theme/map-state.ts';
 
 describe('map-state pure state and style resolution', () => {
@@ -33,5 +33,16 @@ describe('map-state pure state and style resolution', () => {
     expect(mapState.formatDim('100%')).toBe('100%');
     expect(mapState.formatDim(undefined)).toBe(undefined);
     expect(mapState.formatCoords(48.7118, 2.1698)).toBe('48.7118, 2.1698');
+    expect(mapState.MAP_CONTROLS).toHaveLength(4);
+
+    vi.stubGlobal('document', {
+      createElement: () => ({ getContext: () => null }),
+    });
+    expect(mapState.resolveState({}).disableWebGL).toBe(true);
+    vi.stubGlobal('document', {
+      createElement: () => ({ getContext: () => ({}) }),
+    });
+    expect(mapState.resolveState({}).disableWebGL).toBe(false);
+    vi.unstubAllGlobals();
   });
 });

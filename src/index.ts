@@ -109,4 +109,4 @@ export { type SwitchHost, flipCardMotion, GALAXY_SHADERS } from './theme';
 export { hasMapPinRadar, solarizedTheme, timelineState } from './theme';
 export { calendarMath, easeOutCubic, webglProgram, mapRuntime } from './theme';
 export { switchShadow, scheduleMath, scheduleDrag, applyTheme } from './theme';
-export { debugTheme } from './theme';
+export { debugTheme, analogClockPeriod, type PeriodHandlePos } from './theme';

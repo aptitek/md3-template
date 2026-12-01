@@ -119,12 +119,17 @@ function startDriverAnimation(ctx: AnimCtx, rawTarget: number): void {
     startTime: nowTime(),
     duration: MESH_FOLD_DURATION_MS,
   });
+  ctx.canvas.setAttribute?.('data-animating', 'true');
   const tick = (now: number): void => {
     const { next, done } = stepMeshProgress(ctx.getSnap(), now);
     ctx.setSnap(next);
     ctx.renderer.setFoldProgress(next.current);
     ctx.renderer.render();
-    if (!done) ctx.rafMap.set('id', scheduleMeshFrame(tick));
+    if (!done) {
+      ctx.rafMap.set('id', scheduleMeshFrame(tick));
+      return;
+    }
+    ctx.canvas.setAttribute?.('data-animating', 'false');
   };
   ctx.rafMap.set('id', scheduleMeshFrame(tick));
 }

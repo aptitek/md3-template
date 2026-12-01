@@ -163,7 +163,7 @@ export const ACCORDEON_SHADERS = {
     'insideCard=mix(insideCard,uBorderColor,1.0-smoothstep(0.0,0.004,roundedBoxSdf(p-vec2(0.0,-0.038),vec2(0.088,0.011),0.011)));',
     'insideCard=mix(insideCard,uBorderColor,1.0-smoothstep(0.004,0.011,abs(cardDist)));return vec4(mix(color,insideCard,1.0-smoothstep(0.0,0.005,cardDist)),1.0);}',
     'void main(){float xSpan=uAspect*mix(1.0,0.46,uFoldProgress),dist=roundedBoxSdf(vec2((vUv.x-0.5)*xSpan,vUv.y-0.5),vec2(0.5*xSpan,0.5),uRadius),alpha=1.0-smoothstep(-0.004,0.005,dist);if(alpha<=0.0){discard;}',
-    'vec4 color=uHasTexture>0.5?texture2D(uTexture,vUv):getProceduralMapColor(vUv,uUnfoldedAspect);vec3 baseRgb=mix(color.rgb,uBorderColor,(1.0-smoothstep(0.0,0.008,abs(dist+0.004)))*0.42);',
+    'vec4 color=uHasTexture>0.5?texture2D(uTexture,vec2(vUv.x,1.0-vUv.y)):getProceduralMapColor(vUv,uUnfoldedAspect);vec3 baseRgb=mix(color.rgb,uBorderColor,(1.0-smoothstep(0.0,0.008,abs(dist+0.004)))*0.42);',
     'vec3 norm=normalize(vNormal),lightDir=normalize(uLightDir);float diffuse=max(0.0,dot(norm,lightDir));float ao = 1.0 - smoothstep(-0.04,-0.35,vDepth)*0.32*uFoldProgress;float shade=mix(1.0,(0.76+0.28*diffuse)*ao,uFoldProgress);',
     'float spec=pow(max(0.0,dot(norm,normalize(lightDir+vec3(0.0,0.0,1.0)))),18.0);float bezelHighlight = spec * vBezel * 0.22;vec3 sunLift=vec3(0.992,0.965,0.890)*(bezelHighlight+diffuse*0.04*uFoldProgress),shaded=clamp(baseRgb*shade+sunLift,0.0,1.0);',
     'float outAlpha=color.a*alpha;gl_FragColor=vec4(shaded*outAlpha,outAlpha);}',

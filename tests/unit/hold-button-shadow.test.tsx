@@ -103,19 +103,9 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
       ':host([data-completed="true"]) .base::before{--hold-angle:360deg}'
     );
     expect(mockBase.getInsertedHtml()).toContain(
-      ':host(:not([data-shape="rounded"])) .base{padding:var(--hold-border-width,3px)!important;border-radius:0px!important}'
+      ':host(:not([data-shape="rounded"])) .base{border-radius:0!important}'
     );
 
-    let headPos = '';
-    let headHtml = '';
-    vi.stubGlobal('document', {
-      head: {
-        insertAdjacentHTML: (pos: string, html: string) => {
-          headPos = pos;
-          headHtml = html;
-        },
-      },
-    });
     vi.stubGlobal('customElements', {
       get: (tag: string) =>
         tag === 'm3e-shape'
@@ -142,10 +132,6 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
     customEl.props.ref?.(shapeHost.host);
     await shapeHost.host.updateComplete;
 
-    expect(headPos).toBe('beforeend');
-    expect(headHtml).toBe(
-      '<style data-hold-property="true">@property --hold-angle{syntax:"<angle>";initial-value:0deg;inherits:true}</style>'
-    );
     expect(shapeHost.getVars()).toEqual({
       '--hold-duration': '600ms',
       '--hold-retract-duration': '200ms',
@@ -191,5 +177,6 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
     expect(noCeBase.getInsertedHtml()).not.toContain(
       '--m3e-filled-button-container'
     );
+    expect(noCeBase.getInsertedHtml()).toContain('@property --hold-angle');
   });
 });

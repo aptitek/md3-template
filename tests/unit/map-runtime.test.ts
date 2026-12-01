@@ -135,7 +135,7 @@ describe('map-runtime camera and fold orchestration', () => {
     vi.useRealTimers();
   });
 
-  it('builds default MapLibre factory with injected constructors and handles unfolded/no-pin states', () => {
+  it('builds default MapLibre factory with injected constructors and handles unfolded/no-pin states', async () => {
     const log: string[] = [];
     class FakeMap {
       constructor(opts: Record<string, unknown>) {
@@ -207,5 +207,57 @@ describe('map-runtime camera and fold orchestration', () => {
     );
     expect(log).toHaveLength(4);
     expect(typeof mapRuntime.runAction).toBe('function');
+    expect(typeof mapRuntime.mountHost).toBe('function');
+
+    // Verify render listener pushes live map canvas texture to WebGL mesh accordeon
+    const listeners: Record<string, () => void> = {};
+    const fakeAcc = makeFakeElement('accordeon_root');
+    const fakeCanvas = makeFakeElement('maplibregl-canvas');
+    const fakeRoot = makeFakeElement('map_root');
+    fakeRoot.attrs.set('data-folded', 'true');
+    fakeRoot.children['.accordeon_root'] = fakeAcc;
+    fakeRoot.children['.maplibregl-canvas'] = fakeCanvas;
+    const fakeHost = makeFakeElement('map_canvas_host');
+    fakeHost.closest = () => fakeRoot;
+    const { mountAccordeonMeshCanvas } =
+      await import('../../src/theme/accordeon-mesh.ts');
+    const { createMockWebGlHarness } = await import('./webgl-mock-harness.ts');
+    const glHarness = createMockWebGlHarness();
+    const meshCanvas = {
+      clientWidth: 320,
+      clientHeight: 200,
+      getAttribute: (n: string) => (n === 'data-folded' ? 'true' : null),
+      setAttribute: () => {},
+      closest: () => fakeAcc as unknown as Element,
+      getContext: () => glHarness.gl,
+    };
+    const cleanupMesh = mountAccordeonMeshCanvas(meshCanvas);
+    mapRuntime.mountHost(
+      fakeHost as unknown as HTMLElement,
+      mapState.resolveState({ initialFolded: true }),
+      {
+        factory: {
+          mount: () => ({
+            easeTo: () => {},
+            flyTo: () => {},
+            zoomIn: () => {},
+            zoomOut: () => {},
+            resize: () => {},
+            remove: () => {},
+            on: (ev: string, fn: () => void) => {
+              listeners[ev] = fn;
+            },
+          }),
+        },
+      }
+    );
+    listeners.render?.();
+    mapRuntime.runAction(fakeHost as unknown as EventTarget, 'toggle-fold');
+    expect(fakeAcc.attrs.get('data-folded')).toBe('false');
+    // Cover render when unfolded (progress = 0) and when canvas is absent
+    listeners.render?.();
+    delete fakeRoot.children['.maplibregl-canvas'];
+    listeners.render?.();
+    cleanupMesh?.();
   });
 });

@@ -73,16 +73,16 @@ describe('analog-clock-math domain module', () => {
     expect(fullWave.split(' L').length).toBeGreaterThan(100);
 
     const smallSector = analogClockMath.buildPeriodSectorPath(0, 90);
-    expect(smallSector).toContain('A78 78 0 0 1');
+    expect(smallSector).toContain('A86 86 0 0 1');
 
     const largeSector = analogClockMath.buildPeriodSectorPath(0, 270);
-    expect(largeSector).toContain('A78 78 0 1 1');
+    expect(largeSector).toContain('A86 86 0 1 1');
 
     const fullSector = analogClockMath.buildPeriodSectorPath(45, 45);
-    expect(fullSector).toContain('A78 78 0 1 1 120 198');
-    expect(analogClockMath.R_HOUR).toBe(50);
-    expect(analogClockMath.WAVE_R).toBe(78);
-    expect(analogClockMath.R_MINUTE).toBe(97);
+    expect(fullSector).toContain('A86 86 0 1 1 120 206');
+    expect(analogClockMath.R_HOUR).toBe(52);
+    expect(analogClockMath.WAVE_R).toBe(108);
+    expect(analogClockMath.R_MINUTE).toBe(79);
   });
 
   it('converts pointer coordinates to angles and snaps hours/minutes preserving AM/PM', () => {
@@ -112,5 +112,6 @@ describe('analog-clock-math domain module', () => {
     expect(
       analogClockMath.applyMinuteFromAngle(330, { hours: 10, minutes: 5 }, 5)
     ).toEqual({ hours: 9, minutes: 55 });
+    expect(analogClockMath.periodHandlePos('start', 270, 270).deg).toBe(259);
   });
 });

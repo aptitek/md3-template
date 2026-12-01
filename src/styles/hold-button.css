@@ -8,6 +8,8 @@
   --hold-retract-duration: 350ms;
   --hold-border-width: var(--border-hold);
   --hold-border-color: var(--theme-secondary);
+  --_hold-bg: var(--theme-primary);
+  --_hold-rest: color-mix(in srgb, var(--theme-outline) 28%, transparent);
   --m3e-filled-button-container-color: var(--theme-primary);
   --m3e-filled-button-label-text-color: var(--theme-on-primary);
   --m3e-filled-button-icon-color: var(--theme-on-primary);
@@ -25,6 +27,23 @@
   --m3e-button-disabled-container-color: var(--theme-surface-variant);
   --m3e-button-disabled-label-text-color: var(--theme-on-surface);
   --m3e-button-disabled-icon-color: var(--theme-on-surface);
+}
+
+.hold_button[variant='tonal'] {
+  --_hold-bg: var(--theme-secondary-container);
+}
+
+.hold_button[variant='elevated'] {
+  --_hold-bg: var(--theme-surface-container-low);
+}
+
+.hold_button[variant='outlined'] {
+  --_hold-bg: var(--hold-surface-color, var(--theme-surface));
+  --_hold-rest: var(--theme-outline);
+}
+
+.hold_button[variant='text'] {
+  --_hold-bg: var(--hold-surface-color, var(--theme-surface));
 }
 
 .hold_button[data-shaking='true'] {

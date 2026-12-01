@@ -7,6 +7,10 @@ import type {
 import { mapState } from './map-state';
 import { mapStyle } from './map-style';
 import { domUtils } from './dom-utils';
+import {
+  getAccordeonMeshController,
+  syncAccordeonMeshHost,
+} from './accordeon-mesh';
 
 export { mapState, mapStyle };
 
@@ -25,6 +29,7 @@ type MapInstanceLike = {
   readonly zoomOut: () => void;
   readonly resize: () => void;
   readonly remove: () => void;
+  readonly on?: (ev: string, fn: () => void) => void;
 };
 type MapDomNode = {
   readonly getAttribute: (name: string) => string | null;
@@ -121,12 +126,32 @@ function createDefaultFactory<M extends MapInstanceLike>(
 
 const defaultFactory: MapFactory = createDefaultFactory(maplibregl);
 
+const qNode = (r: MapDomNode, s: string): MapDomNode | null =>
+  r.querySelector ? r.querySelector(s) : null;
+
+const pushTex = (
+  ctrl: NonNullable<ReturnType<typeof getAccordeonMeshController>>,
+  cvs: MapDomNode,
+  force: boolean
+) => {
+  if (force || ctrl.getProgress() > 0) ctrl.setTextureSource(Object(cvs));
+};
+
+const syncMeshTexture = (root: MapDomNode, force: boolean): void => {
+  const ctrl = getAccordeonMeshController(qNode(root, '.accordeon_root'));
+  if (!ctrl) return;
+  const cvs = qNode(root, '.maplibregl-canvas');
+  if (cvs) pushTex(ctrl, cvs, force);
+};
+
 function setFoldedAttrs(root: MapDomNode, folded: boolean): void {
+  syncMeshTexture(root, true);
   root.setAttribute('data-folded', String(folded));
-  const acc = root.querySelector ? root.querySelector('.accordeon_root') : null;
+  const acc = qNode(root, '.accordeon_root');
   if (!acc) return;
   acc.setAttribute('data-folded', String(folded));
   acc.setAttribute('aria-expanded', String(!folded));
+  syncAccordeonMeshHost(acc, folded);
 }
 
 function applyTilt(entry: MapEntry, folded: boolean): void {
@@ -155,10 +180,15 @@ const findPin = (root: MapDomNode, showPin: boolean): MapDomNode | null =>
 const pickFactory = (opts?: MountOpts): MapFactory =>
   opts?.factory ?? defaultFactory;
 
-function bindClickStop(host: MapDomNode, root: MapDomNode): void {
+function bindMapEvents(
+  host: MapDomNode,
+  root: MapDomNode,
+  map: MapInstanceLike
+): void {
   host.addEventListener?.('click', (e) => {
     if (root.getAttribute('data-folded') !== 'true') e.stopPropagation();
   });
+  map.on?.('render', () => syncMeshTexture(root, false));
 }
 
 function createEntry(
@@ -174,7 +204,7 @@ function createEntry(
     style: mapState.resolveStyleSpec(state),
     pinEl: findPin(root, state.showPin),
   });
-  bindClickStop(host, root);
+  bindMapEvents(host, root, map);
   return { map, root, state, onFoldChange: opts?.onFoldChange };
 }
 

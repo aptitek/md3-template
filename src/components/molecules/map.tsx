@@ -16,37 +16,6 @@ type Resolved = ReturnType<typeof mapState.resolveState>;
 const label = (p: MapProps, k: A11yStringKey): string =>
   resolveA11yString(p.locale ?? DEFAULT_LOCALE, k);
 
-const CONTROL_ITEMS = [
-  {
-    action: 'toggle-fold' as const,
-    icon: 'unfold_more',
-    key: 'mapToggleFold' as const,
-    id: 'map-toggle-fold',
-    cls: 'map_control_btn',
-  },
-  {
-    action: 'zoom-in' as const,
-    icon: 'add',
-    key: 'mapZoomIn' as const,
-    id: 'map-zoom-in',
-    cls: 'map_control_btn map_control_nav',
-  },
-  {
-    action: 'zoom-out' as const,
-    icon: 'remove',
-    key: 'mapZoomOut' as const,
-    id: 'map-zoom-out',
-    cls: 'map_control_btn map_control_nav',
-  },
-  {
-    action: 'reset' as const,
-    icon: 'restart_alt',
-    key: 'mapReset' as const,
-    id: 'map-reset',
-    cls: 'map_control_btn map_control_nav',
-  },
-];
-
 const renderPin = (p: MapProps, st: Resolved): ReactElement | null => {
   if (!st.showPin) return null;
   return (
@@ -65,13 +34,13 @@ const renderControls = (st: Resolved, p: MapProps): ReactElement | null => {
   if (!st.showControls || st.disableWebGL) return null;
   return (
     <Box className="map_controls" data-testid="map-controls">
-      {CONTROL_ITEMS.map((c) => (
+      {mapState.MAP_CONTROLS.map((c) => (
         <M3eButton
           key={c.action}
           variant="tonal"
           className={c.cls}
           aria-label={label(p, c.key)}
-          data-testid={c.id}
+          data-testid={`map-${c.action}`}
           onClick={(e) => mapRuntime.runAction(e.currentTarget, c.action)}
         >
           <M3eIcon name={c.icon} aria-hidden="true" />
@@ -83,6 +52,7 @@ const renderControls = (st: Resolved, p: MapProps): ReactElement | null => {
 
 const renderFallback = (st: Resolved, p: MapProps): ReactElement => (
   <Box className="map_fallback" data-testid="map-fallback">
+    <Box className="map_lyon_bg" aria-hidden="true" />
     {renderPin(p, st)}
     <Box className="map_coords_badge">
       {mapState.formatCoords(st.lat, st.lon)}
@@ -92,6 +62,7 @@ const renderFallback = (st: Resolved, p: MapProps): ReactElement => (
 
 const renderCanvas = (st: Resolved, p: MapProps): ReactElement => (
   <Box className="map_stage" data-testid="map-stage">
+    <Box className="map_lyon_bg" aria-hidden="true" />
     <Box
       className="map_canvas_host"
       data-testid="map-canvas-host"
@@ -111,7 +82,8 @@ const wrapFoldable = (
   if (!st.foldable) return <Box className="map_stage">{content}</Box>;
   return (
     <Accordeon
-      mode="css"
+      mode="mesh"
+      forceFallback={st.disableWebGL}
       folds={2}
       defaultFolded={st.startsFolded}
       ariaLabel={p.ariaLabel ?? label(p, 'mapLabel')}

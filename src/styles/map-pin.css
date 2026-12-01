@@ -94,6 +94,7 @@
   inline-size: calc(var(--spacing-md) + var(--spacing-xs));
   block-size: calc(var(--spacing-md) + var(--spacing-xs));
   background-color: var(--map-pin-color, var(--theme-primary));
+  will-change: transform, opacity;
   animation: pin_radar_pulse 2s var(--motion-ease) infinite;
 }
 

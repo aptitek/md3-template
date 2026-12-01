@@ -9,13 +9,13 @@ describe('analog-clock-drag interaction module', () => {
       value: { hours: 9, minutes: 0 },
       endValue: { hours: 12, minutes: 0 },
     });
-    // 12 o'clock marker on WAVE_R=78 -> (120, 42) => off = (0, -78, 120)
+    // 12 o'clock marker on WAVE_R=108 -> off = (0, -108, 120)
     expect(
-      analogClockDrag.pickTarget(null, period, { dx: 0, dy: -78, half: 120 })
+      analogClockDrag.pickTarget(null, period, { dx: 0, dy: -108, half: 120 })
     ).toBe('period-end');
-    // 9 o'clock marker on WAVE_R=78 -> (42, 120) => off = (-78, 0, 120)
+    // 9 o'clock marker on WAVE_R=108 -> off = (-108, 0, 120)
     expect(
-      analogClockDrag.pickTarget(null, period, { dx: -78, dy: 0, half: 120 })
+      analogClockDrag.pickTarget(null, period, { dx: -108, dy: 0, half: 120 })
     ).toBe('period-start');
     // Inner ring -> hour, outer ring -> minute, locked -> preserved
     expect(
@@ -51,7 +51,7 @@ describe('analog-clock-drag interaction module', () => {
     expect(movedStart.start).toEqual({ hours: 6, minutes: 15 });
 
     const movedEnd = analogClockDrag.applyTarget(period, 90, 'period-end');
-    expect(movedEnd.activeEndpoint).toBe('end');
+    expect(movedEnd.activeEndpoint).toBe('start');
     expect(movedEnd.end).toEqual({ hours: 15, minutes: 30 });
 
     let prevented = 0;
@@ -63,7 +63,8 @@ describe('analog-clock-drag interaction module', () => {
           prevented += 1;
         },
       },
-      movedEnd
+      movedEnd,
+      'period-end'
     );
     expect(keyRes?.end).toEqual({ hours: 16, minutes: 30 });
     expect(prevented).toBe(1);
@@ -75,5 +76,27 @@ describe('analog-clock-drag interaction module', () => {
         ro
       )
     ).toBe(null);
+
+    const aligned = analogClockMath.resolveClockState({
+      mode: 'period',
+      value: { hours: 9, minutes: 0 },
+      endValue: { hours: 9, minutes: 0 },
+    });
+    const sPt = analogClockMath.polarPoint(259, 109);
+    const ePt = analogClockMath.polarPoint(281, 112);
+    expect(
+      analogClockDrag.pickTarget(null, aligned, {
+        dx: sPt.x - 120,
+        dy: sPt.y - 120,
+        half: 120,
+      })
+    ).toBe('period-start');
+    expect(
+      analogClockDrag.pickTarget(null, aligned, {
+        dx: ePt.x - 120,
+        dy: ePt.y - 120,
+        half: 120,
+      })
+    ).toBe('period-end');
   });
 });

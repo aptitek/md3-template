@@ -63,6 +63,7 @@ describe('switch-shadow domain module', () => {
     );
     expect(mockBase.log.html).toContain('data-has-background="true"');
     expect(mockBase.log.html).toContain('data-has-handle-content="true"');
+    expect(mockBase.log.html).toContain('width:100%;height:100%');
 
     expect(mockTrack.attrs['data-bg-slotted']).toBe('true');
     expect(mockTrack.log.replaces).toBe(0);

@@ -111,7 +111,7 @@ describe('analog-clock-svg runtime module', () => {
     };
     analogClockRuntime.syncStage(host, endState);
     analogClockRuntime.handlePointerDown(
-      { clientX: 181, clientY: 100, currentTarget: host },
+      { clientX: 163, clientY: 100, currentTarget: host },
       onChange
     );
     expect(host.getAttribute('data-selected-handle')).toBe('minute');
@@ -286,7 +286,7 @@ describe('analog-clock-svg runtime module', () => {
     const periodChanges: [ClockTime, ClockTime | undefined][] = [];
     // Clicking period-end selects ONLY period-end without jumping, then dragging moves ONLY period-end
     analogClockRuntime.handlePointerDown(
-      { clientX: 103, clientY: 35, currentTarget: host },
+      { clientX: 111, clientY: 15, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
     expect(host.getAttribute('data-selected-handle')).toBe('period-end');
@@ -304,7 +304,7 @@ describe('analog-clock-svg runtime module', () => {
 
     // Clicking period-start selects ONLY period-start without moving period-end
     analogClockRuntime.handlePointerDown(
-      { clientX: 37, clientY: 83, currentTarget: host },
+      { clientX: 17, clientY: 78, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
     expect(host.getAttribute('data-selected-handle')).toBe('period-start');
@@ -349,5 +349,12 @@ describe('analog-clock-svg runtime module', () => {
       start: { hours: 4, minutes: 0 },
     });
     expect(base.log.replaces).toBe(1);
+    const alignedSvg = analogClockRuntime.renderClockSvg({
+      ...PERIOD_STATE,
+      start: { hours: 9, minutes: 0 },
+      end: { hours: 9, minutes: 0 },
+    });
+    expect(alignedSvg).toContain('rotate(259deg)');
+    expect(alignedSvg).toContain('rotate(281deg)');
   });
 });

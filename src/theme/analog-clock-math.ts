@@ -1,3 +1,5 @@
+import { analogClockPeriod } from './analog-clock-period';
+
 export type ClockTime = Record<'hours' | 'minutes', number>;
 type ClockMode = 'single' | 'period' | 'readonly';
 export type ClockFormat = '12h' | '24h';
@@ -29,9 +31,9 @@ export type AnalogClockProps = Partial<
 
 const CX = 120;
 const CY = 120;
-const R_HOUR = 50;
-const WAVE_R = 78;
-const R_MINUTE = 97;
+const R_HOUR = 52;
+const WAVE_R = 108;
+const R_MINUTE = 79;
 const DEFAULT_START: ClockTime = { hours: 10, minutes: 10 };
 const DEFAULT_END: ClockTime = { hours: 13, minutes: 45 };
 
@@ -84,7 +86,7 @@ const polarPoint = (deg: number, radius: number) => {
 const buildCookiePath = (): string =>
   `${Array.from({ length: 144 }, (_, i) => {
     const theta = (i / 144) * Math.PI * 2;
-    const r = 104 + 5.6 * Math.cos(12 * theta);
+    const r = 92 + 4.8 * Math.cos(12 * theta);
     return `${i === 0 ? 'M' : 'L'} ${round2(CX + r * Math.cos(theta - Math.PI / 2))} ${round2(CY + r * Math.sin(theta - Math.PI / 2))}`;
   }).join(' ')} Z`;
 
@@ -118,7 +120,7 @@ const buildPeriodSectorPath = (
   startDeg: number,
   endDeg: number,
   radius?: number
-): string => buildSectorAt(startDeg, endDeg, radius ?? WAVE_R);
+): string => buildSectorAt(startDeg, endDeg, radius ?? 86);
 
 const buildFullWavyRingPath = (): string =>
   `${Array.from({ length: 180 }, (_, i) => {
@@ -199,16 +201,13 @@ const resolveClockState = (p: AnalogClockProps): AnalogClockRenderState => ({
 function buildTicksSvg(): string {
   return Array.from({ length: 12 }, (_, i) => {
     const m = i % 3 === 0;
-    const o = polarPoint(i * 30, 105);
-    const n = polarPoint(i * 30, m ? 99 : 101);
+    const o = polarPoint(i * 30, 91);
+    const n = polarPoint(i * 30, m ? 85 : 87);
     return `<line class="${m ? 'analog_clock_tick_major' : 'analog_clock_tick'}" x1="${n.x}" y1="${n.y}" x2="${o.x}" y2="${o.y}" />`;
   }).join('');
 }
 
 const FULL_WAVY_RING = buildFullWavyRingPath();
-
-const periodMarkerSvg = (ep: 'start' | 'end', deg: number, sel: boolean) =>
-  `<g class="analog_clock_period_handle_${ep}" data-period-handle="${ep}" data-selected="${String(sel)}" style="transform:rotate(${deg}deg)"><circle class="analog_clock_marker_${ep}" cx="${CX}" cy="${CY - WAVE_R}" r="7" /></g>`;
 
 const periodMarkup = (
   s: AnalogClockRenderState,
@@ -217,7 +216,8 @@ const periodMarkup = (
 ) => {
   const sD = timeToAngles(s.start).hourDeg;
   const eD = timeToAngles(s.end).hourDeg;
-  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${buildPeriodSectorPath(sD, eD, WAVE_R + 10)}" /></clipPath></defs><path class="analog_clock_sector" d="${buildPeriodSectorPath(sD, eD)}" /><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g>${periodMarkerSvg('start', sD, sel === 'period-start')}${periodMarkerSvg('end', eD, sel === 'period-end')}`;
+  const degs: readonly [number, number] = [sD, eD];
+  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${buildPeriodSectorPath(sD, eD, WAVE_R + 10)}" /></clipPath></defs><path class="analog_clock_sector" d="${buildPeriodSectorPath(sD, eD)}" /><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g>${analogClockPeriod.periodMarkerSvg('start', degs, sel === 'period-start')}${analogClockPeriod.periodMarkerSvg('end', degs, sel === 'period-end')}`;
 };
 
 const buildPeriodSvg = (
@@ -252,7 +252,7 @@ function buildPuckSvg(
 ): string {
   const isH = kind === 'hour';
   const { text, sel } = puckSpec(spec);
-  return `<g class="analog_clock_handle_group_${kind}" data-handle="${kind}" data-selected="${String(sel)}" style="transform:rotate(${deg}deg)"><g transform="translate(${CX},${CY - (isH ? R_HOUR : R_MINUTE)})"><g class="analog_clock_handle_upright_${kind}" style="transform:rotate(${-deg}deg)"><circle class="analog_clock_handle_${kind}" cx="0" cy="0" r="${isH ? 19 : 12}" /><text class="analog_clock_handle_text_${kind}" x="0" y="0" text-anchor="middle" dominant-baseline="central">${text}</text></g></g></g>`;
+  return `<g class="analog_clock_handle_group_${kind}" data-handle="${kind}" data-selected="${String(sel)}" style="transform:rotate(${deg}deg)"><g transform="translate(${CX},${CY - (isH ? R_HOUR : R_MINUTE)})"><g class="analog_clock_handle_upright_${kind}" style="transform:rotate(${-deg}deg)"><circle class="analog_clock_handle_${kind}" cx="0" cy="0" r="${isH ? 16 : 11}" /><text class="analog_clock_handle_text_${kind}" x="0" y="0" text-anchor="middle" dominant-baseline="central">${text}</text></g></g></g>`;
 }
 
 export const analogClockMath = {
@@ -273,6 +273,7 @@ export const analogClockMath = {
   buildCookiePath,
   buildWavyArcPath,
   buildPeriodSectorPath,
+  periodHandlePos: analogClockPeriod.periodHandlePos,
   buildTicksSvg,
   buildPeriodSvg,
   buildPuckSvg,

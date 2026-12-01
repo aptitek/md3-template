@@ -87,6 +87,7 @@ import {
   THEMES,
   TIME_ANIMATION_PRESETS,
   Timeline,
+  analogClockPeriod,
   timelineState,
   toThemeCssVariables,
   VerticalAppBar,
@@ -149,6 +150,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof scheduleDrag.startDrag).toBe('function');
     expect(typeof scheduleMath.layoutDayEvents).toBe('function');
     expect(typeof Timeline).toBe('function');
+    expect(typeof analogClockPeriod.periodHandlePos).toBe('function');
     expect(typeof timelineState.clampIndex).toBe('function');
     expect(typeof verticalAppBarShadow.mount).toBe('function');
     expect(typeof verticalAppBarState.resolveSpec).toBe('function');

@@ -50,6 +50,15 @@ function handleDist(off: Offset, deg: number, radius: number): number {
   return Math.hypot(px - pt.x, py - pt.y);
 }
 
+const periodHit = (
+  ep: 'start' | 'end',
+  off: Offset,
+  degs: readonly [number, number]
+): HitCandidate => {
+  const pos = analogClockMath.periodHandlePos(ep, degs[0], degs[1]);
+  return { target: `period-${ep}`, dist: handleDist(off, pos.deg, pos.r) - 13 };
+};
+
 function hitCandidates(s: RenderState, off: Offset): readonly HitCandidate[] {
   const a = analogClockMath.timeToAngles(activeTime(s));
   const base: readonly HitCandidate[] = [
@@ -63,19 +72,11 @@ function hitCandidates(s: RenderState, off: Offset): readonly HitCandidate[] {
     },
   ];
   if (s.mode !== 'period') return base;
-  const sD = analogClockMath.timeToAngles(s.start).hourDeg;
-  const eD = analogClockMath.timeToAngles(s.end).hourDeg;
-  return [
-    ...base,
-    {
-      target: 'period-start',
-      dist: handleDist(off, sD, analogClockMath.WAVE_R) - 13,
-    },
-    {
-      target: 'period-end',
-      dist: handleDist(off, eD, analogClockMath.WAVE_R) - 13,
-    },
+  const degs: readonly [number, number] = [
+    analogClockMath.timeToAngles(s.start).hourDeg,
+    analogClockMath.timeToAngles(s.end).hourDeg,
   ];
+  return [...base, periodHit('start', off, degs), periodHit('end', off, degs)];
 }
 
 function hitHandle(s: RenderState, off: Offset): DragTarget | null {
@@ -118,14 +119,12 @@ function applyTarget(
   if (target === 'period-start') {
     return {
       ...s,
-      activeEndpoint: 'start',
       start: analogClockMath.applyHourFromAngle(deg, s.start),
     };
   }
   if (target === 'period-end') {
     return {
       ...s,
-      activeEndpoint: 'end',
       end: analogClockMath.applyHourFromAngle(deg, s.end),
     };
   }
@@ -166,14 +165,12 @@ function stepEndpoint(
   if (target === 'period-start') {
     return {
       ...s,
-      activeEndpoint: 'start',
       start: analogClockMath.stepTime(s.start, delta),
     };
   }
   if (target === 'period-end') {
     return {
       ...s,
-      activeEndpoint: 'end',
       end: analogClockMath.stepTime(s.end, delta),
     };
   }
@@ -230,12 +227,6 @@ const nextAngles = (prev: Angles | undefined, s: RenderState): Angles => {
   };
 };
 
-const nextEndpoint = (
-  hit: DragTarget,
-  cur: RenderState['activeEndpoint']
-): RenderState['activeEndpoint'] =>
-  hit === 'period-end' ? 'end' : hit === 'period-start' ? 'start' : cur;
-
 const pointerOffset = (
   r: Record<'left' | 'top' | 'width' | 'height', number>,
   pt: Record<'clientX' | 'clientY', number>
@@ -256,6 +247,5 @@ export const analogClockDrag = {
   resolveKeySelect,
   stepByKey,
   nextAngles,
-  nextEndpoint,
   pointerOffset,
 };

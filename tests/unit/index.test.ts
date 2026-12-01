@@ -7,5 +7,6 @@ describe('src/theme barrel index', () => {
     expect(typeof theme.webglProgram.createProgram).toBe('function');
     expect(typeof theme.timelineState.clampIndex).toBe('function');
     expect(typeof theme.scheduleDrag.snapDelta).toBe('function');
+    expect(typeof theme.analogClockPeriod.periodHandlePos).toBe('function');
   });
 });

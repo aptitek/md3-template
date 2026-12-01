@@ -1,6 +1,7 @@
 export { type CalendarProps, calendarMath, calendarDom } from './calendar-dom';
 export type { AnalogClockProps, ClockFormat } from './analog-clock-math';
 export { analogClockRuntime, analogClockDrag } from './analog-clock-svg';
+export { analogClockPeriod, type PeriodHandlePos } from './analog-clock-period';
 export { analogClockMath, type ClockTime } from './analog-clock-svg';
 export { digitalClockState, digitalClockDom } from './digital-clock-dom';
 export type { DigitalClockProps } from './digital-clock-state';

@@ -407,6 +407,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       });
       minimalCleanup?.();
       expect(typeof resolveEffectiveAccordeonMode).toBe('function');
+      expect(typeof syncAccordeonMeshHost).toBe('function');
     });
   });
 });

@@ -1,5 +1,6 @@
 import { analogClockDrag } from './analog-clock-drag';
 import { analogClockMath, type ClockTime } from './analog-clock-math';
+import { analogClockPeriod } from './analog-clock-period';
 
 type ClockHand = Parameters<typeof analogClockMath.buildPuckSvg>[1];
 type DragTarget = ReturnType<typeof analogClockDrag.pickTarget>;
@@ -75,10 +76,9 @@ function patchPeriod(h: AnalogClockHost, e: Entry): void {
     'd',
     analogClockMath.buildPeriodSectorPath(sD, eD, analogClockMath.WAVE_R + 10),
   ]);
-  (['start', 'end'] as const).forEach((ep) => {
-    const sel = `.analog_clock_period_handle_${ep}`;
-    setAttr(h, sel, ['style', `transform:rotate(${e.angles[ep]}deg)`]);
-    setAttr(h, sel, ['data-selected', String(e.selected === `period-${ep}`)]);
+  analogClockPeriod.patchPeriodHandles(h, [sD, eD], {
+    angles: e.angles,
+    selected: e.selected,
   });
 }
 
@@ -173,8 +173,7 @@ const lockDrag = (h: AnalogClockHost, target: DragTarget) => {
   if (u) HOST_STATE.set(h, { ...u, selected: target, dragging: target });
 };
 const selectOnly = (ctx: ActiveCtx, hit: DragTarget) => {
-  const ep = analogClockDrag.nextEndpoint(hit, ctx.entry.state.activeEndpoint);
-  syncStage(ctx.host, { ...ctx.entry.state, activeEndpoint: ep }, hit);
+  syncStage(ctx.host, ctx.entry.state, hit);
   lockDrag(ctx.host, hit);
 };
 const moveTarget = (

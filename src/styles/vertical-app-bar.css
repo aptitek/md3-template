@@ -387,8 +387,35 @@
   --m3e-badge-medium-line-height: 14px;
 }
 
+@media (max-width: 599px) {
+  .override-vertical-app-bar.vertical-app-bar_root::part(base) {
+    flex-direction: row;
+    align-items: center;
+    min-block-size: 64px;
+    padding-inline: var(--spacing-sm);
+    border-inline: none;
+    border-block-end: var(--border-hairline) solid var(--theme-outline-variant);
+  }
+
+  .override-vertical-app-bar.vertical-app-bar_root::part(top),
+  .override-vertical-app-bar.vertical-app-bar_root::part(bottom) {
+    inline-size: auto;
+    flex-direction: row;
+    padding-block: var(--size-zero);
+    padding-inline: var(--spacing-xs);
+  }
+
+  .override-vertical-app-bar.vertical-app-bar_root::part(middle) {
+    inline-size: auto;
+    flex-direction: row;
+    align-items: center;
+    block-size: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vertical-app-bar_root,
+  .override-vertical-app-bar.vertical-app-bar_root::part(base),
   .vertical-app-bar_chip,
   .override-vertical-app-bar m3e-badge.vertical-app-bar_badge {
     transition: none;

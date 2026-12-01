@@ -79,6 +79,15 @@ export const ReadOnlyDisplay: Story = {
   },
 };
 
+export const AlignedPeriodHandles: Story = {
+  args: {
+    mode: 'period',
+    format: '24h',
+    value: { hours: 9, minutes: 0 },
+    endValue: { hours: 9, minutes: 0 },
+  },
+};
+
 export const ModesShowcase: Story = {
   render: () => (
     <Flex className={clockShowcaseRecipe()}>
