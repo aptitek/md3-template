@@ -71,6 +71,7 @@ import {
   THEME_MODES,
   THEME_NAMES,
   THEMES,
+  TIME_ANIMATION_PRESETS,
   toThemeCssVariables,
   VerticalAppBar,
   verticalAppBarShadow,
@@ -90,6 +91,7 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(SECURITY_ANIMATION_PRESETS['security-padlock']).toContain(
       'anim_padlock_shackle'
     );
+    expect(TIME_ANIMATION_PRESETS['time-clock']).toContain('anim_clock_minute');
     expect(typeof switchShadow.attachSwitchSlots).toBe('function');
     expect(typeof accordeonSpatial.resolvePanelCount).toBe('function');
     expect(typeof createAccordeonMeshRenderer).toBe('function');

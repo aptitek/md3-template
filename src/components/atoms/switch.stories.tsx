@@ -219,9 +219,41 @@ export const SecurityAccessSwitchRestricted: Story = {
   },
 };
 
+export const TimeModeSwitch12h: Story = {
+  args: {
+    checked: false,
+    size: 'large',
+    background: <AnimationDecorator preset="time-dial" active={false} />,
+    handleContent: <AnimationDecorator preset="time-clock" active={false} />,
+  },
+};
+
+export const TimeModeSwitch24h: Story = {
+  args: {
+    checked: true,
+    size: 'large',
+    background: <AnimationDecorator preset="time-dial" active={true} />,
+    handleContent: <AnimationDecorator preset="time-clock" active={true} />,
+  },
+};
+
 export const FancySwitchesShowcase: Story = {
   render: () => (
     <Flex className={switchShowcaseRecipe()}>
+      <Switch
+        checked={false}
+        size="large"
+        background={<AnimationDecorator preset="time-dial" active={false} />}
+        handleContent={
+          <AnimationDecorator preset="time-clock" active={false} />
+        }
+      />
+      <Switch
+        checked={true}
+        size="large"
+        background={<AnimationDecorator preset="time-dial" active={true} />}
+        handleContent={<AnimationDecorator preset="time-clock" active={true} />}
+      />
       <Switch
         checked={false}
         size="large"

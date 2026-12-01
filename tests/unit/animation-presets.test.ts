@@ -63,7 +63,7 @@ function createMockHost(): {
 }
 
 describe('animation-presets domain module', () => {
-  it('defines all 14 themed SVG presets with semantic class hooks and no hardcoded hex colors', () => {
+  it('defines all 16 themed SVG presets with semantic class hooks and no hardcoded hex colors', () => {
     const names = Object.keys(ANIMATION_PRESETS);
     expect(names).toEqual([
       'celestial-sky',
@@ -80,6 +80,8 @@ describe('animation-presets domain module', () => {
       'commute-walker',
       'security-vault',
       'security-padlock',
+      'time-dial',
+      'time-clock',
     ]);
     for (const svg of Object.values(ANIMATION_PRESETS)) {
       expect(svg).toContain('<svg');

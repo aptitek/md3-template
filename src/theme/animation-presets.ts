@@ -11,6 +11,10 @@ import {
   SECURITY_ANIMATION_PRESETS,
   type SecurityAnimationPresetName,
 } from './security-animation-presets';
+import {
+  TIME_ANIMATION_PRESETS,
+  type TimeAnimationPresetName,
+} from './time-animation-presets';
 
 export type AnimationPresetName =
   | 'celestial-sky'
@@ -21,7 +25,8 @@ export type AnimationPresetName =
   | 'orbital-compass'
   | LanguageAnimationPresetName
   | CommuteAnimationPresetName
-  | SecurityAnimationPresetName;
+  | SecurityAnimationPresetName
+  | TimeAnimationPresetName;
 
 export type AnimationSpeed = 'fast' | 'normal' | 'slow';
 export type AnimationTrigger = 'state' | 'hover' | 'press' | 'always';
@@ -112,12 +117,9 @@ const CELESTIAL_ORB_SVG = [
   '</g>',
   '<circle class="anim_sun_disc" cx="16" cy="16" r="9.4" />',
   '<g class="anim_moon_group">',
-  '<circle class="anim_moon_disc" cx="16" cy="16" r="11" />',
-  '<circle class="anim_moon_crater" cx="12.4" cy="12.8" r="2.7" />',
-  '<circle class="anim_moon_crater" cx="20.4" cy="18.6" r="2.1" />',
-  '<circle class="anim_moon_crater" cx="15.2" cy="21.4" r="1.4" />',
-  '</g>',
-  '</svg>',
+  '<circle class="anim_moon_disc" cx="16" cy="16" r="11" /><circle class="anim_moon_crater" cx="12.4" cy="12.8" r="2.7" />',
+  '<circle class="anim_moon_crater" cx="20.4" cy="18.6" r="2.1" /><circle class="anim_moon_crater" cx="15.2" cy="21.4" r="1.4" />',
+  '</g></svg>',
 ].join('');
 
 const AURORA_WAVES_SVG = [
@@ -131,19 +133,15 @@ const AURORA_WAVES_SVG = [
 const SPARKLE_BURST_SVG = [
   '<svg class="anim_svg anim_sparkle_burst" viewBox="0 0 32 32" aria-hidden="true">',
   '<path class="anim_sparkle_main" d="M16 4 L18.8 13.2 L28 16 L18.8 18.8 L16 28 L13.2 18.8 L4 16 L13.2 13.2 Z" />',
-  '<circle class="anim_sparkle_orb anim_sparkle_orb_a" cx="7" cy="8" r="1.9" />',
-  '<circle class="anim_sparkle_orb anim_sparkle_orb_b" cx="25" cy="9" r="1.6" />',
-  '<circle class="anim_sparkle_orb anim_sparkle_orb_c" cx="24" cy="24" r="1.9" />',
-  '<circle class="anim_sparkle_orb anim_sparkle_orb_d" cx="8" cy="24" r="1.4" />',
+  '<circle class="anim_sparkle_orb anim_sparkle_orb_a" cx="7" cy="8" r="1.9" /><circle class="anim_sparkle_orb anim_sparkle_orb_b" cx="25" cy="9" r="1.6" />',
+  '<circle class="anim_sparkle_orb anim_sparkle_orb_c" cx="24" cy="24" r="1.9" /><circle class="anim_sparkle_orb anim_sparkle_orb_d" cx="8" cy="24" r="1.4" />',
   '</svg>',
 ].join('');
 
 const RADAR_PULSE_SVG = [
   '<svg class="anim_svg anim_radar_pulse" viewBox="0 0 64 64" aria-hidden="true">',
-  '<circle class="anim_radar_ring anim_radar_ring_a" cx="32" cy="32" r="22" />',
-  '<circle class="anim_radar_ring anim_radar_ring_b" cx="32" cy="32" r="14" />',
-  '<path class="anim_radar_sweep" d="M32 32 L32 8 A24 24 0 0 1 54 24 Z" />',
-  '<circle class="anim_radar_core" cx="32" cy="32" r="4.5" />',
+  '<circle class="anim_radar_ring anim_radar_ring_a" cx="32" cy="32" r="22" /><circle class="anim_radar_ring anim_radar_ring_b" cx="32" cy="32" r="14" />',
+  '<path class="anim_radar_sweep" d="M32 32 L32 8 A24 24 0 0 1 54 24 Z" /><circle class="anim_radar_core" cx="32" cy="32" r="4.5" />',
   '</svg>',
 ].join('');
 
@@ -168,6 +166,7 @@ export const ANIMATION_PRESETS: Record<AnimationPresetName, string> = {
   ...LANGUAGE_ANIMATION_PRESETS,
   ...COMMUTE_ANIMATION_PRESETS,
   ...SECURITY_ANIMATION_PRESETS,
+  ...TIME_ANIMATION_PRESETS,
 } as const;
 
 type EngagementSpec = {

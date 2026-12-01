@@ -14,6 +14,8 @@ export { LANGUAGE_ANIMATION_PRESETS } from './theme/language-animation-presets';
 export type { LanguageAnimationPresetName } from './theme/language-animation-presets';
 export { SECURITY_ANIMATION_PRESETS } from './theme/security-animation-presets';
 export type { SecurityAnimationPresetName } from './theme/security-animation-presets';
+export { TIME_ANIMATION_PRESETS } from './theme/time-animation-presets';
+export type { TimeAnimationPresetName } from './theme/time-animation-presets';
 export type { AnimationDecoratorHandlers } from './theme/animation-presets';
 export type { AnimationDecoratorHost } from './theme/animation-presets';
 export type { AnimationDecoratorProps } from './theme/animation-presets';

@@ -113,7 +113,8 @@
 }
 
 .anim_walker_puck,
-.anim_padlock_puck {
+.anim_padlock_puck,
+.anim_clock_puck {
   fill: var(--theme-surface-container-lowest);
   stroke: var(--theme-tertiary);
   stroke-width: 1.8;

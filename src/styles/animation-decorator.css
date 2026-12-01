@@ -60,7 +60,8 @@
 }
 
 .anim_decorator[data-preset='celestial-sky']::before,
-.anim_decorator[data-preset='security-vault']::before {
+.anim_decorator[data-preset='security-vault']::before,
+.anim_decorator[data-preset='time-dial']::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -75,7 +76,8 @@
 }
 
 [data-theme='debug'] .anim_decorator[data-preset='celestial-sky']::before,
-[data-theme='debug'] .anim_decorator[data-preset='security-vault']::before {
+[data-theme='debug'] .anim_decorator[data-preset='security-vault']::before,
+[data-theme='debug'] .anim_decorator[data-preset='time-dial']::before {
   background: linear-gradient(
     180deg,
     var(--colors-neon-void) 0%,
@@ -408,7 +410,8 @@
    ========================================================================== */
 
 .anim_decorator[data-preset='aurora-waves'],
-.anim_decorator[data-preset='security-vault'] {
+.anim_decorator[data-preset='security-vault'],
+.anim_decorator[data-preset='time-dial'] {
   background: linear-gradient(
     135deg,
     var(--theme-surface-container-highest) 0%,

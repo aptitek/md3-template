@@ -1,0 +1,239 @@
+/* ==========================================================================
+   12h / 24h Time Mode Switch Presets: Clear AM/PM <-> 24H Dial & Clock Morph
+   ========================================================================== */
+
+.anim_decorator[data-preset='time-dial'][data-active='true']::before,
+.anim_decorator[data-preset='time-dial'][data-trigger='always']::before,
+.anim_decorator[data-preset='time-dial'][data-trigger='hover']:hover::before,
+.anim_decorator[data-preset='time-dial'][data-engaged='true']::before {
+  opacity: 1;
+}
+
+.anim_dial_ticks line {
+  stroke: color-mix(in srgb, var(--theme-outline) 45%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke var(--anim-duration) var(--anim-ease);
+}
+
+.anim_decorator[data-active='true'] .anim_dial_ticks line {
+  stroke: color-mix(in srgb, var(--theme-info) 45%, transparent);
+}
+
+.anim_dial_ampm,
+.anim_dial_24h {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--anim-duration) var(--anim-ease),
+    transform var(--anim-duration) var(--anim-ease);
+}
+
+.anim_dial_ampm {
+  stroke: var(--theme-tertiary);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.anim_dial_rule {
+  stroke: color-mix(in srgb, var(--theme-tertiary) 45%, transparent);
+  stroke-width: 1.2;
+}
+
+.anim_dial_24h {
+  stroke: var(--theme-info);
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.anim_decorator[data-active='true'] .anim_dial_ampm,
+.anim_decorator[data-trigger='hover']:hover .anim_dial_ampm,
+.anim_decorator[data-engaged='true'] .anim_dial_ampm {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.anim_decorator[data-active='true'] .anim_dial_24h,
+.anim_decorator[data-trigger='hover']:hover .anim_dial_24h,
+.anim_decorator[data-engaged='true'] .anim_dial_24h {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ==========================================================================
+   Preset: Time Clock (12 -> Sweeping Clock Hands -> 24 Handle Morph)
+   ========================================================================== */
+
+.anim_decorator[data-preset='time-clock'] {
+  overflow: visible;
+}
+
+.anim_clock_puck {
+  stroke: var(--theme-tertiary);
+}
+
+.anim_decorator[data-active='true'] .anim_clock_puck,
+.anim_decorator[data-trigger='hover']:hover .anim_clock_puck,
+.anim_decorator[data-engaged='true'] .anim_clock_puck {
+  stroke: var(--theme-info);
+}
+
+.anim_clock_marks line {
+  stroke: color-mix(in srgb, var(--theme-outline) 55%, transparent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.anim_clock_12,
+.anim_clock_24,
+.anim_clock_hands {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+}
+
+.anim_clock_12 {
+  stroke: var(--theme-tertiary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+  animation: anim-clock-num-in calc(var(--anim-duration) * 2) var(--anim-ease)
+    both;
+}
+
+.anim_clock_24 {
+  stroke: var(--theme-info);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: anim-clock-num-out calc(var(--anim-duration) * 2) var(--anim-ease)
+    both;
+}
+
+.anim_clock_hands {
+  opacity: 0;
+  animation: anim-clock-hands-ccw calc(var(--anim-duration) * 2)
+    var(--anim-ease) both;
+}
+
+.anim_clock_hour {
+  stroke: var(--theme-on-surface);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.anim_clock_minute {
+  stroke: var(--theme-info);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.anim_clock_hub {
+  fill: var(--theme-error);
+}
+
+.anim_decorator[data-active='true'] .anim_clock_12,
+.anim_decorator[data-trigger='always'] .anim_clock_12,
+.anim_decorator[data-trigger='hover']:hover .anim_clock_12,
+.anim_decorator[data-engaged='true'] .anim_clock_12 {
+  opacity: 0;
+  animation: anim-clock-num-out calc(var(--anim-duration) * 2) var(--anim-ease)
+    both;
+}
+
+.anim_decorator[data-active='true'] .anim_clock_24,
+.anim_decorator[data-trigger='always'] .anim_clock_24,
+.anim_decorator[data-trigger='hover']:hover .anim_clock_24,
+.anim_decorator[data-engaged='true'] .anim_clock_24 {
+  opacity: 1;
+  animation: anim-clock-num-in calc(var(--anim-duration) * 2) var(--anim-ease)
+    both;
+}
+
+.anim_decorator[data-active='true'] .anim_clock_hands,
+.anim_decorator[data-trigger='always'] .anim_clock_hands,
+.anim_decorator[data-trigger='hover']:hover .anim_clock_hands,
+.anim_decorator[data-engaged='true'] .anim_clock_hands {
+  animation: anim-clock-hands-cw calc(var(--anim-duration) * 2) var(--anim-ease)
+    both;
+}
+
+@keyframes anim-clock-num-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  26% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes anim-clock-num-in {
+  0%,
+  70% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes anim-clock-hands-cw {
+  0%,
+  16% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.6);
+  }
+  42%,
+  62% {
+    opacity: 1;
+    transform: rotate(220deg) scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: rotate(360deg) scale(0.6);
+  }
+}
+
+@keyframes anim-clock-hands-ccw {
+  0%,
+  16% {
+    opacity: 0;
+    transform: rotate(360deg) scale(0.6);
+  }
+  42%,
+  62% {
+    opacity: 1;
+    transform: rotate(140deg) scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim_dial_ticks line,
+  .anim_dial_ampm,
+  .anim_dial_24h,
+  .anim_clock_puck,
+  .anim_clock_12,
+  .anim_clock_24,
+  .anim_clock_hands {
+    animation: none;
+    transition: none;
+  }
+}
