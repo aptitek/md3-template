@@ -190,12 +190,43 @@
 }
 
 .calendar_grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 32px;
   gap: 4px;
 }
 
+.calendar_selector_pill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc((100% - 24px) / 7);
+  block-size: 32px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(
+    calc(var(--cal-sel-col, 0) * (100% + 4px)),
+    calc(var(--cal-sel-row, 0) * 36px)
+  );
+  transition: transform 300ms cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.calendar_selector_pill::before {
+  content: '';
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-full);
+  background-color: var(--theme-primary);
+  box-shadow: 0 3px 8px
+    color-mix(in srgb, var(--theme-primary) 35%, transparent);
+}
+
 .calendar_cell_btn {
+  position: relative;
+  z-index: 1;
   --m3e-button-container-height: 32px;
   --m3e-button-leading-space: 0px;
   --m3e-button-trailing-space: 0px;
@@ -208,6 +239,8 @@
 }
 
 .calendar_cell {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -219,10 +252,7 @@
   font-size: 0.86rem;
   font-weight: 700;
   color: var(--theme-on-surface);
-  transition:
-    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 220ms ease,
-    color 220ms ease;
+  transition: color 220ms ease;
 }
 
 .calendar_cell[data-outside='true'] {
@@ -231,11 +261,7 @@
 }
 
 .calendar_cell[data-selected='true'] {
-  background-color: var(--theme-primary);
   color: var(--theme-on-primary);
-  box-shadow: 0 3px 8px
-    color-mix(in srgb, var(--theme-primary) 35%, transparent);
-  transform: scale(1.06);
 }
 
 .calendar_tear_ghost {
@@ -329,6 +355,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .calendar_tear_ghost,
+  .calendar_selector_pill,
   .calendar_cell {
     animation: none;
     transition: none;

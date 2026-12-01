@@ -37,6 +37,7 @@ describe('Calendar Atom', () => {
       <Calendar view="week" value={{ year: 2026, month: 12, day: 1 }} />
     );
     expect(weekHtml).toContain('role="grid"');
+    expect(weekHtml).toContain('calendar_selector_pill');
     expect(weekHtml).toContain('role="gridcell"');
     expect(weekHtml).toContain('data-date="2026-12-01"');
     expect(weekHtml).toContain('aria-selected="true"');

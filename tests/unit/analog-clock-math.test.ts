@@ -80,6 +80,9 @@ describe('analog-clock-math domain module', () => {
 
     const fullSector = analogClockMath.buildPeriodSectorPath(45, 45);
     expect(fullSector).toContain('A78 78 0 1 1 120 198');
+    expect(analogClockMath.R_HOUR).toBe(50);
+    expect(analogClockMath.WAVE_R).toBe(78);
+    expect(analogClockMath.R_MINUTE).toBe(97);
   });
 
   it('converts pointer coordinates to angles and snaps hours/minutes preserving AM/PM', () => {

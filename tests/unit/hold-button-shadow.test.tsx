@@ -102,6 +102,9 @@ describe('HoldButton Atom (Shadow DOM Cone Border & Shape Injection)', () => {
     expect(mockBase.getInsertedHtml()).toContain(
       ':host([data-completed="true"]) .base::before{--hold-angle:360deg}'
     );
+    expect(mockBase.getInsertedHtml()).toContain(
+      ':host(:not([data-shape="rounded"])) .base{padding:var(--hold-border-width,3px)!important;border-radius:0px!important}'
+    );
 
     let headPos = '';
     let headHtml = '';

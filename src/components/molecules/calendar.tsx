@@ -76,6 +76,7 @@ function renderGrid(s: Resolved, p: CalendarProps): ReactElement {
         ))}
       </Box>
       <Box className="calendar_grid" role="row">
+        <Box className="calendar_selector_pill" aria-hidden="true" />
         {calendarMath.buildGridCells(s).map((c) => renderCell(c, s, p))}
       </Box>
     </Box>

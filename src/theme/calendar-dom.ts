@@ -1,14 +1,14 @@
 import { calendarMath, type CalendarProps } from './calendar-math';
 
 type CalendarDate = NonNullable<CalendarProps['value']>;
-
 type CalendarResolved = ReturnType<typeof calendarMath.resolveState>;
 
 type CalNode = {
   readonly getAttribute?: (name: string) => string | null;
   readonly setAttribute: (name: string, value: string) => void;
   readonly replaceChildren: (...nodes: readonly string[]) => void;
-  readonly querySelectorAll?: (sel: string) => Iterable<CalNode>;
+  readonly querySelector?: (sel: string) => CalNode | null;
+  readonly style?: { readonly setProperty: (k: string, v: string) => void };
 };
 
 type CalHost = {
@@ -24,6 +24,7 @@ type CalKeyEvent = {
 };
 
 const HOST_STATE = new WeakMap<CalHost, CalendarResolved>();
+const PROP_KEY = new WeakMap<CalHost, string>();
 const DAY_KEYS: Readonly<Record<string, number>> = {
   ArrowRight: 1,
   ArrowLeft: -1,
@@ -71,11 +72,19 @@ function triggerTearGhost(
   ghost.setAttribute('data-tear', nextTearToken(ghost, dir));
 }
 
+function syncSelectorPill(
+  host: CalHost,
+  pos: { readonly col: number; readonly row: number }
+): void {
+  const style = q(host, '.calendar_grid')?.style;
+  if (!style) return;
+  style.setProperty('--cal-sel-col', String(pos.col));
+  style.setProperty('--cal-sel-row', String(pos.row));
+}
+
 function patchGridCells(host: CalHost, next: CalendarResolved): void {
-  const cells =
-    next.view === 'month'
-      ? calendarMath.buildMonthCells(next.date, next.locale)
-      : calendarMath.buildWeekCells(next.date, next.locale);
+  const cells = calendarMath.buildGridCells(next);
+  syncSelectorPill(host, calendarMath.getSelectedGridPos(cells));
   const nodes = host.querySelectorAll
     ? Array.from(host.querySelectorAll('[data-cal-cell]'))
     : [];
@@ -110,14 +119,19 @@ function patchHeaderAndSheet(host: CalHost, next: CalendarResolved): void {
   );
 }
 
-function isGridView(view: CalendarResolved['view']): boolean {
-  return view === 'week' || view === 'month';
-}
+const isGridView = (view: CalendarResolved['view']): boolean =>
+  view === 'week' || view === 'month';
 
-function resolveDir(prev: CalendarDate, next: CalendarDate): 1 | -1 {
-  return calendarMath.formatDateKey(next) >= calendarMath.formatDateKey(prev)
-    ? 1
-    : -1;
+const resolveDir = (prev: CalendarDate, next: CalendarDate): 1 | -1 =>
+  calendarMath.formatDateKey(next) >= calendarMath.formatDateKey(prev) ? 1 : -1;
+
+function maybeTear(
+  host: CalHost,
+  prev: CalendarResolved,
+  next: CalendarResolved
+): void {
+  if (!calendarMath.shouldTearSheet(next.view, prev.date, next.date)) return;
+  triggerTearGhost(host, prev, resolveDir(prev.date, next.date));
 }
 
 function syncDom(
@@ -126,15 +140,32 @@ function syncDom(
   next: CalendarResolved
 ): void {
   if (!host) return;
-  triggerTearGhost(host, prev, resolveDir(prev.date, next.date));
+  maybeTear(host, prev, next);
   HOST_STATE.set(host, next);
   host.setAttribute('data-date', calendarMath.formatDateKey(next.date));
   patchHeaderAndSheet(host, next);
   if (isGridView(next.view)) patchGridCells(host, next);
 }
 
+const buildPropKey = (s: CalendarResolved): string =>
+  `${calendarMath.formatDateKey(s.date)}:${s.view}:${s.mode}:${s.locale}`;
+
+const isUnchangedHost = (host: CalHost, key: string): boolean =>
+  PROP_KEY.get(host) === key && HOST_STATE.has(host);
+
+const syncGridOnBind = (host: CalHost, state: CalendarResolved): void => {
+  if (!isGridView(state.view)) return;
+  syncSelectorPill(
+    host,
+    calendarMath.getSelectedGridPos(calendarMath.buildGridCells(state))
+  );
+};
+
 function bindHost(host: CalHost | null, state: CalendarResolved): void {
-  if (host) HOST_STATE.set(host, state);
+  if (!host || isUnchangedHost(host, buildPropKey(state))) return;
+  PROP_KEY.set(host, buildPropKey(state));
+  HOST_STATE.set(host, state);
+  syncGridOnBind(host, state);
 }
 
 function resolveLive(
@@ -173,6 +204,21 @@ function stepFromTarget(
   applyDate(live, nextDate, ctx.onChange);
 }
 
+const queryChildCell = (target: unknown): CalNode | null => {
+  const qs = Reflect.get(Object(target), 'querySelector');
+  return typeof qs === 'function' ? qs.call(target, '[data-cal-cell]') : null;
+};
+const readAttrDate = (node: CalNode | null): string | null =>
+  node?.getAttribute ? node.getAttribute('data-date') : null;
+
+function readLiveCellKey(
+  target: EventTarget | null | undefined,
+  fallback: string
+): string {
+  if (!isObj(target)) return fallback;
+  return readAttrDate(queryChildCell(target)) ?? fallback;
+}
+
 function selectDateKey(
   target: EventTarget | null | undefined,
   ctx: {
@@ -182,7 +228,7 @@ function selectDateKey(
   }
 ): void {
   const live = resolveLive(target, ctx.state);
-  const parsed = calendarMath.parseDateKey(ctx.key);
+  const parsed = calendarMath.parseDateKey(readLiveCellKey(target, ctx.key));
   if (live.state.isReadonly || !parsed) return;
   applyDate(live, parsed, ctx.onChange);
 }

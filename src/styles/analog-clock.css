@@ -119,12 +119,17 @@
   );
 }
 
-.analog_clock_period_handle_start[data-active='true']
+.analog_clock_period_handle_start[data-selected='true']
   .analog_clock_marker_start,
-.analog_clock_period_handle_end[data-active='true'] .analog_clock_marker_end,
+.analog_clock_period_handle_end[data-selected='true'] .analog_clock_marker_end {
+  transform: scale(1.28);
+  stroke: var(--theme-on-surface);
+  stroke-width: 3;
+}
+
 .analog_clock_period_handle_start:hover .analog_clock_marker_start,
 .analog_clock_period_handle_end:hover .analog_clock_marker_end {
-  transform: scale(1.22);
+  transform: scale(1.18);
 }
 
 .analog_clock_marker_start {
@@ -139,6 +144,7 @@
 .analog_clock_handle_group_minute {
   transform-box: view-box;
   transform-origin: 120px 120px;
+  cursor: grab;
   transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -155,19 +161,32 @@
   stroke-width: 2.5;
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    stroke 200ms ease;
   filter: drop-shadow(
     0 3px 8px color-mix(in srgb, var(--theme-shadow) 34%, transparent)
   );
 }
 
 .analog_clock:not([data-mode='readonly'])
-  .analog_clock_stage:hover
+  .analog_clock_handle_group_hour[data-selected='true']
   .analog_clock_handle_hour,
 .analog_clock:not([data-mode='readonly'])
-  .analog_clock_stage:hover
+  .analog_clock_handle_group_minute[data-selected='true']
   .analog_clock_handle_minute {
-  transform: scale(1.1);
+  transform: scale(1.12);
+  stroke: var(--theme-on-surface);
+  stroke-width: 3.2;
+}
+
+.analog_clock:not([data-mode='readonly'])
+  .analog_clock_handle_group_hour:hover
+  .analog_clock_handle_hour,
+.analog_clock:not([data-mode='readonly'])
+  .analog_clock_handle_group_minute:hover
+  .analog_clock_handle_minute {
+  transform: scale(1.08);
 }
 
 .analog_clock_handle_hour {

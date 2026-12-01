@@ -7,6 +7,10 @@ import {
 } from '../../scripts/lint-exports.ts';
 import {
   A11Y_STRINGS,
+  Map3D,
+  mapRuntime,
+  mapState,
+  mapStyle,
   Accordeon,
   ACCORDEON_SHADERS,
   accordeonSpatial,
@@ -209,6 +213,10 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     const primaryToken = md3SemanticTokens.colors.primary;
     expect(primaryToken.value.base).toBe('var(--theme-primary)');
     expect(md3Recipes.surfaceCard.className).toBe('md3-surface-card');
+    expect(typeof Map3D).toBe('function');
+    expect(typeof mapStyle.buildMapStyle).toBe('function');
+    expect(typeof mapState.resolveState).toBe('function');
+    expect(typeof mapRuntime.mountHost).toBe('function');
   });
 
   it('validates that 100% of public symbols in src/ are re-exported from src/index.ts', () => {

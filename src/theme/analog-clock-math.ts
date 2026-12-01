@@ -1,27 +1,20 @@
-export type ClockTime = {
-  readonly hours: number;
-  readonly minutes: number;
-};
-
+export type ClockTime = Record<'hours' | 'minutes', number>;
 type ClockMode = 'single' | 'period' | 'readonly';
 export type ClockFormat = '12h' | '24h';
 type ClockEndpoint = 'start' | 'end';
 type ClockHand = 'hour' | 'minute';
 type ClockReadoutMode = 'time' | 'duration' | 'none';
-
 type AnalogClockRenderState = {
   readonly mode: ClockMode;
   readonly format: ClockFormat;
-  readonly start: ClockTime;
-  readonly end: ClockTime;
   readonly activeEndpoint: ClockEndpoint;
+  readonly readoutMode: ClockReadoutMode;
   readonly minuteStep: number;
   readonly hasPeriod: boolean;
-  readonly readoutMode: ClockReadoutMode;
-};
-
-export type AnalogClockProps = {
-  readonly id?: string;
+} & Record<'start' | 'end', ClockTime>;
+export type AnalogClockProps = Partial<
+  Record<'id' | 'ariaLabel' | 'locale' | 'className' | 'dataTestId', string>
+> & {
   readonly mode?: ClockMode;
   readonly format?: ClockFormat;
   readonly value?: ClockTime;
@@ -31,16 +24,14 @@ export type AnalogClockProps = {
   readonly showReadout?: boolean;
   readonly readoutMode?: ClockReadoutMode;
   readonly size?: number;
-  readonly ariaLabel?: string;
-  readonly locale?: string;
-  readonly className?: string;
-  readonly dataTestId?: string;
   readonly onChange?: (value: ClockTime, endValue?: ClockTime) => void;
 };
 
 const CX = 120;
 const CY = 120;
+const R_HOUR = 50;
 const WAVE_R = 78;
+const R_MINUTE = 97;
 const DEFAULT_START: ClockTime = { hours: 10, minutes: 10 };
 const DEFAULT_END: ClockTime = { hours: 13, minutes: 45 };
 
@@ -72,16 +63,14 @@ function formatDuration(totalMinutes: number): string {
   const clamped = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(clamped / 60);
   const m = clamped % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
+  return h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
 const timeToAngles = (time: ClockTime) => {
-  const clean = normalizeTime(time);
+  const c = normalizeTime(time);
   return {
-    hourDeg: ((clean.hours % 12) + clean.minutes / 60) * 30,
-    minuteDeg: clean.minutes * 6,
+    hourDeg: ((c.hours % 12) + c.minutes / 60) * 30,
+    minuteDeg: c.minutes * 6,
   };
 };
 const polarPoint = (deg: number, radius: number) => {
@@ -92,16 +81,12 @@ const polarPoint = (deg: number, radius: number) => {
   };
 };
 
-function buildCookiePath(): string {
-  const cmds = Array.from({ length: 144 }, (_, i) => {
+const buildCookiePath = (): string =>
+  `${Array.from({ length: 144 }, (_, i) => {
     const theta = (i / 144) * Math.PI * 2;
     const r = 104 + 5.6 * Math.cos(12 * theta);
-    const x = round2(CX + r * Math.cos(theta - Math.PI / 2));
-    const y = round2(CY + r * Math.sin(theta - Math.PI / 2));
-    return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
-  });
-  return `${cmds.join(' ')} Z`;
-}
+    return `${i === 0 ? 'M' : 'L'} ${round2(CX + r * Math.cos(theta - Math.PI / 2))} ${round2(CY + r * Math.sin(theta - Math.PI / 2))}`;
+  }).join(' ')} Z`;
 
 const computeArcSpanDeg = (startDeg: number, endDeg: number): number =>
   wrapMod(endDeg - startDeg, 360) || 360;
@@ -109,14 +94,14 @@ const computeArcSpanDeg = (startDeg: number, endDeg: number): number =>
 function buildWavyArcPath(startDeg: number, endDeg: number): string {
   const span = computeArcSpanDeg(startDeg, endDeg);
   const steps = Math.max(24, Math.ceil((span / 360) * 144));
-  const cmds = Array.from({ length: steps + 1 }, (_, i) => {
+  return Array.from({ length: steps + 1 }, (_, i) => {
     const t = i / steps;
-    const deg = startDeg + span * t;
-    const wave = Math.sin(t * (span / 360) * 48 * Math.PI) * 3.1;
-    const pt = polarPoint(deg, WAVE_R + wave);
+    const pt = polarPoint(
+      startDeg + span * t,
+      WAVE_R + Math.sin(t * (span / 360) * 48 * Math.PI) * 3.1
+    );
     return `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
-  });
-  return cmds.join(' ');
+  }).join(' ');
 }
 
 function buildSectorAt(startDeg: number, endDeg: number, r: number): string {
@@ -135,35 +120,26 @@ const buildPeriodSectorPath = (
   radius?: number
 ): string => buildSectorAt(startDeg, endDeg, radius ?? WAVE_R);
 
-function buildFullWavyRingPath(): string {
-  const cmds = Array.from({ length: 180 }, (_, i) => {
-    const deg = i * 2;
-    const wave = Math.sin((deg / 360) * 18 * Math.PI * 2) * 3.2;
-    const pt = polarPoint(deg, WAVE_R + wave);
+const buildFullWavyRingPath = (): string =>
+  `${Array.from({ length: 180 }, (_, i) => {
+    const pt = polarPoint(
+      i * 2,
+      WAVE_R + Math.sin(((i * 2) / 360) * 18 * Math.PI * 2) * 3.2
+    );
     return `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
-  });
-  return `${cmds.join(' ')} Z`;
-}
+  }).join(' ')} Z`;
 
-function shortestAngle(prevDeg: number, targetDeg: number): number {
-  const delta = wrapMod(targetDeg - prevDeg + 180, 360) - 180;
-  return round2(prevDeg + delta);
-}
+const shortestAngle = (prevDeg: number, targetDeg: number): number =>
+  round2(prevDeg + (wrapMod(targetDeg - prevDeg + 180, 360) - 180));
 
-function applyHourFromAngle(deg: number, cur: ClockTime): ClockTime {
-  const hour12 = Math.round(deg / 30) % 12;
-  return normalizeTime({
-    hours: cur.hours >= 12 ? hour12 + 12 : hour12,
+const applyHourFromAngle = (deg: number, cur: ClockTime): ClockTime =>
+  normalizeTime({
+    hours: (cur.hours >= 12 ? 12 : 0) + (Math.round(deg / 30) % 12),
     minutes: cur.minutes,
   });
-}
 
-function resolveRolloverDelta(prevMin: number, nextMin: number): number {
-  const diff = nextMin - prevMin;
-  if (diff < -30) return 1;
-  if (diff > 30) return -1;
-  return 0;
-}
+const resolveRolloverDelta = (prev: number, next: number): number =>
+  next - prev < -30 ? 1 : next - prev > 30 ? -1 : 0;
 
 function applyMinuteFromAngle(
   deg: number,
@@ -180,15 +156,17 @@ const stepTime = (time: ClockTime, deltaMinutes: number): ClockTime => {
   const total = wrapMod(toTotalMinutes(time) + deltaMinutes, 1440);
   return { hours: Math.floor(total / 60), minutes: total % 60 };
 };
+const isPeriod = (m: ClockMode, end?: ClockTime): boolean =>
+  m === 'period' || Boolean(end);
 const resolveReadoutMode = (p: AnalogClockProps): ClockReadoutMode =>
   p.showReadout === false ? 'none' : (p.readoutMode ?? 'time');
 
-function formatDurationReadout(state: AnalogClockRenderState): string {
-  const mins = state.hasPeriod
-    ? computeDurationMinutes(state.start, state.end)
-    : toTotalMinutes(state.start);
-  return formatDuration(mins);
-}
+const formatDurationReadout = (s: AnalogClockRenderState): string =>
+  formatDuration(
+    s.hasPeriod
+      ? computeDurationMinutes(s.start, s.end)
+      : toTotalMinutes(s.start)
+  );
 
 function formatReadout(state: AnalogClockRenderState): string {
   if (state.readoutMode === 'duration') return formatDurationReadout(state);
@@ -202,8 +180,6 @@ const resolveStartEnd = (p: AnalogClockProps) => ({
   start: normalizeTime(p.value ?? DEFAULT_START),
   end: normalizeTime(p.endValue ?? DEFAULT_END),
 });
-const isPeriod = (m: ClockMode, end?: ClockTime): boolean =>
-  m === 'period' || Boolean(end);
 const resolveModeFmt = (p: AnalogClockProps) => {
   const mode = p.mode ?? 'single';
   return {
@@ -220,25 +196,35 @@ const resolveClockState = (p: AnalogClockProps): AnalogClockRenderState => ({
   readoutMode: resolveReadoutMode(p),
 });
 
-const buildTicksSvg = (): string =>
-  Array.from({ length: 12 }, (_, idx) => {
-    const isMajor = idx % 3 === 0;
-    const o = polarPoint(idx * 30, 97);
-    const n = polarPoint(idx * 30, isMajor ? 89 : 92);
-    return `<line class="${isMajor ? 'analog_clock_tick_major' : 'analog_clock_tick'}" x1="${n.x}" y1="${n.y}" x2="${o.x}" y2="${o.y}" />`;
+function buildTicksSvg(): string {
+  return Array.from({ length: 12 }, (_, i) => {
+    const m = i % 3 === 0;
+    const o = polarPoint(i * 30, 105);
+    const n = polarPoint(i * 30, m ? 99 : 101);
+    return `<line class="${m ? 'analog_clock_tick_major' : 'analog_clock_tick'}" x1="${n.x}" y1="${n.y}" x2="${o.x}" y2="${o.y}" />`;
   }).join('');
+}
 
 const FULL_WAVY_RING = buildFullWavyRingPath();
 
-function buildPeriodSvg(s: AnalogClockRenderState, clipId = 'ac-clip'): string {
-  if (!s.hasPeriod) return '';
-  const sDeg = timeToAngles(s.start).hourDeg;
-  const eDeg = timeToAngles(s.end).hourDeg;
-  const clipD = buildPeriodSectorPath(sDeg, eDeg, WAVE_R + 10);
-  const sAct = String(s.activeEndpoint === 'start');
-  const eAct = String(s.activeEndpoint === 'end');
-  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${clipD}" /></clipPath></defs><path class="analog_clock_sector" d="${buildPeriodSectorPath(sDeg, eDeg)}" /><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g><g class="analog_clock_period_handle_start" data-period-handle="start" data-active="${sAct}" style="transform:rotate(${sDeg}deg)"><circle class="analog_clock_marker_start" cx="${CX}" cy="${CY - WAVE_R}" r="8" /></g><g class="analog_clock_period_handle_end" data-period-handle="end" data-active="${eAct}" style="transform:rotate(${eDeg}deg)"><circle class="analog_clock_marker_end" cx="${CX}" cy="${CY - WAVE_R}" r="8" /></g>`;
-}
+const periodMarkerSvg = (ep: 'start' | 'end', deg: number, sel: boolean) =>
+  `<g class="analog_clock_period_handle_${ep}" data-period-handle="${ep}" data-selected="${String(sel)}" style="transform:rotate(${deg}deg)"><circle class="analog_clock_marker_${ep}" cx="${CX}" cy="${CY - WAVE_R}" r="7" /></g>`;
+
+const periodMarkup = (
+  s: AnalogClockRenderState,
+  clipId = 'ac-clip',
+  sel = 'hour'
+) => {
+  const sD = timeToAngles(s.start).hourDeg;
+  const eD = timeToAngles(s.end).hourDeg;
+  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${buildPeriodSectorPath(sD, eD, WAVE_R + 10)}" /></clipPath></defs><path class="analog_clock_sector" d="${buildPeriodSectorPath(sD, eD)}" /><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g>${periodMarkerSvg('start', sD, sel === 'period-start')}${periodMarkerSvg('end', eD, sel === 'period-end')}`;
+};
+
+const buildPeriodSvg = (
+  s: AnalogClockRenderState,
+  clipId?: string,
+  selected?: string
+): string => (s.hasPeriod ? periodMarkup(s, clipId, selected) : '');
 
 const formatHourVal = (hours: number, fmt: ClockFormat): string =>
   fmt === '12h' ? String(hours % 12 || 12) : String(hours).padStart(2, '0');
@@ -252,16 +238,29 @@ const formatHandleLabel = (
     ? String(time.minutes).padStart(2, '0')
     : formatHourVal(time.hours, fmt);
 
-function buildPuckSvg(deg: number, kind: ClockHand, label: string): string {
+const puckSpec = (
+  spec: string | { readonly label: string; readonly selected?: boolean }
+) =>
+  typeof spec === 'string'
+    ? { text: spec, sel: false }
+    : { text: spec.label, sel: Boolean(spec.selected) };
+
+function buildPuckSvg(
+  deg: number,
+  kind: ClockHand,
+  spec: string | { readonly label: string; readonly selected?: boolean }
+): string {
   const isH = kind === 'hour';
-  const y = CY - (isH ? 57 : 92);
-  return `<g class="analog_clock_handle_group_${kind}" style="transform:rotate(${deg}deg)"><g transform="translate(${CX},${y})"><g class="analog_clock_handle_upright_${kind}" style="transform:rotate(${-deg}deg)"><circle class="analog_clock_handle_${kind}" cx="0" cy="0" r="${isH ? 21 : 14}" /><text class="analog_clock_handle_text_${kind}" x="0" y="0" text-anchor="middle" dominant-baseline="central">${label}</text></g></g></g>`;
+  const { text, sel } = puckSpec(spec);
+  return `<g class="analog_clock_handle_group_${kind}" data-handle="${kind}" data-selected="${String(sel)}" style="transform:rotate(${deg}deg)"><g transform="translate(${CX},${CY - (isH ? R_HOUR : R_MINUTE)})"><g class="analog_clock_handle_upright_${kind}" style="transform:rotate(${-deg}deg)"><circle class="analog_clock_handle_${kind}" cx="0" cy="0" r="${isH ? 19 : 12}" /><text class="analog_clock_handle_text_${kind}" x="0" y="0" text-anchor="middle" dominant-baseline="central">${text}</text></g></g></g>`;
 }
 
 export const analogClockMath = {
   CX,
   CY,
+  R_HOUR,
   WAVE_R,
+  R_MINUTE,
   normalizeTime,
   resolveClockState,
   formatClockTime,

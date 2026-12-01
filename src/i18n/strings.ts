@@ -36,6 +36,11 @@ export interface A11yDictionary {
   readonly calendarPrev: string;
   readonly calendarNext: string;
   readonly calendarTearOff: string;
+  readonly mapLabel: string;
+  readonly mapZoomIn: string;
+  readonly mapZoomOut: string;
+  readonly mapReset: string;
+  readonly mapToggleFold: string;
 }
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
@@ -67,6 +72,11 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     calendarPrev: 'Previous date',
     calendarNext: 'Next date',
     calendarTearOff: 'Tear off sheet for next day',
+    mapLabel: 'Interactive 3D vector map',
+    mapZoomIn: 'Zoom in map',
+    mapZoomOut: 'Zoom out map',
+    mapReset: 'Reset map camera',
+    mapToggleFold: 'Fold or unfold paper map',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -97,6 +107,11 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     calendarPrev: 'Date précédente',
     calendarNext: 'Date suivante',
     calendarTearOff: 'Détacher le feuillet pour le jour suivant',
+    mapLabel: 'Carte vectorielle 3D interactive',
+    mapZoomIn: 'Zoomer sur la carte',
+    mapZoomOut: 'Dézoomer sur la carte',
+    mapReset: 'Réinitialiser la caméra cartographique',
+    mapToggleFold: 'Plier ou déplier la carte en papier',
   },
 } as const;
 

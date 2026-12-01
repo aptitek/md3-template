@@ -243,6 +243,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'verticalAppBarNavLabel')).toBe(
       'Navigation principale'
     );
+    expect(resolveA11yString('en', 'mapLabel')).toBe(
+      'Interactive 3D vector map'
+    );
+    expect(resolveA11yString('fr', 'mapLabel')).toBe(
+      'Carte vectorielle 3D interactive'
+    );
   });
 
   it('falls back to default locale for unknown locales and initializes i18next instance', () => {

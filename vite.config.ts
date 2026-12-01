@@ -31,7 +31,8 @@ export default defineConfig({
       fileName: () => 'index.js',
       cssFileName: 'style',
     },
-    rollupOptions: {
+    rolldownOptions: {
+      output: { minify: true },
       external: [
         'react',
         'react-dom',
@@ -40,6 +41,8 @@ export default defineConfig({
         /^@m3e\//,
         /^i18next/,
         'react-i18next',
+        'maplibre-gl',
+        /^maplibre-gl\//,
       ],
     },
   },

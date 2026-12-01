@@ -88,19 +88,29 @@ describe('calendar-dom live tear-off controller', () => {
     expect(dom.dayNum.state.text).toBe('8');
     expect(dom.ghost.attrs['data-tear']).toBe('next-a');
     expect(dom.ghost.state.text).toBe('1');
+    // Re-binding with the same initial prop preserves the live navigated date
+    calendarDom.bindHost(dom.host, initial);
+    calendarDom.makeStep(initial, 1, (d) => emitted.push(d))({
+      currentTarget: dom.target,
+    });
+    expect(dom.dayNum.state.text).toBe('15');
+    calendarDom.makeStep(initial, -1, (d) => emitted.push(d))({
+      currentTarget: dom.target,
+    });
+    expect(dom.dayNum.state.text).toBe('8');
 
     calendarDom.makeStep(initial, -1, (d) => emitted.push(d))({
       currentTarget: dom.target,
     });
     expect(dom.dayNum.state.text).toBe('1');
-    expect(dom.ghost.attrs['data-tear']).toBe('prev-a');
+    expect(dom.ghost.attrs['data-tear']).toBe('prev-b');
 
     calendarDom.makeSelectCell(initial, '2026-12-03', (d) => emitted.push(d))({
       currentTarget: dom.target,
     });
     expect(dom.dayNum.state.text).toBe('3');
     expect(dom.host.attrs['data-date']).toBe('2026-12-03');
-    expect(emitted).toHaveLength(3);
+    expect(emitted).toHaveLength(5);
   });
 
   it('handles keyboard arrows, PageUp/PageDown, readonly guards, and invalid keys', () => {

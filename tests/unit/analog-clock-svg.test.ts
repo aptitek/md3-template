@@ -103,17 +103,27 @@ describe('analog-clock-svg runtime module', () => {
     );
     expect(changes).toHaveLength(2);
 
-    // Outer ring drag updates minute hand on end endpoint
+    // Clicking directly on the minute puck selects ONLY minute without jumping, then dragging updates minute
     const endState: AnalogClockRenderState = {
       ...PERIOD_STATE,
       activeEndpoint: 'end',
     };
     analogClockRuntime.syncStage(host, endState);
     analogClockRuntime.handlePointerDown(
-      { clientX: 190, clientY: 100, currentTarget: host },
+      { clientX: 181, clientY: 100, currentTarget: host },
       onChange
     );
-    expect(changes[2]?.[1]).toEqual({ hours: 12, minutes: 15 });
+    expect(host.getAttribute('data-selected-handle')).toBe('minute');
+    analogClockRuntime.handlePointerMove(
+      { clientX: 100, clientY: 190, currentTarget: host },
+      onChange
+    );
+    expect(changes[2]?.[1]).toEqual({ hours: 12, minutes: 30 });
+    analogClockRuntime.handlePointerUp({
+      clientX: 100,
+      clientY: 190,
+      currentTarget: host,
+    });
 
     // Single mode emits undefined endValue; readonly & missing targets are no-ops
     const singleHost = makeClockHost();
@@ -273,10 +283,13 @@ describe('analog-clock-svg runtime module', () => {
     const { host } = makePatchableHost();
     analogClockRuntime.syncStage(host, PERIOD_STATE);
     const periodChanges: [ClockTime, ClockTime | undefined][] = [];
+    // Clicking period-end selects ONLY period-end without jumping, then dragging moves ONLY period-end
     analogClockRuntime.handlePointerDown(
       { clientX: 103, clientY: 35, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
+    expect(host.getAttribute('data-selected-handle')).toBe('period-end');
+    expect(periodChanges).toHaveLength(0);
     analogClockRuntime.handlePointerMove(
       { clientX: 165, clientY: 100, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
@@ -286,13 +299,37 @@ describe('analog-clock-svg runtime module', () => {
       clientY: 100,
       currentTarget: host,
     });
-    expect(periodChanges[1]?.[1]?.hours).toBe(15);
+    expect(periodChanges[0]?.[1]?.hours).toBe(15);
 
+    // Clicking period-start selects ONLY period-start without moving period-end
     analogClockRuntime.handlePointerDown(
       { clientX: 37, clientY: 83, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
-    expect(periodChanges[2]?.[0]?.hours).toBe(10);
+    expect(host.getAttribute('data-selected-handle')).toBe('period-start');
+    analogClockRuntime.handlePointerMove(
+      { clientX: 100, clientY: 20, currentTarget: host },
+      (s, e) => periodChanges.push([s, e])
+    );
+    expect(periodChanges[1]?.[0]?.hours).toBe(0);
+    expect(periodChanges[1]?.[1]?.hours).toBe(15);
+
+    // Keyboard handle cycling & direct selection (Enter / h / m / s / e)
+    let keyPrev = 0;
+    const mkKey = (key: string) => ({
+      key,
+      currentTarget: host,
+      preventDefault: () => {
+        keyPrev += 1;
+      },
+    });
+    analogClockRuntime.handleKeyDown(mkKey('Enter'), PERIOD_STATE);
+    expect(host.getAttribute('data-selected-handle')).toBe('period-end');
+    analogClockRuntime.handleKeyDown(mkKey('m'), PERIOD_STATE);
+    expect(host.getAttribute('data-selected-handle')).toBe('minute');
+    analogClockRuntime.handleKeyDown(mkKey('h'), PERIOD_STATE);
+    expect(host.getAttribute('data-selected-handle')).toBe('hour');
+    expect(keyPrev).toBe(3);
   });
 
   it('falls back to full SVG mount when partial DOM nodes are missing', () => {

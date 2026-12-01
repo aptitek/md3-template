@@ -39,52 +39,22 @@ type CalendarCell = {
 const DEFAULT_DATE: CalendarDate = { year: 2026, month: 12, day: 1 };
 
 const MONTHS: Readonly<Record<'en' | 'fr', readonly string[]>> = {
-  en: [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ],
-  fr: [
-    'Janvier',
-    'Février',
-    'Mars',
-    'Avril',
-    'Mai',
-    'Juin',
-    'Juillet',
-    'Août',
-    'Septembre',
-    'Octobre',
-    'Novembre',
-    'Décembre',
-  ],
+  en: 'January February March April May June July August September October November December'.split(
+    ' '
+  ),
+  fr: 'Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre'.split(
+    ' '
+  ),
 };
 
 const WEEKDAYS_LONG: Readonly<Record<'en' | 'fr', readonly string[]>> = {
-  en: [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ],
-  fr: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
+  en: 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' '),
+  fr: 'Lundi Mardi Mercredi Jeudi Vendredi Samedi Dimanche'.split(' '),
 };
 
 const WEEKDAYS_SHORT: Readonly<Record<'en' | 'fr', readonly string[]>> = {
-  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-  fr: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+  en: 'Mon Tue Wed Thu Fri Sat Sun'.split(' '),
+  fr: 'Lun Mar Mer Jeu Ven Sam Dim'.split(' '),
 };
 
 const toUtcDate = (d: CalendarDate): Date =>
@@ -211,11 +181,36 @@ function buildMonthCells(
     day: 1,
   };
   const lead = getWeekdayIndex(first);
-  const total = lead + daysInMonth(selected.year, selected.month);
-  const count = total > 35 ? 42 : 35;
-  return Array.from({ length: count }, (_, i) =>
+  return Array.from({ length: 42 }, (_, i) =>
     makeCell(addDays(first, i - lead), selected, locale)
   );
+}
+
+const weekStartKey = (d: CalendarDate): string =>
+  formatDateKey(addDays(d, -getWeekdayIndex(d)));
+
+const isSameMonth = (a: CalendarDate, b: CalendarDate): boolean =>
+  a.year === b.year && a.month === b.month;
+
+function shouldTearSheet(
+  view: CalendarView,
+  prev: CalendarDate,
+  next: CalendarDate
+): boolean {
+  if (view === 'month') return !isSameMonth(prev, next);
+  if (view === 'week') return weekStartKey(prev) !== weekStartKey(next);
+  return !isSameDate(prev, next);
+}
+
+function getSelectedGridPos(cells: readonly CalendarCell[]): {
+  readonly col: number;
+  readonly row: number;
+} {
+  const idx = Math.max(
+    0,
+    cells.findIndex((c) => c.isSelected)
+  );
+  return { col: idx % 7, row: Math.floor(idx / 7) };
 }
 
 function stepByView(
@@ -278,6 +273,8 @@ export const calendarMath = {
   buildMonthCells,
   buildGridCells,
   buildSheetModel,
+  shouldTearSheet,
+  getSelectedGridPos,
   stepByView,
   getNavMeta,
   resolveState,

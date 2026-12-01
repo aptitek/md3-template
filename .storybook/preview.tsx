@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import '@m3e/icons/outlined/account_circle';
 import '@m3e/icons/outlined/check';
 import '@m3e/icons/outlined/dark_mode';
@@ -13,11 +14,17 @@ import '@m3e/icons/rounded/location_on';
 import '@m3e/icons/rounded/pin_drop';
 import '@m3e/icons/sharp/pin_drop';
 import type { Preview } from '@storybook/react-vite';
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import {
   applyTheme,
   resolveThemeMode,
   resolveThemeName,
 } from '../src/theme/theme-engine.ts';
+
+if (typeof window !== 'undefined') {
+  maplibregl.setWorkerUrl(maplibreWorkerUrl);
+}
 import {
   THEME_MODES,
   THEME_NAMES,

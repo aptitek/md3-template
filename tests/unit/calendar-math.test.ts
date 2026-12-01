@@ -61,7 +61,39 @@ describe('calendar-math domain module', () => {
     expect(week[1]?.isSelected).toBe(true);
 
     const monthDec = calendarMath.buildMonthCells(dec1, 'en');
-    expect(monthDec).toHaveLength(35);
+    expect(monthDec).toHaveLength(42);
+    expect(calendarMath.getSelectedGridPos(monthDec)).toEqual({
+      col: 1,
+      row: 0,
+    });
+    expect(
+      calendarMath.shouldTearSheet('week', dec1, {
+        year: 2026,
+        month: 12,
+        day: 4,
+      })
+    ).toBe(false);
+    expect(
+      calendarMath.shouldTearSheet('week', dec1, {
+        year: 2026,
+        month: 12,
+        day: 8,
+      })
+    ).toBe(true);
+    expect(
+      calendarMath.shouldTearSheet('month', dec1, {
+        year: 2026,
+        month: 12,
+        day: 20,
+      })
+    ).toBe(false);
+    expect(
+      calendarMath.shouldTearSheet('month', dec1, {
+        year: 2027,
+        month: 1,
+        day: 1,
+      })
+    ).toBe(true);
     const monthAug = calendarMath.buildMonthCells(
       { year: 2026, month: 8, day: 1 },
       'en'

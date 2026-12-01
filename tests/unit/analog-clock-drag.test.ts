@@ -31,6 +31,13 @@ describe('analog-clock-drag interaction module', () => {
         half: 120,
       })
     ).toBe('period-end');
+    expect(analogClockDrag.resolveKeySelect('m', 'hour', period)).toBe(
+      'minute'
+    );
+    expect(analogClockDrag.resolveKeySelect('Enter', 'minute', period)).toBe(
+      'period-start'
+    );
+    expect(analogClockDrag.resolveKeySelect('x', 'hour', period)).toBe(null);
   });
 
   it('applies drag targets and keyboard stepping cleanly across endpoints and readonly', () => {
