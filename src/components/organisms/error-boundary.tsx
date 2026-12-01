@@ -119,7 +119,7 @@ export function ErrorBoundaryView(props: ErrorBoundaryViewProps): ReactNode {
     >
       <M3eCard className={cx(surfaceCard({ size: 'md' }), styles.card)}>
         <Box className={styles.badge}>{badgeText}</Box>
-        <panda.h1 fontSize="xl" fontWeight="700">
+        <panda.h1 css={{ fontSize: 'xl', fontWeight: '700' }}>
           {info.message}
         </panda.h1>
         <Box>{info.details}</Box>

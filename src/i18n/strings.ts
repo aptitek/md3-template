@@ -8,40 +8,46 @@ import {
   type Locale,
 } from './locales';
 
-export interface A11yDictionary {
-  readonly appMain: string;
-  readonly appTitle: string;
-  readonly appDescription: string;
-  readonly errorTitle: string;
-  readonly errorBoundaryLabel: string;
-  readonly notFoundTitle: string;
-  readonly notFoundDetails: string;
-  readonly unexpectedErrorDetails: string;
-  readonly switchLabel: string;
-  readonly accordeonLabel: string;
-  readonly holdButtonLabel: string;
-  readonly mapPinLabel: string;
-  readonly verticalAppBarLabel: string;
-  readonly verticalAppBarNavLabel: string;
-  readonly galaxyLabel: string;
-  readonly flipCardLabel: string;
-  readonly animationDecoratorLabel: string;
-  readonly analogClockLabel: string;
-  readonly digitalClockLabel: string;
-  readonly digitalClockIncrement: string;
-  readonly digitalClockDecrement: string;
-  readonly digitalClockHours: string;
-  readonly digitalClockMinutes: string;
-  readonly calendarLabel: string;
-  readonly calendarPrev: string;
-  readonly calendarNext: string;
-  readonly calendarTearOff: string;
-  readonly mapLabel: string;
-  readonly mapZoomIn: string;
-  readonly mapZoomOut: string;
-  readonly mapReset: string;
-  readonly mapToggleFold: string;
-}
+export type A11yDictionary = Readonly<
+  Record<
+    | 'appMain'
+    | 'appTitle'
+    | 'appDescription'
+    | 'errorTitle'
+    | 'errorBoundaryLabel'
+    | 'notFoundTitle'
+    | 'notFoundDetails'
+    | 'unexpectedErrorDetails'
+    | 'switchLabel'
+    | 'accordeonLabel'
+    | 'holdButtonLabel'
+    | 'mapPinLabel'
+    | 'verticalAppBarLabel'
+    | 'verticalAppBarNavLabel'
+    | 'galaxyLabel'
+    | 'flipCardLabel'
+    | 'animationDecoratorLabel'
+    | 'analogClockLabel'
+    | 'digitalClockLabel'
+    | 'digitalClockIncrement'
+    | 'digitalClockDecrement'
+    | 'digitalClockHours'
+    | 'digitalClockMinutes'
+    | 'calendarLabel'
+    | 'calendarPrev'
+    | 'calendarNext'
+    | 'calendarTearOff'
+    | 'mapLabel'
+    | 'mapZoomIn'
+    | 'mapZoomOut'
+    | 'mapReset'
+    | 'mapToggleFold'
+    | 'scheduleLabel'
+    | 'scheduleToday'
+    | 'scheduleEmpty',
+    string
+  >
+>;
 
 export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
   en: {
@@ -77,6 +83,9 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     mapZoomOut: 'Zoom out map',
     mapReset: 'Reset map camera',
     mapToggleFold: 'Fold or unfold paper map',
+    scheduleLabel: 'Interactive schedule calendar',
+    scheduleToday: 'Today',
+    scheduleEmpty: 'No scheduled events',
   },
   fr: {
     appMain: 'Contenu principal de l’application',
@@ -112,6 +121,9 @@ export const A11Y_STRINGS: Record<Locale, A11yDictionary> = {
     mapZoomOut: 'Dézoomer sur la carte',
     mapReset: 'Réinitialiser la caméra cartographique',
     mapToggleFold: 'Plier ou déplier la carte en papier',
+    scheduleLabel: 'Calendrier de planification interactif',
+    scheduleToday: 'Aujourd’hui',
+    scheduleEmpty: 'Aucun événement planifié',
   },
 } as const;
 
@@ -131,15 +143,12 @@ void i18n
     fallbackLng: DEFAULT_LOCALE,
     supportedLngs: [...SUPPORTED_LOCALES],
     initAsync: false,
-    interpolation: {
-      escapeValue: false,
-    },
+    interpolation: { escapeValue: false },
   });
 
 export function resolveA11yString(
   locale: string | undefined,
   key: A11yStringKey
 ): string {
-  const validLocale: Locale = resolveLocale(locale);
-  return i18n.getFixedT(validLocale)(key);
+  return i18n.getFixedT(resolveLocale(locale))(key);
 }

@@ -272,6 +272,7 @@ function makeSelectCell(
     selectDateKey(e?.currentTarget, { state, key, onChange });
 }
 
+export { calendarMath };
 export const calendarDom = {
   bindHost,
   stepFromTarget,

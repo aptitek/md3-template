@@ -32,7 +32,7 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rolldownOptions: {
-      output: { minify: true },
+      output: { minify: true, comments: false },
       external: [
         'react',
         'react-dom',

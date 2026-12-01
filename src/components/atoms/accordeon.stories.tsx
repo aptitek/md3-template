@@ -91,8 +91,8 @@ function StoryMapSurface() {
       <Box className={mapRoadRecipe()} aria-hidden="true" />
       <Flex
         direction="column"
-        alignItems="center"
-        justifyContent="center"
+        align="center"
+        justify="center"
         className={mapBadgeRecipe()}
         aria-hidden="true"
       >

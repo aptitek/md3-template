@@ -115,6 +115,7 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
     expect(failingSection).toContain('data-error-severity="warning"');
     expect(failingSection).toContain('Section crashed');
     expect(failingSection).toContain('Erreur');
+    expect(failingSection).toContain('<h1');
   });
 
   it('validates strategic error boundaries across the component library via lint-error-boundaries.ts', () => {

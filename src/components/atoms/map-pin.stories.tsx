@@ -18,7 +18,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <Box bg="surfaceContainer" color="onSurface" padding="8">
+      <Box css={{ bg: 'surfaceContainer', color: 'onSurface', padding: '8' }}>
         <Story />
       </Box>
     ),

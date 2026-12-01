@@ -27,4 +27,5 @@ export default defineConfig({
   outdir: 'styled-system',
   jsxFramework: 'react',
   jsxFactory: 'panda',
+  jsxStyleProps: 'minimal',
 });

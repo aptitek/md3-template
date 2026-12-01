@@ -249,6 +249,12 @@ describe('Localized Accessibility Strings (i18n)', () => {
     expect(resolveA11yString('fr', 'mapLabel')).toBe(
       'Carte vectorielle 3D interactive'
     );
+    expect(resolveA11yString('en', 'scheduleLabel')).toBe(
+      'Interactive schedule calendar'
+    );
+    expect(resolveA11yString('fr', 'scheduleLabel')).toBe(
+      'Calendrier de planification interactif'
+    );
   });
 
   it('falls back to default locale for unknown locales and initializes i18next instance', () => {

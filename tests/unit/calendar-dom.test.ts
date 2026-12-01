@@ -111,6 +111,7 @@ describe('calendar-dom live tear-off controller', () => {
     expect(dom.dayNum.state.text).toBe('3');
     expect(dom.host.attrs['data-date']).toBe('2026-12-03');
     expect(emitted).toHaveLength(5);
+    expect(typeof calendarDom.bindHost).toBe('function');
   });
 
   it('handles keyboard arrows, PageUp/PageDown, readonly guards, and invalid keys', () => {

@@ -96,7 +96,7 @@ const titleTextRecipe = cva({
 function TradingCardFront() {
   return (
     <Flex direction="column" className={faceShellRecipe()}>
-      <Flex alignItems="center" justifyContent="space-between">
+      <Flex align="center" justify="space-between">
         <HoloDecorator type="text" dataTestId="card-holo-title">
           <Box className={titleTextRecipe()}>{'SOLARIS 042 '}</Box>
         </HoloDecorator>
@@ -128,7 +128,7 @@ function TradingCardFront() {
           </HoloDecorator>
         </Flex>
       </Box>
-      <Flex alignItems="center" justifyContent="space-between">
+      <Flex align="center" justify="space-between">
         <HoloDecorator type="text" dataTestId="card-holo-stat">
           <Box>{'ATK 2800 '}</Box>
         </HoloDecorator>
@@ -142,8 +142,8 @@ function TradingCardBack() {
   return (
     <Flex
       direction="column"
-      alignItems="center"
-      justifyContent="center"
+      align="center"
+      justify="center"
       className={faceShellRecipe()}
     >
       <HoloDecorator

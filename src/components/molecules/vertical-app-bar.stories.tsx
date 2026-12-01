@@ -96,17 +96,11 @@ function BrandMonogram({
 }) {
   return (
     <HStack gap="3">
-      <Flex
-        alignItems="center"
-        justifyContent="center"
-        className={brandBadgeRecipe()}
-      >
+      <Flex align="center" justify="center" className={brandBadgeRecipe()}>
         {text}
       </Flex>
       {title ? (
-        <Box fontWeight="700" fontSize="md">
-          {title}
-        </Box>
+        <Box css={{ fontWeight: '700', fontSize: 'md' }}>{title}</Box>
       ) : null}
     </HStack>
   );
@@ -128,25 +122,25 @@ function FooterActionButton({
 
 function WorkspacePreview() {
   return (
-    <Stack flex="1" gap="4" padding="6">
+    <Stack gap="4" css={{ flex: '1', padding: '6' }}>
       <Box className={accentPillRecipe()} aria-hidden="true" />
       <Box className={surfaceCard({ size: 'md' })}>
-        <Box fontWeight="700" fontSize="lg">
+        <Box css={{ fontWeight: '700', fontSize: 'lg' }}>
           Spatial Navigation Rail
         </Box>
-        <Box fontSize="md">
+        <Box css={{ fontSize: 'md' }}>
           Responsive Material 3 vertical application bar with compact rail,
           expanded drawer, badges, and scroll elevation.
         </Box>
       </Box>
-      <Flex gap="4">
-        <Box flex="1" className={surfaceCard({ size: 'sm' })}>
-          <Box fontWeight="600" fontSize="md">
+      <Flex css={{ gap: '4' }}>
+        <Box css={{ flex: '1' }} className={surfaceCard({ size: 'sm' })}>
+          <Box css={{ fontWeight: '600', fontSize: 'md' }}>
             Active Destination
           </Box>
         </Box>
-        <Box flex="1" className={surfaceCard({ size: 'sm' })}>
-          <Box fontWeight="600" fontSize="md">
+        <Box css={{ flex: '1' }} className={surfaceCard({ size: 'sm' })}>
+          <Box css={{ fontWeight: '600', fontSize: 'md' }}>
             Surface Elevation
           </Box>
         </Box>
@@ -230,7 +224,7 @@ export const CompositionalCustom: Story = {
     items: undefined,
     header: <BrandMonogram text="R" title="Reapt" />,
     children: (
-      <Stack gap="2" paddingInline="3" paddingBlock="2">
+      <Stack gap="2" css={{ paddingInline: '3', paddingBlock: '2' }}>
         <Box className={customSlotCardRecipe({ active: true })}>Overview</Box>
         <Box className={customSlotCardRecipe({ active: false })}>
           Deployments

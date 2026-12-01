@@ -102,6 +102,7 @@ describe('analog-clock-svg runtime module', () => {
       onChange
     );
     expect(changes).toHaveLength(2);
+    expect(typeof analogClockRuntime.syncStage).toBe('function');
 
     // Clicking directly on the minute puck selects ONLY minute without jumping, then dragging updates minute
     const endState: AnalogClockRenderState = {

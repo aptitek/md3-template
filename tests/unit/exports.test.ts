@@ -11,6 +11,9 @@ import {
   mapRuntime,
   mapState,
   mapStyle,
+  ScheduleCalendar,
+  scheduleMath,
+  ScheduleViews,
   Accordeon,
   ACCORDEON_SHADERS,
   accordeonSpatial,
@@ -217,6 +220,9 @@ describe('Library Barrel Exports & Entrypoint Gate (lint-exports.ts)', () => {
     expect(typeof mapStyle.buildMapStyle).toBe('function');
     expect(typeof mapState.resolveState).toBe('function');
     expect(typeof mapRuntime.mountHost).toBe('function');
+    expect(typeof ScheduleCalendar).toBe('function');
+    expect(typeof ScheduleViews).toBe('function');
+    expect(typeof scheduleMath.layoutDayEvents).toBe('function');
   });
 
   it('validates that 100% of public symbols in src/ are re-exported from src/index.ts', () => {

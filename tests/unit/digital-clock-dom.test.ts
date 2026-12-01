@@ -118,6 +118,7 @@ describe('digital-clock-dom live controller', () => {
     });
     expect(dom.h.v1.state.text).toBe('1');
     expect(dom.h.c1.attrs['data-flip']).toBe('a');
+    expect(typeof digitalClockDom.bindHost).toBe('function');
     expect(emitted).toHaveLength(2);
   });
 

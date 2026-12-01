@@ -265,6 +265,7 @@ const createClockHandlers = (s: RenderState, fn?: ChangeFn) => ({
   onKeyDown: (e: KeyEvt) => handleKeyDown(e, s, fn),
 });
 
+export { analogClockDrag, analogClockMath, type ClockTime };
 export const analogClockRuntime = {
   renderClockSvg,
   syncStage,

@@ -274,6 +274,7 @@ const makeMeridiemToggle =
     digitalClockState.emitChange(next, onChange);
   };
 
+export { digitalClockState };
 export const digitalClockDom = {
   bindHost,
   stepFromTarget,

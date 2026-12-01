@@ -11,9 +11,7 @@ const meta = {
     type: 'text',
     children: (
       <Box
-        bg="surfaceContainerHigh"
-        color="onSurface"
-        padding="4"
+        css={{ bg: 'surfaceContainerHigh', color: 'onSurface', padding: '4' }}
         data-testid="holo-story-child"
       >
         {resolveA11yString('en', 'appTitle')}
@@ -24,9 +22,7 @@ const meta = {
     (Story) => (
       <Box
         className="physics-card"
-        bg="surfaceContainer"
-        color="onSurface"
-        padding="6"
+        css={{ bg: 'surfaceContainer', color: 'onSurface', padding: '6' }}
       >
         <Story />
       </Box>
@@ -48,9 +44,7 @@ export const ImageMask: Story = {
     maskSize: 'contain',
     children: (
       <Box
-        bg="primary"
-        color="onPrimary"
-        padding="6"
+        css={{ bg: 'primary', color: 'onPrimary', padding: '6' }}
         data-testid="holo-story-image"
       />
     ),
