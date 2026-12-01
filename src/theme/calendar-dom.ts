@@ -51,12 +51,11 @@ const findHost = (target: EventTarget | null | undefined): CalHost | null => {
   return hit && typeof hit === 'object' ? Object(hit) : null;
 };
 
-const getTearAttr = (ghost: CalNode): string =>
-  ghost.getAttribute ? (ghost.getAttribute('data-tear') ?? '') : '';
+const tearPrefix = (dir: 1 | -1): string => (dir === 1 ? 'next' : 'prev');
 
 function nextTearToken(ghost: CalNode, dir: 1 | -1): string {
-  const p = dir === 1 ? 'next' : 'prev';
-  return getTearAttr(ghost) === `${p}-a` ? `${p}-b` : `${p}-a`;
+  const p = tearPrefix(dir);
+  return ghost.getAttribute?.('data-tear') === `${p}-a` ? `${p}-b` : `${p}-a`;
 }
 
 function triggerTearGhost(
@@ -121,7 +120,7 @@ const isGridView = (view: CalendarResolved['view']): boolean =>
   view === 'week' || view === 'month';
 
 const resolveDir = (prev: CalendarDate, next: CalendarDate): 1 | -1 =>
-  calendarMath.formatDateKey(next) >= calendarMath.formatDateKey(prev) ? 1 : -1;
+  calendarMath.formatDateKey(next) > calendarMath.formatDateKey(prev) ? 1 : -1;
 
 function maybeTear(
   host: CalHost,
@@ -145,8 +144,7 @@ function syncDom(
   if (isGridView(next.view)) patchGridCells(host, next);
 }
 
-const buildPropKey = (s: CalendarResolved): string =>
-  `${calendarMath.formatDateKey(s.date)}:${s.view}:${s.mode}:${s.locale}`;
+const buildPropKey = (s: CalendarResolved): string => JSON.stringify(s);
 
 const isUnchangedHost = (host: CalHost, key: string): boolean =>
   PROP_KEY.get(host) === key && HOST_STATE.has(host);
@@ -270,6 +268,7 @@ function makeSelectCell(
 export { calendarMath };
 export const calendarDom = {
   bindHost,
+  resolveDir,
   stepFromTarget,
   selectDateKey,
   handleKeyDown,

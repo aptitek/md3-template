@@ -8,6 +8,8 @@ describe('SplitFlap Atom', () => {
       <SplitFlap value="9" segment="hours" selected ariaLabel="Hours segment" />
     );
     expect(html).toContain('data-segment="hours"');
+    expect(html).toContain('data-testid="digital-clock-hours"');
+    expect(html).toContain('aria-label="09 Hours segment"');
     expect(html).toContain('data-selected="true"');
     expect(html).toContain('data-digit="0"');
     expect(html).toContain('data-digit="1"');
@@ -28,6 +30,9 @@ describe('SplitFlap Atom', () => {
     (
       el.props as { onClick?: (e?: { currentTarget?: null }) => void }
     ).onClick?.({ currentTarget: null });
-    expect(clicks).toEqual([null]);
+    (el.props as { onClick?: () => void }).onClick?.();
+    const noCb = SplitFlap({ value: '15', segment: 'minutes' });
+    (noCb.props as { onClick?: () => void }).onClick?.();
+    expect(clicks).toEqual([null, undefined]);
   });
 });

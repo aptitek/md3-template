@@ -81,9 +81,8 @@ function patchSegment(
   const segNode = queryNode(grp, `[data-segment="${seg}"]`);
   if (!segNode) return;
   segNode.setAttribute('data-selected', String(spec.selected));
-  const padded = spec.text.padStart(2, '0');
-  flipDigitCard(segNode, 0, padded.charAt(0));
-  flipDigitCard(segNode, 1, padded.charAt(1));
+  flipDigitCard(segNode, 0, spec.text.charAt(0));
+  flipDigitCard(segNode, 1, spec.text.charAt(1));
 }
 
 const setActive = (wrap: DigitalNode, sel: string, act: string): void => {
@@ -192,18 +191,16 @@ function computeEdit(key: string, state: DigitalClockResolved) {
 
 function applyNav(
   event: DigitalKeyEvent,
+  nav: DigitalClockSegment,
   ctx: {
     readonly host: DigitalHost | null;
     readonly state: DigitalClockResolved;
     readonly onSegmentChange?: DigitalClockProps['onSegmentChange'];
   }
-): boolean {
-  const nav = NAV_KEYS[event.key];
-  if (!nav) return false;
+): void {
   event.preventDefault();
   syncDom(ctx.host, { ...ctx.state, activeSegment: nav });
   ctx.onSegmentChange?.(nav, ctx.state.activeEndpoint);
-  return true;
 }
 
 function applyEditEvent(
@@ -228,9 +225,13 @@ function handleKeyDown(
 ): void {
   const { host, state } = resolveLive(event.currentTarget, fallback);
   if (state.isReadonly) return;
-  if (
-    applyNav(event, { host, state, onSegmentChange: props.onSegmentChange })
-  ) {
+  const nav = NAV_KEYS[event.key];
+  if (nav) {
+    applyNav(event, nav, {
+      host,
+      state,
+      onSegmentChange: props.onSegmentChange,
+    });
     return;
   }
   applyEditEvent(event, { host, state, onChange: props.onChange });

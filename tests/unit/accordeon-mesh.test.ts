@@ -225,7 +225,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
 
       const rootEl = { setAttribute: vi.fn() } as unknown as Element;
       const parentEl = new MockDomElement() as unknown as Element;
-      const canvasAttrs: Readonly<Record<string, string>> = {
+      const canvasAttrs: Record<string, string> = {
         'data-folded': 'false',
         'data-folds': '3',
         'data-depth': '0.32',
@@ -237,6 +237,9 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
         clientHeight: 200,
         parentElement: parentEl,
         getAttribute: (name: string) => canvasAttrs[name] ?? null,
+        setAttribute: (name: string, val: string) => {
+          canvasAttrs[name] = val;
+        },
         closest: () => rootEl,
         getContext: () => harness.gl,
       }) as unknown as MeshCanvasHost;
@@ -269,6 +272,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
 
       themeState.primary = '#cb4b16';
       syncAccordeonMeshHost(rootEl, true);
+      expect(canvasAttrs['data-animating']).toBe('true');
       expect(obs.pendingRaf.size).toBe(1);
       const [id1, cb1] = [...obs.pendingRaf.entries()][0] as [
         number,
@@ -294,6 +298,7 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       obs.pendingRaf.delete(id3);
       cb3(performance.now() + 600);
       expect(ctrl.getProgress()).toBe(0);
+      expect(canvasAttrs['data-animating']).toBe('false');
       expect(obs.pendingRaf.size).toBe(0);
 
       obs.triggerResize(800, 400);
@@ -310,12 +315,15 @@ describe('Accordeon Mesh Animation & Lifecycle Engine', () => {
       syncAccordeonMeshHost(rootEl, true);
       const unmountRafId = [...obs.pendingRaf.keys()][0] ?? 0;
       cleanup();
+      const cancelCountAfterUnmount = obs.cancelledRafIds.length;
       expect(obs.cancelledRafIds.at(-1)).toBe(unmountRafId);
       expect(obs.getDisconnects()).toEqual({
         resizeDisconnected: 1,
         mutationDisconnected: 1,
       });
       expect(harness.getStats().lostContextCount).toBe(1);
+      cleanup();
+      expect(obs.cancelledRafIds).toHaveLength(cancelCountAfterUnmount);
       expect(getAccordeonMeshController(rootEl)).toBeUndefined();
       expect(getAccordeonMeshController(canvas)).toBeUndefined();
     });

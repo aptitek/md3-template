@@ -58,12 +58,21 @@ describe('map-runtime camera and fold orchestration', () => {
     const host = makeFakeElement('map_canvas_host');
     root.children['.accordeon_root'] = acc;
     root.children['.map_pin_anchor'] = pin;
+    root.children['.maplibregl-canvas'] = makeFakeElement('maplibregl-canvas');
     host.closest = (sel: string) => (sel === '.map_root' ? root : null);
 
     const calls: string[] = [];
+    const easeArgs: unknown[] = [];
+    const flyArgs: unknown[] = [];
     const fakeMap: MapInstanceLike = {
-      easeTo: () => calls.push('easeTo'),
-      flyTo: () => calls.push('flyTo'),
+      easeTo: (o) => {
+        easeArgs.push(o);
+        calls.push('easeTo');
+      },
+      flyTo: (o) => {
+        flyArgs.push(o);
+        calls.push('flyTo');
+      },
       zoomIn: () => calls.push('zoomIn'),
       zoomOut: () => calls.push('zoomOut'),
       resize: () => calls.push('resize'),
@@ -132,13 +141,24 @@ describe('map-runtime camera and fold orchestration', () => {
       'flyTo',
       'easeTo',
     ]);
+    expect(easeArgs[0]).toEqual({ pitch: 55, bearing: -25, duration: 1350 });
+    expect(easeArgs[1]).toEqual({ pitch: 0, bearing: 0, duration: 280 });
+    expect(flyArgs[0]).toEqual({
+      center: [2.1698, 48.7118],
+      zoom: 15.2,
+      pitch: 55,
+      bearing: -25,
+    });
     vi.useRealTimers();
   });
 
   it('builds default MapLibre factory with injected constructors and handles unfolded/no-pin states', async () => {
     const log: string[] = [];
+    const mapOpts: Record<string, unknown>[] = [];
+    const markerOpts: Record<string, unknown>[] = [];
     class FakeMap {
       constructor(opts: Record<string, unknown>) {
+        mapOpts.push(opts);
         log.push(`map:${String(opts.pitch)}:${String(opts.bearing)}`);
       }
       easeTo() {}
@@ -149,6 +169,9 @@ describe('map-runtime camera and fold orchestration', () => {
       remove() {}
     }
     class FakeMarker {
+      constructor(opts?: Record<string, unknown>) {
+        if (opts) markerOpts.push(opts);
+      }
       setLngLat(ll: [number, number]) {
         log.push(`ll:${ll[0]},${ll[1]}`);
         return {
@@ -167,27 +190,92 @@ describe('map-runtime camera and fold orchestration', () => {
       pitch: 50,
       bearing: -20,
     });
-    const root = makeFakeElement('map_root');
-    const host = makeFakeElement('map_canvas_host');
-    const pin = makeFakeElement('map_pin_anchor');
-    root.children['.map_pin_anchor'] = pin;
-    host.closest = (sel: string) => (sel === '.map_root' ? root : null);
-
-    mapRuntime.mountHost(host as unknown as HTMLElement, openState, {
+    const prevHtmlEl = globalThis.HTMLElement;
+    Reflect.deleteProperty(globalThis, 'HTMLElement');
+    const ssrRoot = makeFakeElement('map_root');
+    ssrRoot.children['.map_pin_anchor'] = makeFakeElement('map_pin_anchor');
+    const ssrHost = makeFakeElement('map_canvas_host');
+    ssrHost.closest = (sel: string) => (sel === '.map_root' ? ssrRoot : null);
+    mapRuntime.mountHost(ssrHost as unknown as HTMLElement, openState, {
       factory,
     });
-    expect(log).toEqual(['map:50:-20', 'll:2.1698,48.7118', 'added']);
+    expect(markerOpts[0]?.element).toBeUndefined();
 
-    const foldedNoPin = mapState.resolveState({
-      initialFolded: true,
-      showPin: false,
-    });
-    const host2 = makeFakeElement('map_canvas_host');
-    host2.closest = (sel: string) => (sel === '.map_root' ? root : null);
-    mapRuntime.mountHost(host2 as unknown as HTMLElement, foldedNoPin, {
-      factory,
-    });
-    expect(log[3]).toBe('map:0:0');
+    class MockHtmlEl {}
+    Reflect.set(globalThis, 'HTMLElement', MockHtmlEl);
+    vi.useFakeTimers();
+    try {
+      const root = makeFakeElement('map_root');
+      const host = makeFakeElement('map_canvas_host');
+      const pin = Object.assign(
+        new MockHtmlEl(),
+        makeFakeElement('map_pin_anchor')
+      );
+      root.children['.map_pin_anchor'] = pin;
+      host.closest = (sel: string) => (sel === '.map_root' ? root : null);
+
+      mapRuntime.mountHost(host as unknown as HTMLElement, openState, {
+        factory,
+      });
+      expect(log.slice(3)).toEqual([
+        'map:50:-20',
+        'll:2.1698,48.7118',
+        'added',
+      ]);
+      const mountedOpts = mapOpts[1]!;
+      expect(mountedOpts.center).toEqual([2.1698, 48.7118]);
+      expect(mountedOpts.attributionControl).toBe(false);
+      expect(mountedOpts.canvasContextAttributes).toEqual({
+        antialias: true,
+        preserveDrawingBuffer: true,
+      });
+      expect(markerOpts[1]!.anchor).toBe('bottom');
+      expect(markerOpts[1]!.element).toBe(pin);
+
+      // Non-HTMLElement pin passes undefined element; host without addEventListener is safe
+      const plainRoot = makeFakeElement('map_root');
+      plainRoot.children['.map_pin_anchor'] = makeFakeElement('map_pin_anchor');
+      const noEvtHost = {
+        closest: (sel: string) => (sel === '.map_root' ? plainRoot : null),
+      };
+      mapRuntime.mountHost(
+        noEvtHost as unknown as HTMLElement,
+        mapState.resolveState({ foldable: false }),
+        { factory }
+      );
+      expect(markerOpts[2]?.element).toBeUndefined();
+
+      const foldedNoPin = mapState.resolveState({
+        initialFolded: true,
+        showPin: false,
+      });
+      const host2 = makeFakeElement('map_canvas_host');
+      host2.closest = (sel: string) => (sel === '.map_root' ? root : null);
+      mapRuntime.mountHost(host2 as unknown as HTMLElement, foldedNoPin, {
+        factory,
+      });
+      expect(log[9]).toBe('map:0:0');
+      vi.advanceTimersByTime(1000);
+      expect(root.attrs.get('data-folded')).toBeUndefined();
+      expect(plainRoot.attrs.get('data-folded')).toBeUndefined();
+      mapRuntime.mountHost(
+        { closest: () => 'primitive' } as unknown as HTMLElement,
+        openState,
+        { factory }
+      );
+      expect(log).toHaveLength(10);
+      mapRuntime.runAction(
+        { closest: () => 'primitive' } as unknown as EventTarget,
+        'zoom-in'
+      );
+    } finally {
+      vi.useRealTimers();
+      if (prevHtmlEl === undefined) {
+        Reflect.deleteProperty(globalThis, 'HTMLElement');
+      } else {
+        Reflect.set(globalThis, 'HTMLElement', prevHtmlEl);
+      }
+    }
 
     // Detached host (no .map_root), unknown target, and disableWebGL are safely skipped
     const detached = makeFakeElement('map_canvas_host');
@@ -205,10 +293,12 @@ describe('map-runtime camera and fold orchestration', () => {
       makeFakeElement('map_root') as unknown as EventTarget,
       'zoom-in'
     );
-    expect(log).toHaveLength(4);
+    expect(log).toHaveLength(10);
     expect(typeof mapRuntime.runAction).toBe('function');
     expect(typeof mapRuntime.mountHost).toBe('function');
+  });
 
+  it('pushes live map canvas texture to WebGL mesh accordeon on render and toggle-fold', async () => {
     // Verify render listener pushes live map canvas texture to WebGL mesh accordeon
     const listeners: Record<string, () => void> = {};
     const fakeAcc = makeFakeElement('accordeon_root');
@@ -251,13 +341,41 @@ describe('map-runtime camera and fold orchestration', () => {
         },
       }
     );
+    const texSpy = vi.spyOn(glHarness.gl, 'texImage2D');
+    const texUploads = () => texSpy.mock.calls.length;
+    const beforeRender = texUploads();
     listeners.render?.();
+    const afterFoldedRender = texUploads();
+    expect(afterFoldedRender).toBeGreaterThan(beforeRender);
     mapRuntime.runAction(fakeHost as unknown as EventTarget, 'toggle-fold');
     expect(fakeAcc.attrs.get('data-folded')).toBe('false');
-    // Cover render when unfolded (progress = 0) and when canvas is absent
+    expect(fakeAcc.attrs.get('aria-expanded')).toBe('true');
+    const afterToggle = texUploads();
+    expect(afterToggle).toBeGreaterThan(afterFoldedRender);
+    // Unfolded with progress = 0: render does not re-upload texture, but toggle-fold forces upload & animates mesh
+    const mesh2Attrs = new Map<string, string>();
+    const mesh2Canvas = {
+      clientWidth: 320,
+      clientHeight: 200,
+      getAttribute: (n: string) => (n === 'data-folded' ? 'false' : null),
+      setAttribute: (k: string, v: string) => void mesh2Attrs.set(k, v),
+      closest: () => fakeAcc as unknown as Element,
+      getContext: () => glHarness.gl,
+    };
+    const cleanup2 = mountAccordeonMeshCanvas(mesh2Canvas);
+    const beforeIdleRender = texUploads();
     listeners.render?.();
+    expect(texUploads()).toBe(beforeIdleRender);
+    mapRuntime.runAction(fakeHost as unknown as EventTarget, 'toggle-fold');
+    expect(texUploads()).toBeGreaterThan(beforeIdleRender);
+    expect(mesh2Attrs.get('data-animating')).toBe('true');
+    // Cover render & toggle-fold when canvas is absent
     delete fakeRoot.children['.maplibregl-canvas'];
+    const beforeMissingCanvas = texUploads();
     listeners.render?.();
+    mapRuntime.runAction(fakeHost as unknown as EventTarget, 'toggle-fold');
+    expect(texUploads()).toBe(beforeMissingCanvas);
+    cleanup2?.();
     cleanupMesh?.();
   });
 });

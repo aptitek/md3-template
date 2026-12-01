@@ -18,6 +18,15 @@ describe('dom-utils shared helpers', () => {
     expect(domUtils.asElement(null)).toBeNull();
     expect(domUtils.getDocRoot()).toBeNull();
     expect(domUtils.readCssVars(null)).toBeUndefined();
+    const prevCs = globalThis.getComputedStyle;
+    Reflect.set(globalThis, 'getComputedStyle', () => ({
+      getPropertyValue: () => 'ok',
+    }));
+    try {
+      expect(domUtils.readCssVars(null)).toBeUndefined();
+    } finally {
+      Reflect.set(globalThis, 'getComputedStyle', prevCs);
+    }
     const id = domUtils.requestTick(() => {});
     domUtils.cancelTick(id);
     expect(typeof domUtils.watchResize(null, () => {})).toBe('function');

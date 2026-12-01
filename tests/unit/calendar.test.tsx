@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   Calendar,
   CalendarSheet,
 } from '../../src/components/molecules/calendar.tsx';
+import { calendarDom } from '../../src/theme/calendar-dom.ts';
 
 describe('Calendar Atom', () => {
   it('renders simple and complete tear-off paper sheets with big day number and binder header', () => {
@@ -18,6 +19,7 @@ describe('Calendar Atom', () => {
     expect(simpleHtml).toContain('>1<');
     expect(simpleHtml).toContain('Tuesday');
     expect(simpleHtml).toContain('data-testid="calendar-tear-btn"');
+    expect(simpleHtml).toContain('title="Tear off sheet');
     expect(simpleHtml).toContain('calendar_tear_ghost');
     expect(typeof CalendarSheet).toBe('function');
 
@@ -40,11 +42,25 @@ describe('Calendar Atom', () => {
     const weekHtml = renderToStaticMarkup(
       <Calendar view="week" value={{ year: 2026, month: 12, day: 1 }} />
     );
-    expect(weekHtml).toContain('role="grid"');
+    expect(weekHtml).toContain('class="calendar"');
+    expect(weekHtml).toContain(
+      'role="spinbutton" tabindex="0" aria-label="Tear-off paper calendar"'
+    );
+    expect(weekHtml).toContain(
+      'role="group" aria-label="Tear-off paper calendar" class="calendar_grid_wrap"'
+    );
+    expect(weekHtml).toContain('data-testid="calendar"');
+    expect(weekHtml).toContain('data-testid="calendar-prev"');
+    expect(weekHtml).toContain('data-testid="calendar-next"');
+    expect(weekHtml).toContain('aria-label="1 (2026-12-01)"');
+    expect(weekHtml).toContain(
+      'data-date="2026-11-30" data-selected="false" data-outside="true"'
+    );
+    expect(weekHtml).toContain(
+      'data-date="2026-12-01" data-selected="true" data-outside="false"'
+    );
     expect(weekHtml).toContain('calendar_selector_pill');
-    expect(weekHtml).toContain('role="gridcell"');
-    expect(weekHtml).toContain('data-date="2026-12-01"');
-    expect(weekHtml).toContain('aria-selected="true"');
+    expect(weekHtml).toContain('data-cal-cell="true"');
 
     const monthHtml = renderToStaticMarkup(
       <Calendar
@@ -56,6 +72,9 @@ describe('Calendar Atom', () => {
     expect(monthHtml).toContain('Décembre');
     expect(monthHtml).toContain('Lun');
     expect(monthHtml).toContain('Dim');
+    expect(monthHtml).toContain(
+      'aria-label="Calendrier éphéméride à feuillets détachables"'
+    );
 
     const roHtml = renderToStaticMarkup(
       <Calendar
@@ -66,7 +85,11 @@ describe('Calendar Atom', () => {
       />
     );
     expect(roHtml).toContain('data-mode="readonly"');
-    expect(roHtml).toContain('aria-label="Holiday calendar"');
+    expect(roHtml).toContain(
+      'role="group" aria-label="Holiday calendar" class="calendar_pad"'
+    );
+    expect(roHtml).not.toContain('role="spinbutton"');
+    expect(roHtml).not.toContain('calendar_cell_btn');
     expect(roHtml).not.toContain('data-testid="calendar-prev"');
     expect(roHtml).not.toContain('data-testid="calendar-next"');
 
@@ -94,7 +117,10 @@ describe('Calendar Atom', () => {
         };
       }
     ).children;
+    const bindSpy = vi.spyOn(calendarDom, 'bindHost');
     (el.props as { readonly ref?: (n: null) => void }).ref?.(null);
+    expect(bindSpy).toHaveBeenCalledTimes(1);
+    bindSpy.mockRestore();
     pad.props.onKeyDown?.({ key: 'ArrowRight', preventDefault: () => {} });
     expect(dates).toEqual([{ year: 2026, month: 12, day: 2 }]);
   });

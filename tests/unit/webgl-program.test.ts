@@ -65,5 +65,14 @@ describe('webgl-program shared WebGL helper', () => {
     const badLink = makeGl({ linked: false });
     expect(webglProgram.createProgram(badLink.gl, 'vs', 'fs')).toBeNull();
     expect(badLink.deleteProgram).toHaveBeenCalledTimes(1);
+
+    // Vertex succeeds, fragment fails -> returns null
+    const fragFail = makeGl();
+    const fragFailGl = {
+      ...fragFail.gl,
+      createShader: (type: number) =>
+        type === fragFail.gl.VERTEX_SHADER ? ({} as WebGLShader) : null,
+    };
+    expect(webglProgram.createProgram(fragFailGl, 'vs', 'fs')).toBeNull();
   });
 });

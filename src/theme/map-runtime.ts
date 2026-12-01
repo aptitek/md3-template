@@ -80,20 +80,13 @@ const asHtmlEl = (el: MapDomNode | null): HTMLElement | undefined =>
     ? el
     : undefined;
 
-const canAttachPin = <M extends MapInstanceLike>(
-  lib: MapLibLike<M>,
-  pinEl: MapDomNode | null,
-  htmlPin: HTMLElement | undefined
-): boolean => Boolean(pinEl && (htmlPin || !Object.is(lib, maplibregl)));
-
 function addDomMarker<M extends MapInstanceLike>(
   lib: MapLibLike<M>,
   map: M,
   spec: { readonly state: MapResolved; readonly pinEl: MapDomNode | null }
 ): void {
-  const htmlPin = asHtmlEl(spec.pinEl);
-  if (!canAttachPin(lib, spec.pinEl, htmlPin)) return;
-  new lib.Marker({ element: htmlPin, anchor: 'bottom' })
+  if (!spec.pinEl) return;
+  new lib.Marker({ element: asHtmlEl(spec.pinEl), anchor: 'bottom' })
     .setLngLat([spec.state.lon, spec.state.lat])
     .addTo(map);
 }
@@ -177,8 +170,8 @@ function setFoldState(entry: MapEntry, folded: boolean): void {
 
 const findPin = (root: MapDomNode, showPin: boolean): MapDomNode | null =>
   showPin && root.querySelector ? root.querySelector('.map_pin_anchor') : null;
-const pickFactory = (opts?: MountOpts): MapFactory =>
-  opts?.factory ?? defaultFactory;
+const pickFactory = (opts: MountOpts): MapFactory =>
+  opts.factory ?? defaultFactory;
 
 function bindMapEvents(
   host: MapDomNode,
@@ -194,7 +187,7 @@ function bindMapEvents(
 function createEntry(
   host: HTMLElement,
   state: MapResolved,
-  opts?: MountOpts
+  opts: MountOpts = {}
 ): MapEntry | null {
   const root = closestRoot(host);
   if (!root) return null;
@@ -205,7 +198,7 @@ function createEntry(
     pinEl: findPin(root, state.showPin),
   });
   bindMapEvents(host, root, map);
-  return { map, root, state, onFoldChange: opts?.onFoldChange };
+  return { map, root, state, onFoldChange: opts.onFoldChange };
 }
 
 function scheduleAutoUnfold(entry: MapEntry): void {

@@ -112,10 +112,10 @@ const REST_OPTICAL = calculateOpticalState(
   1
 );
 
-const setAttr = (h: FlipCardHost | null | undefined, k: string, v: string) =>
-  h?.setAttribute?.(k, v);
-const setVar = (h: FlipCardHost | null | undefined, k: string, v: string) =>
-  h?.style?.setProperty(k, v);
+const setAttr = (h: FlipCardHost, k: string, v: string) =>
+  h.setAttribute?.(k, v);
+const setVar = (h: FlipCardHost, k: string, v: string) =>
+  h.style?.setProperty(k, v);
 const findFace = (h: FlipCardHost, sel: string) =>
   h.querySelector ? h.querySelector(sel) : null;
 const flipAngleOf = (flipped: boolean): string => (flipped ? '180deg' : '0deg');

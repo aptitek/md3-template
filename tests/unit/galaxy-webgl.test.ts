@@ -102,8 +102,10 @@ describe('Galaxy WebGL Renderer', () => {
     renderer.setPointer({ x: 0.25, y: 0.75, active: 0.9 });
     expect(renderer.getPointer()).toEqual({ x: 0.25, y: 0.75, active: 0.9 });
 
+    const useProgramSpy = vi.spyOn(harness.gl, 'useProgram');
     harness.boundBuffers.length = 0;
     renderer.render(10);
+    expect(useProgramSpy).toHaveBeenCalledTimes(1);
 
     const stats = harness.getStats();
     expect(stats.viewportRect).toEqual([0, 0, 600, 300]);
@@ -145,6 +147,9 @@ describe('Galaxy WebGL Renderer', () => {
     );
     expect(harness.uniforms.get('uStarBlue')).toEqual(
       DEFAULT_GALAXY_PALETTE.starBlue
+    );
+    expect(harness.uniforms.get('uStarWhite')).toEqual(
+      DEFAULT_GALAXY_PALETTE.starWhite
     );
 
     renderer.resize(0, 300);

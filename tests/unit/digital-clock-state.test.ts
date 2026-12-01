@@ -9,8 +9,12 @@ describe('digital-clock-state domain module', () => {
     expect(def.format).toBe('24h');
     expect(def.start).toEqual({ hours: 10, minutes: 15 });
     expect(def.minuteStep).toBe(1);
+    expect(def.activeSegment).toBe('minutes');
     expect(def.isPeriod).toBe(false);
     expect(def.isReadonly).toBe(false);
+    expect(digitalClockState.resolveState({ mode: 'period' }).isPeriod).toBe(
+      true
+    );
 
     const dur = digitalClockState.resolveState({ mode: 'duration' });
     expect(dur.start).toEqual({ hours: 1, minutes: 30 });
@@ -64,6 +68,16 @@ describe('digital-clock-state domain module', () => {
       hours: 12,
       minutes: 30,
     });
+    const timeWrap = digitalClockState.resolveState({
+      mode: 'time',
+      activeEndpoint: 'end',
+      activeSegment: 'minutes',
+      value: { hours: 23, minutes: 59 },
+      endValue: { hours: 10, minutes: 0 },
+    });
+    const wrapped = digitalClockState.adjustTime(timeWrap, 1);
+    expect(wrapped.start).toEqual({ hours: 0, minutes: 0 });
+    expect(wrapped.end).toEqual({ hours: 10, minutes: 0 });
 
     expect(
       digitalClockState.formatParts({ hours: 0, minutes: 5 }, 'time', '12h')
@@ -137,9 +151,85 @@ describe('digital-clock-state domain module', () => {
     expect(endView.isActive).toBe(true);
     expect(endView.hoursSelected).toBe(true);
     expect(endView.minutesSelected).toBe(false);
+    expect(endView.hoursSpec.selected).toBe(true);
+    expect(endView.minutesSpec.selected).toBe(false);
     expect(endView.hoursText).toBe('14');
-    expect(digitalClockState.getStepMeta(1).icon).toBe('add');
-    expect(digitalClockState.getStepMeta(-1).icon).toBe('remove');
+    const minPeriod = digitalClockState.resolveState({
+      mode: 'period',
+      activeEndpoint: 'end',
+      activeSegment: 'minutes',
+      value: { hours: 9, minutes: 15 },
+      endValue: { hours: 14, minutes: 45 },
+    });
+    const minEndView = digitalClockState.buildGroupView(minPeriod, 'end');
+    expect(minEndView.hoursSelected).toBe(false);
+    expect(minEndView.minutesSelected).toBe(true);
+    expect(minEndView.hoursSpec.selected).toBe(false);
+    expect(minEndView.minutesSpec.selected).toBe(true);
+    const startView = digitalClockState.buildGroupView(period, 'start');
+    expect(startView.isActive).toBe(false);
+    expect(startView.hoursSelected).toBe(false);
+    expect(digitalClockState.getStepMeta(1)).toEqual({
+      icon: 'add',
+      key: 'digitalClockIncrement',
+      testId: 'digital-clock-plus',
+    });
+    expect(digitalClockState.getStepMeta(-1)).toEqual({
+      icon: 'remove',
+      key: 'digitalClockDecrement',
+      testId: 'digital-clock-minus',
+    });
+    expect(
+      digitalClockState.formatParts({ hours: 12, minutes: 0 }, 'time', '12h')
+    ).toEqual({
+      hoursText: '12',
+      minutesText: '00',
+      suffixText: 'PM',
+      isPm: true,
+    });
+    expect(
+      digitalClockState.formatParts({ hours: 0, minutes: 0 }, 'time', '12h')
+    ).toEqual({
+      hoursText: '12',
+      minutesText: '00',
+      suffixText: 'AM',
+      isPm: false,
+    });
+    const durState = digitalClockState.resolveState({
+      mode: 'duration',
+      value: { hours: 1, minutes: 45 },
+    });
+    const durView = digitalClockState.buildGroupView(durState, 'start');
+    expect(durView.suffixText).toBe('');
+    expect(durView.sep).toBe('h');
+    expect(durView.hoursSpec.segment).toBe('hours');
+    expect(durView.minutesSpec.segment).toBe('minutes');
+    expect(endView.sep).toBe(':');
+    expect(digitalClockState.activeMinutes(period)).toBe(14 * 60 + 45);
+    expect(digitalClockState.activeMinutes(durState)).toBe(105);
+    expect(digitalClockState.toggleMeridiem(period, 'end').end).toEqual({
+      hours: 2,
+      minutes: 45,
+    });
+    expect(digitalClockState.toggleMeridiem(period, 'start').start).toEqual({
+      hours: 21,
+      minutes: 15,
+    });
+    expect(
+      digitalClockState.applyDigit(
+        { ...hoursState, start: { hours: 2, minutes: 10 } },
+        4
+      ).start
+    ).toEqual({ hours: 4, minutes: 10 });
+    const roPeriod = digitalClockState.resolveState({
+      mode: 'readonly',
+      value: { hours: 8, minutes: 0 },
+      endValue: { hours: 10, minutes: 0 },
+    });
+    expect(roPeriod.isPeriod).toBe(true);
+    expect(digitalClockState.buildGroupView(roPeriod, 'start').isActive).toBe(
+      false
+    );
 
     const emitted: [ClockTime, ClockTime | undefined][] = [];
     digitalClockState.emitChange(period, (s, e) => emitted.push([s, e]));

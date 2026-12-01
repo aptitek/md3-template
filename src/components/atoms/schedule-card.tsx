@@ -44,7 +44,6 @@ const renderBody = (it: GridItem, onClick?: (e: ScheduleEvent) => void) => (
     role="button"
     tabIndex={0}
     className="schedule_event_btn"
-    aria-label={`${it.event.title} ${it.timeRange}`}
     onClick={(e) =>
       scheduleDrag.fireIfNotDragged(e.currentTarget.parentElement, () =>
         onClick?.(it.event)

@@ -99,6 +99,56 @@ describe('digital-clock-dom live controller', () => {
     expect(dom.m.v1.state.text).toBe('6');
     expect(dom.m.c1.attrs['data-flip']).toBe('a');
     expect(dom.span.state.text).toBe('2h 14m');
+    expect(
+      dom.host.children['[data-endpoint-group="start"]']?.attrs[
+        'data-active-group'
+      ]
+    ).toBe('true');
+    expect(
+      dom.host.children['[data-endpoint-group="end"]']?.attrs[
+        'data-active-group'
+      ]
+    ).toBe('false');
+    expect(dom.dial.attrs['data-active']).toBe('false');
+    expect(dom.orb.attrs['data-active']).toBe('false');
+
+    // Non-period mode does NOT patch end group; bindHost stores live state used over fallback
+    const singleDom = makeClockDom();
+    const singleBound = digitalClockState.resolveState({
+      mode: 'time',
+      value: { hours: 14, minutes: 20 },
+    });
+    const otherFallback = digitalClockState.resolveState({
+      mode: 'time',
+      value: { hours: 10, minutes: 0 },
+    });
+    digitalClockDom.bindHost(singleDom.host, singleBound);
+    const singleOut: unknown[] = [];
+    digitalClockDom.stepFromTarget(singleDom.target, {
+      state: otherFallback,
+      dir: 1,
+      onChange: (v) => singleOut.push(v),
+    });
+    expect(singleOut).toEqual([{ hours: 14, minutes: 21 }]);
+    expect(
+      singleDom.host.children['[data-endpoint-group="end"]']?.attrs[
+        'data-active-group'
+      ]
+    ).toBeUndefined();
+
+    // Primitive closest() result and missing optional digit/value/orb nodes are safe
+    digitalClockDom.stepFromTarget(
+      { closest: () => 'primitive' } as unknown as EventTarget,
+      { state: otherFallback, dir: 1 }
+    );
+    const sparseDom = makeClockDom();
+    delete sparseDom.h.seg.children['[data-digit="0"]'];
+    delete sparseDom.h.c1.children['.digital_clock_flap_value'];
+    delete sparseDom.ampm.children['[data-preset="ampm-orb"]'];
+    digitalClockDom.stepFromTarget(sparseDom.target, {
+      state: singleBound,
+      dir: 1,
+    });
 
     const segs: unknown[] = [];
     digitalClockDom.selectSegment(dom.target, {
@@ -158,6 +208,17 @@ describe('digital-clock-dom live controller', () => {
     digitalClockDom.handleKeyDown(mkEvt('4'), state, {
       onChange: (v) => changes.push(v),
     });
+    digitalClockDom.handleKeyDown(mkEvt('12'), state, {
+      onChange: (v) => changes.push(v),
+    });
+    digitalClockDom.handleKeyDown(mkEvt('a1'), state, {
+      onChange: (v) => changes.push(v),
+    });
+    expect(navs).toEqual([
+      ['hours', 'start'],
+      ['minutes', 'start'],
+    ]);
+    expect(dom.host.attrs['data-endpoint']).toBe('start');
     digitalClockDom.handleKeyDown(mkEvt('Tab'), state, {
       onChange: (v) => changes.push(v),
     });
@@ -214,6 +275,17 @@ describe('digital-clock-dom live controller', () => {
     const dom12 = makeClockDom();
     digitalClockDom.bindHost(dom12.host, twelve);
     const toggled: unknown[] = [];
+    digitalClockDom.handleKeyDown(
+      { key: 'ArrowLeft', currentTarget: dom.target, preventDefault: () => {} },
+      state,
+      {}
+    );
+    digitalClockDom.selectSegment(dom.target, {
+      state,
+      segment: 'hours',
+      endpoint: 'start',
+    });
+    digitalClockDom.makeMeridiemToggle(twelve, 'start')();
     digitalClockDom.makeMeridiemToggle(twelve, 'start', (v) => toggled.push(v))(
       { currentTarget: dom12.target }
     );

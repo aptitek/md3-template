@@ -37,8 +37,7 @@ const R_MINUTE = 79;
 const DEFAULT_START: ClockTime = { hours: 10, minutes: 10 };
 const DEFAULT_END: ClockTime = { hours: 13, minutes: 45 };
 
-const round2 = (v: number): number => Math.round(v * 100) / 100;
-const wrapMod = (v: number, mod: number): number => ((v % mod) + mod) % mod;
+const { round2, wrapMod, polarPoint } = analogClockPeriod;
 
 const normalizeTime = (t: ClockTime): ClockTime => ({
   hours: wrapMod(Math.round(t.hours), 24),
@@ -75,13 +74,6 @@ const timeToAngles = (time: ClockTime) => {
     minuteDeg: c.minutes * 6,
   };
 };
-const polarPoint = (deg: number, radius: number) => {
-  const rad = ((deg - 90) * Math.PI) / 180;
-  return {
-    x: round2(CX + radius * Math.cos(rad)),
-    y: round2(CY + radius * Math.sin(rad)),
-  };
-};
 
 const buildCookiePath = (): string =>
   `${Array.from({ length: 144 }, (_, i) => {
@@ -90,49 +82,10 @@ const buildCookiePath = (): string =>
     return `${i === 0 ? 'M' : 'L'} ${round2(CX + r * Math.cos(theta - Math.PI / 2))} ${round2(CY + r * Math.sin(theta - Math.PI / 2))}`;
   }).join(' ')} Z`;
 
-const computeArcSpanDeg = (startDeg: number, endDeg: number): number =>
-  wrapMod(endDeg - startDeg, 360) || 360;
-
-function buildWavyArcPath(startDeg: number, endDeg: number): string {
-  const span = computeArcSpanDeg(startDeg, endDeg);
-  const steps = Math.max(24, Math.ceil((span / 360) * 144));
-  return Array.from({ length: steps + 1 }, (_, i) => {
-    const t = i / steps;
-    const pt = polarPoint(
-      startDeg + span * t,
-      WAVE_R + Math.sin(t * (span / 360) * 48 * Math.PI) * 3.1
-    );
-    return `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
-  }).join(' ');
-}
-
-function buildSectorAt(startDeg: number, endDeg: number, r: number): string {
-  const span = computeArcSpanDeg(startDeg, endDeg);
-  if (span >= 359.999) {
-    return `M${CX} ${CY - r} A${r} ${r} 0 1 1 ${CX} ${CY + r} A${r} ${r} 0 1 1 ${CX} ${CY - r} Z`;
-  }
-  const start = polarPoint(startDeg, r);
-  const end = polarPoint(startDeg + span, r);
-  return `M${CX} ${CY} L${start.x} ${start.y} A${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${end.x} ${end.y} Z`;
-}
-
-const buildPeriodSectorPath = (
-  startDeg: number,
-  endDeg: number,
-  radius?: number
-): string => buildSectorAt(startDeg, endDeg, radius ?? 86);
-
-const buildFullWavyRingPath = (): string =>
-  `${Array.from({ length: 180 }, (_, i) => {
-    const pt = polarPoint(
-      i * 2,
-      WAVE_R + Math.sin(((i * 2) / 360) * 18 * Math.PI * 2) * 3.2
-    );
-    return `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
-  }).join(' ')} Z`;
-
-const shortestAngle = (prevDeg: number, targetDeg: number): number =>
-  round2(prevDeg + (wrapMod(targetDeg - prevDeg + 180, 360) - 180));
+const shortestAngle = (prevDeg: number, targetDeg: number): number => {
+  const d = wrapMod(targetDeg - prevDeg, 360);
+  return round2(prevDeg + (d > 180 ? d - 360 : d));
+};
 
 const resolveRolloverDelta = (
   prev: number,
@@ -142,11 +95,9 @@ const resolveRolloverDelta = (
 
 const applyHourFromAngle = (deg: number, cur: ClockTime): ClockTime => {
   const n = wrapMod(Math.round(deg / 30), 12);
-  const h =
-    (cur.hours >= 12 ? 12 : 0) +
-    resolveRolloverDelta(cur.hours % 12, n, 6) * 12 +
-    n;
-  return normalizeTime({ hours: h, minutes: cur.minutes });
+  const crossed = Math.abs(n - (cur.hours % 12)) > 6;
+  const pm = cur.hours >= 12 !== crossed;
+  return normalizeTime({ hours: (pm ? 12 : 0) + n, minutes: cur.minutes });
 };
 
 function applyMinuteFromAngle(
@@ -213,17 +164,15 @@ function buildTicksSvg(): string {
   }).join('');
 }
 
-const FULL_WAVY_RING = buildFullWavyRingPath();
-
 const periodMarkup = (
   s: AnalogClockRenderState,
   clipId = 'ac-clip',
-  sel = 'hour'
+  sel?: string
 ) => {
   const sA = timeToAngles(s.start);
   const eD = timeToAngles(s.end).hourDeg;
   const degs: readonly [number, number] = [sA.hourDeg, sA.minuteDeg];
-  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${buildPeriodSectorPath(sA.hourDeg, eD, WAVE_R + 10)}" /></clipPath></defs><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g>${analogClockPeriod.periodMarkerSvg('start', degs, sel === 'period-start')}${analogClockPeriod.periodMarkerSvg('end', degs, sel === 'period-end')}`;
+  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${analogClockPeriod.buildPeriodSectorPath(sA.hourDeg, eD, WAVE_R + 10)}" /></clipPath></defs><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${analogClockPeriod.FULL_WAVY_RING}" /></g>${analogClockPeriod.periodMarkerSvg('start', degs, sel === 'period-start')}${analogClockPeriod.periodMarkerSvg('end', degs, sel === 'period-end')}`;
 };
 
 const buildPeriodSvg = (
@@ -277,8 +226,7 @@ export const analogClockMath = {
   polarPoint,
   shortestAngle,
   buildCookiePath,
-  buildWavyArcPath,
-  buildPeriodSectorPath,
+  buildPeriodSectorPath: analogClockPeriod.buildPeriodSectorPath,
   periodHandlePos: analogClockPeriod.periodHandlePos,
   buildTicksSvg,
   buildPeriodSvg,

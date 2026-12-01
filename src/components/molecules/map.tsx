@@ -19,7 +19,11 @@ const label = (p: MapProps, k: A11yStringKey): string =>
 const renderPin = (p: MapProps, st: Resolved): ReactElement | null => {
   if (!st.showPin) return null;
   return (
-    <Box className="map_pin_anchor" data-testid="map-pin-anchor">
+    <Box
+      className="map_pin_anchor"
+      data-testid="map-pin-anchor"
+      aria-hidden="true"
+    >
       <MapPin
         label={p.pinLabel}
         color={p.pinColor}
@@ -54,9 +58,6 @@ const renderFallback = (st: Resolved, p: MapProps): ReactElement => (
   <Box className="map_fallback" data-testid="map-fallback">
     <Box className="map_lyon_bg" aria-hidden="true" />
     {renderPin(p, st)}
-    <Box className="map_coords_badge">
-      {mapState.formatCoords(st.lat, st.lon)}
-    </Box>
   </Box>
 );
 
@@ -74,6 +75,9 @@ const renderCanvas = (st: Resolved, p: MapProps): ReactElement => (
   </Box>
 );
 
+const accAria = (p: MapProps): string =>
+  p.pinLabel ? `${p.pinLabel} — ${rootAria(p)}` : rootAria(p);
+
 const wrapFoldable = (
   st: Resolved,
   p: MapProps,
@@ -86,7 +90,7 @@ const wrapFoldable = (
       forceFallback={st.disableWebGL}
       folds={2}
       defaultFolded={st.startsFolded}
-      ariaLabel={p.ariaLabel ?? label(p, 'mapLabel')}
+      ariaLabel={accAria(p)}
       locale={p.locale}
       dataTestId="map-accordeon"
       onToggle={(folded) => p.onFoldChange?.(folded)}
@@ -110,6 +114,12 @@ const applyRootSize = (el: HTMLElement | null, p: MapProps): void => {
 const rootClass = (cls?: string): string =>
   cls ? `map_root ${cls}` : 'map_root';
 const rootAria = (p: MapProps): string => p.ariaLabel ?? label(p, 'mapLabel');
+const renderCoords = (st: Resolved) =>
+  st.disableWebGL ? (
+    <Box className="map_coords_badge">
+      {mapState.formatCoords(st.lat, st.lon)}
+    </Box>
+  ) : null;
 
 export function Map3D(props: MapProps): ReactElement {
   const st = mapState.resolveState(props);
@@ -128,6 +138,7 @@ export function Map3D(props: MapProps): ReactElement {
       data-testid={props.dataTestId ?? 'map-3d'}
     >
       {wrapFoldable(st, props, body)}
+      {renderCoords(st)}
       {renderControls(st, props)}
     </Box>
   );

@@ -22,6 +22,9 @@ describe('AnimationDecorator Atom', () => {
     expect(html).not.toContain('role="img"');
     expect(html).toContain('data-testid="animation-decorator-stage"');
     expect(html).not.toContain('anim_decorator_content');
+
+    const bareHtml = renderToStaticMarkup(<AnimationDecorator />);
+    expect(bareHtml).toContain('aria-hidden="true"');
   });
 
   it('renders non-decorative accessible img role with localized English, French, and custom ariaLabel', () => {

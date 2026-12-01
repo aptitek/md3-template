@@ -2,6 +2,8 @@ import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { ScheduleCard } from '../../src/components/atoms/schedule-card.tsx';
+import { scheduleDrag } from '../../src/theme/schedule-drag.ts';
+import { scheduleMath } from '../../src/theme/schedule-math.ts';
 
 const ITEM = {
   event: {
@@ -75,9 +77,16 @@ describe('ScheduleCard Atom', () => {
       <ScheduleCard item={ITEM} bounds={BOUNDS} />
     );
     expect(html).toContain('data-editable="true"');
+    expect(html).toContain('data-testid="schedule-event-c1"');
+    expect(html).toContain('schedule_event_title');
+    expect(html).toContain('schedule_event_meta');
+    expect(html).toContain('schedule_event_badge');
+    expect(html).toContain('schedule_event_sub');
     expect(html).toContain('data-edge="start"');
     expect(html).toContain('data-edge="end"');
     expect(html).toContain('TypeScript');
+    expect(html).toContain('09:00 – 10:30');
+    expect(html).toContain('Lab');
 
     const roHtml = renderToStaticMarkup(
       <ScheduleCard item={ITEM} bounds={BOUNDS} readonly={true} />
@@ -87,15 +96,33 @@ describe('ScheduleCard Atom', () => {
 
     const onClick = vi.fn();
     const onChange = vi.fn();
+    const applySpy = vi.spyOn(scheduleMath, 'applyEventVars');
+    const startSpy = vi.spyOn(scheduleDrag, 'startDrag');
+    const endSpy = vi.spyOn(scheduleDrag, 'endDrag');
     walk(
       ScheduleCard({
         item: ITEM,
         bounds: BOUNDS,
+        readonly: false,
         onEventClick: onClick,
         onEventChange: onChange,
       })
     );
     expect(onClick).toHaveBeenCalledTimes(2);
+    expect(applySpy).toHaveBeenCalledWith(null, ITEM);
+    expect(startSpy).toHaveBeenCalledWith(FAKE_PTR, ITEM.event, {
+      bounds: BOUNDS,
+      readonly: false,
+    });
+    expect(endSpy).toHaveBeenCalledTimes(2);
+    expect(endSpy).toHaveBeenCalledWith(FAKE_PTR, onChange);
+    applySpy.mockRestore();
+    startSpy.mockRestore();
+    endSpy.mockRestore();
+
+    expect(renderToStaticMarkup(<ScheduleCard bounds={BOUNDS} />)).toContain(
+      'schedule_empty'
+    );
 
     const agenda = {
       dateKey: '2026-12-01',
@@ -107,10 +134,17 @@ describe('ScheduleCard Atom', () => {
       timeRange: '09:00 – 10:30',
       duration: '1h 30m',
     };
+    const agendaHtml = renderToStaticMarkup(<ScheduleCard agenda={agenda} />);
+    expect(agendaHtml).toContain('schedule_event_badge');
     walk(ScheduleCard({ agenda, onEventClick: onClick }));
     expect(onClick).toHaveBeenCalledTimes(4);
+    // Safe when optional callbacks are omitted
+    walk(ScheduleCard({ item: ITEM, bounds: BOUNDS }));
+    walk(ScheduleCard({ agenda }));
 
-    expect(renderToStaticMarkup(<ScheduleCard />)).toContain('schedule_empty');
+    expect(renderToStaticMarkup(<ScheduleCard bounds={BOUNDS} />)).toContain(
+      'schedule_empty'
+    );
     expect(renderToStaticMarkup(<ScheduleCard item={ITEM} />)).toContain(
       'schedule_empty'
     );

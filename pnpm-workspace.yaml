@@ -8,6 +8,7 @@ allowBuilds:
   workerd: true
 
 overrides:
+  cross-spawn: '^7.1.0'
   glob: '^14.0.2'
   handlebars: '^4.7.10'
   minimatch: '^11.0.1'

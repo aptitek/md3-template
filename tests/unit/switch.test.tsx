@@ -261,6 +261,7 @@ describe('Switch Atom (Extending M3eSwitch with Slotted Handle Icons)', () => {
     );
     expect(decoratedHtml).toContain('data-testid="celestial-switch"');
     expect(decoratedHtml).toContain('data-size="large"');
+    expect(decoratedHtml).toContain('switch_large');
     expect(decoratedHtml).toContain('data-icons="none"');
     expect(decoratedHtml).toContain('data-full-handle="true"');
     expect(decoratedHtml).toContain('data-has-background="true"');
@@ -274,6 +275,7 @@ describe('Switch Atom (Extending M3eSwitch with Slotted Handle Icons)', () => {
 
     const defaultHtml = renderToStaticMarkup(<Switch />);
     expect(defaultHtml).toContain('data-size="medium"');
+    expect(defaultHtml).not.toContain('switch_large');
     expect(defaultHtml).toContain('data-has-background="false"');
     expect(defaultHtml).toContain('data-has-handle-content="false"');
     expect(defaultHtml).not.toContain('switch-background');

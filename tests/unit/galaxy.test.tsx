@@ -34,6 +34,9 @@ describe('Galaxy Atom (Stateless Solarized Kelvin Starfield Background)', () => 
     expect(ssrHtml).toContain('data-testid="galaxy-root"');
     expect(ssrHtml).not.toContain('galaxy_canvas');
     expect(ssrHtml).not.toContain('galaxy_content');
+    expect(renderToStaticMarkup(<Galaxy>{null}</Galaxy>)).not.toContain(
+      'galaxy_content'
+    );
 
     Object.defineProperty(globalThis, 'window', {
       value: {

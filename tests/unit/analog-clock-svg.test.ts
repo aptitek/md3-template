@@ -14,7 +14,7 @@ type AnalogClockHost = NonNullable<
 
 function makeClockHost() {
   const attrs: Record<string, string> = {};
-  const log = { replaces: 0, html: '' };
+  const log = { replaces: 0, html: '', pos: '' };
   const host: AnalogClockHost = {
     getAttribute: (name) => attrs[name] ?? null,
     setAttribute: (name, value) => {
@@ -23,7 +23,8 @@ function makeClockHost() {
     replaceChildren: () => {
       log.replaces += 1;
     },
-    insertAdjacentHTML: (_pos, markup) => {
+    insertAdjacentHTML: (pos, markup) => {
+      log.pos = pos;
       log.html = markup;
     },
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 200 }),
@@ -45,6 +46,9 @@ const PERIOD_STATE: AnalogClockRenderState = {
 describe('analog-clock-svg runtime module', () => {
   it('renders 12-sided cookie, 12 ticks, wavy period arc, and numbered handles cleanly across modes', () => {
     const periodSvg = analogClockRuntime.renderClockSvg(PERIOD_STATE);
+    expect(periodSvg).toContain('id="ac-clip"');
+    expect(periodSvg).toContain('data-handle="hour" data-selected="true"');
+    expect(periodSvg).toContain('data-handle="minute" data-selected="false"');
     expect(periodSvg).toContain('analog_clock_cookie');
     expect(periodSvg).toContain('analog_clock_wave');
     expect(periodSvg).toContain('analog_clock_handle_hour');
@@ -53,6 +57,14 @@ describe('analog-clock-svg runtime module', () => {
     expect(periodSvg).toContain('>15</text>');
     expect(periodSvg).not.toContain('analog_clock_sector');
     expect(periodSvg).not.toContain('analog_clock_hand_hour');
+    const minSelSvg = analogClockRuntime.renderClockSvg(
+      PERIOD_STATE,
+      'clip-z',
+      'minute'
+    );
+    expect(minSelSvg).toContain('id="clip-z"');
+    expect(minSelSvg).toContain('data-handle="minute" data-selected="true"');
+    expect(minSelSvg).toContain('data-handle="hour" data-selected="false"');
 
     const twelveHourSvg = analogClockRuntime.renderClockSvg({
       ...PERIOD_STATE,
@@ -72,8 +84,27 @@ describe('analog-clock-svg runtime module', () => {
     const { host, log } = makeClockHost();
     analogClockRuntime.syncStage(host, PERIOD_STATE);
     expect(log.replaces).toBe(1);
+    expect(log.pos).toBe('afterbegin');
+    expect(host.getAttribute('data-selected-handle')).toBe('hour');
+    expect(/id="ac-[a-z0-9-]{8}"/.test(log.html)).toBe(true);
     analogClockRuntime.syncStage(host, PERIOD_STATE);
     expect(log.replaces).toBe(1);
+    // Switching from period (with period-start selected) to single resets selected handle to 'hour'; valid selection is preserved
+    analogClockRuntime.syncStage(host, PERIOD_STATE, 'minute');
+    analogClockRuntime.syncStage(host, {
+      ...PERIOD_STATE,
+      start: { hours: 10, minutes: 0 },
+    });
+    expect(host.getAttribute('data-selected-handle')).toBe('minute');
+    analogClockRuntime.syncStage(host, PERIOD_STATE, 'period-start');
+    expect(host.getAttribute('data-selected-handle')).toBe('period-start');
+    analogClockRuntime.syncStage(host, {
+      ...PERIOD_STATE,
+      mode: 'single',
+      hasPeriod: false,
+    });
+    expect(host.getAttribute('data-selected-handle')).toBe('hour');
+    analogClockRuntime.syncStage(host, PERIOD_STATE);
 
     const changes: [ClockTime, ClockTime | undefined][] = [];
     const onChange = (s: ClockTime, e?: ClockTime) => changes.push([s, e]);
@@ -91,6 +122,12 @@ describe('analog-clock-svg runtime module', () => {
       { clientX: 100, clientY: 130, currentTarget: host },
       onChange
     );
+    // Safe when onChange is omitted during active move
+    analogClockRuntime.handlePointerMove({
+      clientX: 100,
+      clientY: 130,
+      currentTarget: host,
+    });
     expect(changes[1]?.[1]).toEqual({ hours: 18, minutes: 15 });
 
     analogClockRuntime.handlePointerUp({
@@ -258,27 +295,71 @@ describe('analog-clock-svg runtime module', () => {
 
   it('patches SVG handles, period wave, and centered readout in place for smooth transitions', () => {
     const { host, nodes, readout, log } = makePatchableHost();
+    const attr = (sel: string, k: string) => nodes[sel]?.attrs[k];
+    const txt = (sel: string) => nodes[sel]?.state.text;
 
     analogClockRuntime.syncStage(host, PERIOD_STATE);
     expect(log.replaces).toBe(0);
-    expect(nodes['.analog_clock_handle_group_hour']?.attrs.style).toContain(
+    expect(attr('.analog_clock_handle_group_hour', 'style')).toContain(
       'transform:rotate('
     );
-    expect(nodes['.analog_clock_handle_upright_hour']?.attrs.style).toContain(
+    expect(attr('.analog_clock_handle_group_hour', 'data-selected')).toBe(
+      'true'
+    );
+    expect(attr('.analog_clock_handle_group_minute', 'data-selected')).toBe(
+      'false'
+    );
+    expect(attr('.analog_clock_handle_upright_hour', 'style')).toContain(
       'transform:rotate(-'
     );
-    expect(nodes['.analog_clock_handle_text_hour']?.state.text).toBe('12');
-    expect(nodes['.analog_clock_handle_text_minute']?.state.text).toBe('15');
-    expect(nodes['.analog_clock_wave_clip']?.attrs.d).toContain('M');
+    expect(txt('.analog_clock_handle_text_hour')).toBe('12');
+    expect(txt('.analog_clock_handle_text_minute')).toBe('15');
+    expect(attr('.analog_clock_wave_clip', 'd')).toContain('A118 118');
+    expect(attr('.analog_clock_period_handle_start', 'style')).toBe(
+      'transform:rotate(285deg)'
+    );
     expect(readout.state.text).toBe('09:30 – 12:15 · 2h 45m');
 
+    nodes['.analog_clock_wave_clip']!.attrs.d = '';
     analogClockRuntime.syncStage(host, {
       ...PERIOD_STATE,
       hasPeriod: false,
       mode: 'single',
       readoutMode: 'duration',
     });
+    expect(attr('.analog_clock_wave_clip', 'd')).toBe('');
     expect(readout.state.text).toBe('9h 30m');
+  });
+
+  it('handles keyboard step readout patching and missing optional DOM nodes safely', () => {
+    const { host, readout } = makePatchableHost();
+    analogClockRuntime.syncStage(host, {
+      ...PERIOD_STATE,
+      hasPeriod: false,
+      mode: 'single',
+      readoutMode: 'duration',
+    });
+    // Keyboard step on mounted host syncs stage readout in place
+    analogClockRuntime.handleKeyDown(
+      { key: 'ArrowUp', currentTarget: host, preventDefault: () => {} },
+      PERIOD_STATE
+    );
+    expect(readout.state.text).toBe('10h 30m');
+
+    // Missing optional wave clip / parentElement / readout node are safe
+    const bareNodes = makePatchableHost();
+    delete bareNodes.nodes['.analog_clock_wave_clip'];
+    const noParentHost: AnalogClockHost = {
+      ...bareNodes.host,
+      parentElement: undefined,
+    };
+    analogClockRuntime.syncStage(noParentHost, PERIOD_STATE);
+    const noReadoutNodes = makePatchableHost();
+    const noReadoutHost: AnalogClockHost = {
+      ...noReadoutNodes.host,
+      parentElement: { querySelector: () => null },
+    };
+    analogClockRuntime.syncStage(noReadoutHost, PERIOD_STATE);
   });
 
   it('drags period start and end handles directly on the clock dial', () => {
@@ -341,7 +422,7 @@ describe('analog-clock-svg runtime module', () => {
       ...base.host,
       querySelector: (sel) =>
         sel === '.analog_clock_handle_group_hour' ||
-        sel === '.analog_clock_handle_upright_hour'
+        sel === '.analog_clock_handle_text_hour'
           ? { setAttribute: () => {}, replaceChildren: () => {} }
           : null,
       parentElement: {},

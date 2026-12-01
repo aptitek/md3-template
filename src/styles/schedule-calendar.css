@@ -165,11 +165,7 @@
   inset-inline-start: calc((100% / var(--ev-cols, 1)) * var(--ev-col, 0) + 2px);
   inline-size: calc((100% / var(--ev-cols, 1)) - 4px);
   border-radius: var(--radius-sm);
-  background-color: color-mix(
-    in srgb,
-    var(--ev-accent) 18%,
-    var(--theme-surface-container-lowest)
-  );
+  background-color: var(--theme-surface-container-high);
   border-inline-start: 4px solid var(--ev-accent);
   box-shadow: 0 3px 10px
     color-mix(in srgb, var(--theme-shadow) 16%, transparent);
@@ -322,14 +318,14 @@
 
 .schedule_event[data-tone='secondary'] .schedule_event_badge,
 .schedule_agenda_row[data-tone='secondary'] .schedule_event_badge {
-  background-color: var(--theme-secondary);
-  color: var(--theme-on-secondary);
+  background-color: var(--theme-secondary-container);
+  color: var(--theme-on-secondary-container);
 }
 
 .schedule_event[data-tone='tertiary'] .schedule_event_badge,
 .schedule_agenda_row[data-tone='tertiary'] .schedule_event_badge {
-  background-color: var(--theme-tertiary);
-  color: var(--theme-on-tertiary);
+  background-color: var(--theme-tertiary-container);
+  color: var(--theme-on-tertiary-container);
 }
 
 .schedule_event[data-tone='warning'] .schedule_event_badge,
@@ -379,7 +375,7 @@
 }
 
 .schedule_month_cell[data-outside='true'] {
-  opacity: 0.45;
+  color: var(--theme-on-surface-variant);
   background-color: var(--theme-surface-container-low);
 }
 
@@ -411,11 +407,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-color: color-mix(
-    in srgb,
-    var(--ev-accent) 20%,
-    var(--theme-surface-container-lowest)
-  );
+  background-color: var(--theme-surface-container-high);
   border-inline-start: 3px solid var(--ev-accent);
   font-size: 0.72rem;
   font-weight: 600;
@@ -438,7 +430,7 @@
   font-size: 0.84rem;
   font-weight: 700;
   text-transform: capitalize;
-  color: var(--theme-primary);
+  color: var(--theme-on-surface-variant);
 }
 
 .schedule_agenda_row {

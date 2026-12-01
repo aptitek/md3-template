@@ -173,11 +173,10 @@ function registerController(
   root: Element | null,
   ctrl: MeshHostController
 ): () => void {
-  CONTROLLERS.set(canvas, ctrl);
-  if (root) CONTROLLERS.set(root, ctrl);
+  const targets = root ? [canvas, root] : [canvas];
+  targets.map((t) => CONTROLLERS.set(t, ctrl));
   return () => {
-    CONTROLLERS.delete(canvas);
-    if (root) CONTROLLERS.delete(root);
+    targets.map((t) => CONTROLLERS.delete(t));
     ctrl.destroy();
   };
 }

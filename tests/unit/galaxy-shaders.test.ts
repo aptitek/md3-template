@@ -196,6 +196,19 @@ describe('Galaxy Shaders, Solarized Kelvin Palette & Config Normalization', () =
       ph: 113,
       aspect: 2,
     });
+
+    Object.defineProperty(globalThis, 'window', {
+      value: { devicePixelRatio: 0.5 },
+      configurable: true,
+      writable: true,
+    });
+    expect(
+      galaxyShaders.measureGalaxyCanvas({ clientWidth: 400, clientHeight: 200 })
+    ).toEqual({
+      pw: 150,
+      ph: 75,
+      aspect: 2,
+    });
   });
 
   it('separates deformed StarCore from undeformed screen-space StarSpikes in GLSL shaders', () => {

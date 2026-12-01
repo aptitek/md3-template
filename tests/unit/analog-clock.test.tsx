@@ -6,6 +6,7 @@ describe('AnalogClock Atom', () => {
   it('renders default interactive single-time 24h slider clock with readout', () => {
     const html = renderToStaticMarkup(<AnalogClock />);
     expect(html).toContain('class="analog_clock"');
+    expect(html).toContain('data-testid="analog-clock"');
     expect(html).toContain('data-mode="single"');
     expect(html).toContain('data-format="24h"');
     expect(html).toContain('data-period="false"');
@@ -51,7 +52,17 @@ describe('AnalogClock Atom', () => {
       />
     );
     expect(durHtml).toContain('data-readout-mode="duration"');
+    expect(durHtml).toContain('aria-valuenow="570"');
     expect(durHtml).toContain('>2h 45m<');
+    const singleEndHtml = renderToStaticMarkup(
+      <AnalogClock
+        mode="single"
+        activeEndpoint="end"
+        value={{ hours: 8, minutes: 0 }}
+        endValue={{ hours: 12, minutes: 0 }}
+      />
+    );
+    expect(singleEndHtml).toContain('aria-valuenow="480"');
   });
 
   it('renders readonly mode as img without slider attributes and supports hiding readout', () => {

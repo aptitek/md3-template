@@ -1,6 +1,6 @@
 import { M3eButton } from '@m3e/react/button';
 import { M3eIcon } from '@m3e/react/icon';
-import { type ReactElement, useState } from 'react';
+import React, { type ReactElement } from 'react';
 import { Box } from 'styled-system/jsx';
 import { DEFAULT_LOCALE } from '../../i18n/locales';
 import { resolveA11yString, type A11yStringKey } from '../../i18n/strings';
@@ -139,9 +139,9 @@ const renderShell = (p: ScheduleCalendarProps, ctx: NavCtx, cfg: Cfg) => (
 
 export function ScheduleCalendar(props: ScheduleCalendarProps): ReactElement {
   const cfg = scheduleMath.resolveConfig(props);
-  const [date, setDate] = useState(cfg.initDate);
-  const [view, setView] = useState(cfg.initView);
-  const [events, setEvents] = useState(cfg.events);
+  const [date, setDate] = React.useState(cfg.initDate);
+  const [view, setView] = React.useState(cfg.initView);
+  const [events, setEvents] = React.useState(cfg.events);
   const onChange = (next: ScheduleEvent) => {
     setEvents(events.map((ev) => (ev.id === next.id ? next : ev)));
     props.onEventChange?.(next);

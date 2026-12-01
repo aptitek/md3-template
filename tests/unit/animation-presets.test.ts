@@ -158,6 +158,17 @@ describe('animation-presets domain module', () => {
 
     const mockHost = createMockHost();
     hoverHandlers.onPointerEnter({ currentTarget: mockHost.host });
+    // Handlers without optional callbacks do not throw
+    const quietHost = createMockHost();
+    const quietHandlers = animationDecorator.createHandlers({
+      preset: 'sparkle-burst',
+      trigger: 'hover',
+    });
+    quietHandlers.onPointerEnter({ currentTarget: quietHost.host });
+    quietHandlers.onAnimationStart();
+    quietHandlers.onAnimationEnd();
+    quietHandlers.onTransitionEnd();
+    quietHandlers.onPointerLeave({ currentTarget: quietHost.host });
     expect(mockHost.getAttr('data-engaged')).toBe('true');
     expect(states).toEqual([true]);
     expect(started).toEqual([

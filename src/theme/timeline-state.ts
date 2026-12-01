@@ -31,7 +31,7 @@ export type TimelineProps = {
 };
 
 const clampIndex = (index: number, count: number): number =>
-  count <= 0 ? 0 : domUtils.clamp(Math.floor(index), 0, count - 1);
+  domUtils.clamp(Math.floor(index), 0, Math.max(0, count - 1));
 
 const toChildren = (c: TimelineEntry['children']): readonly ReactNode[] => {
   if (c == null) return [];

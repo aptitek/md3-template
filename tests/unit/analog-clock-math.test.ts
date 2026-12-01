@@ -62,24 +62,139 @@ describe('analog-clock-math domain module', () => {
     expect(analogClockMath.polarPoint(90, 100)).toEqual({ x: 220, y: 120 });
 
     const cookie = analogClockMath.buildCookiePath();
-    expect(cookie.startsWith('M')).toBe(true);
+    const cookiePts = cookie.replace(/ Z$/, '').split(' L ');
+    expect(cookiePts).toHaveLength(144);
+    expect(cookiePts[0]).toBe('M 120 23.2');
+    expect(cookiePts[1]).toBe('124.19 23.93');
     expect(cookie.endsWith(' Z')).toBe(true);
 
-    const wave = analogClockMath.buildWavyArcPath(0, 90);
-    expect(wave.startsWith('M')).toBe(true);
-    expect(wave.split(' L').length).toBeGreaterThan(20);
-
-    const fullWave = analogClockMath.buildWavyArcPath(30, 30);
-    expect(fullWave.split(' L').length).toBeGreaterThan(100);
-
     const smallSector = analogClockMath.buildPeriodSectorPath(0, 90);
-    expect(smallSector).toContain('A86 86 0 0 1');
+    expect(smallSector).toBe('M120 120 L120 34 A86 86 0 0 1 206 120 Z');
+
+    const halfSector = analogClockMath.buildPeriodSectorPath(0, 180);
+    expect(halfSector).toBe('M120 120 L120 34 A86 86 0 0 1 120 206 Z');
 
     const largeSector = analogClockMath.buildPeriodSectorPath(0, 270);
-    expect(largeSector).toContain('A86 86 0 1 1');
+    expect(largeSector).toBe('M120 120 L120 34 A86 86 0 1 1 34 120 Z');
 
     const fullSector = analogClockMath.buildPeriodSectorPath(45, 45);
-    expect(fullSector).toContain('A86 86 0 1 1 120 206');
+    expect(fullSector).toBe(
+      'M120 34 A86 86 0 1 1 120 206 A86 86 0 1 1 120 34 Z'
+    );
+    expect(analogClockMath.shortestAngle(350, 10)).toBe(370);
+    expect(analogClockMath.shortestAngle(10, 350)).toBe(-10);
+    expect(analogClockMath.shortestAngle(0, 180)).toBe(180);
+    expect(
+      analogClockMath.applyMinuteFromAngle(0, { hours: 10, minutes: 30 }, 5)
+    ).toEqual({ hours: 10, minutes: 0 });
+    const hourPuck = analogClockMath.buildPuckSvg(90, 'hour', {
+      label: '03',
+      selected: true,
+    });
+    expect(hourPuck).toContain('translate(120,68)');
+    expect(hourPuck).toContain('rotate(-90deg)');
+    expect(hourPuck).toContain('r="16"');
+    expect(hourPuck).toContain('data-selected="true"');
+    const minPuck = analogClockMath.buildPuckSvg(90, 'minute', '15');
+    expect(minPuck).toContain('translate(120,41)');
+    expect(minPuck).toContain('r="11"');
+    expect(minPuck).toContain('data-selected="false"');
+    expect(minPuck).toContain('>15<');
+
+    const pState = analogClockMath.resolveClockState({
+      mode: 'period',
+      value: { hours: 9, minutes: 0 },
+      endValue: { hours: 12, minutes: 0 },
+    });
+    const pSvgStart = analogClockMath.buildPeriodSvg(
+      pState,
+      'clip-a',
+      'period-start'
+    );
+    expect(pSvgStart).toContain('id="clip-a"');
+    expect(pSvgStart).toContain('A118 118');
+    expect(pSvgStart).toContain(
+      'data-period-handle="start" data-selected="true"'
+    );
+    expect(pSvgStart).toContain(
+      'data-period-handle="end" data-selected="false"'
+    );
+    const pSvgEnd = analogClockMath.buildPeriodSvg(
+      pState,
+      undefined,
+      'period-end'
+    );
+    expect(pSvgEnd).toContain('id="ac-clip"');
+    expect(pSvgEnd).toContain(
+      'data-period-handle="start" data-selected="false"'
+    );
+    expect(pSvgEnd).toContain('data-period-handle="end" data-selected="true"');
+    expect(
+      analogClockMath.buildPeriodSvg(
+        analogClockMath.resolveClockState({ mode: 'single' })
+      )
+    ).toBe('');
+    expect(
+      analogClockMath.formatHandleLabel(
+        { hours: 15, minutes: 5 },
+        'hour',
+        '12h'
+      )
+    ).toBe('3');
+    expect(
+      analogClockMath.formatHandleLabel({ hours: 0, minutes: 5 }, 'hour', '12h')
+    ).toBe('12');
+    expect(
+      analogClockMath.formatHandleLabel({ hours: 9, minutes: 5 }, 'hour', '24h')
+    ).toBe('09');
+    expect(
+      analogClockMath.formatHandleLabel(
+        { hours: 15, minutes: 5 },
+        'minute',
+        '12h'
+      )
+    ).toBe('05');
+    expect(
+      analogClockMath.resolveClockState({
+        mode: 'period',
+      }).hasPeriod
+    ).toBe(true);
+    expect(analogClockMath.resolveClockState({}).readoutMode).toBe('time');
+    expect(
+      analogClockMath.formatReadout(
+        analogClockMath.resolveClockState({
+          mode: 'single',
+          value: { hours: 9, minutes: 5 },
+        })
+      )
+    ).toBe('09:05');
+    expect(
+      analogClockMath.resolveClockState({
+        mode: 'readonly',
+        endValue: { hours: 11, minutes: 0 },
+      }).hasPeriod
+    ).toBe(true);
+    expect(
+      analogClockMath.resolveClockState({ showReadout: false }).readoutMode
+    ).toBe('none');
+    expect(
+      analogClockMath.formatReadout(
+        analogClockMath.resolveClockState({
+          mode: 'single',
+          readoutMode: 'duration',
+          value: { hours: 2, minutes: 15 },
+        })
+      )
+    ).toBe('2h 15m');
+    expect(analogClockMath.buildPuckSvg(0, 'hour', { label: '00' })).toContain(
+      'data-selected="false"'
+    );
+    expect(
+      analogClockMath.applyHourFromAngle(90, { hours: 9, minutes: 0 })
+    ).toEqual({ hours: 3, minutes: 0 });
+    expect(
+      analogClockMath.applyHourFromAngle(180, { hours: 12, minutes: 0 })
+    ).toEqual({ hours: 18, minutes: 0 });
     expect(analogClockMath.R_HOUR).toBe(52);
     expect(analogClockMath.WAVE_R).toBe(108);
     expect(analogClockMath.R_MINUTE).toBe(79);

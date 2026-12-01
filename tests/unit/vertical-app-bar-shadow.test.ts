@@ -346,6 +346,8 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
     const lateWrapper = createMockNode();
     const lateAttrs = new Map<string, string>();
     let resolveLate!: (v: boolean) => void;
+    const syncNavOuter = createMockNode();
+    const lateNavOuter = createMockNode();
     const lateHost: VerticalAppBarHost = {
       shadowRoot: {
         querySelector: (sel: string) => {
@@ -355,6 +357,23 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
           return null;
         },
       },
+      querySelectorAll: (sel: string) =>
+        sel === 'm3e-nav-item'
+          ? [
+              {
+                shadowRoot: {
+                  querySelector: (s: string) =>
+                    s === '.outer' ? syncNavOuter.node : null,
+                },
+              },
+              {
+                shadowRoot: {
+                  querySelector: (s: string) =>
+                    shadowReady && s === '.outer' ? lateNavOuter.node : null,
+                },
+              },
+            ]
+          : [],
       updateComplete: new Promise<boolean>((r) => {
         resolveLate = r;
       }),
@@ -368,6 +387,8 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
     });
     expect(lateBase.getReplacedCount()).toBe(0);
     expect(lateAttrs.get('data-scrolled')).toBe('false');
+    expect(syncNavOuter.getAttr('data-vertical-item-styled')).toBe('true');
+    expect(lateNavOuter.getAttr('data-vertical-item-styled')).toBe(undefined);
 
     shadowReady = true;
     lateScroll = 96;
@@ -376,6 +397,7 @@ describe('verticalAppBarShadow DOM upgrade & scroll lifecycle', () => {
     expect(lateBase.getReplacedCount()).toBe(1);
     expect(lateAttrs.get('data-scrolled')).toBe('true');
     expect(lateWrapper.getToggles()).toEqual([['on-scroll', true]]);
+    expect(lateNavOuter.getAttr('data-vertical-item-styled')).toBe('true');
 
     // Late updateComplete with scrollPos === 0 sets data-scrolled="false"
     const zeroAttrs = new Map<string, string>([['data-scrolled', 'true']]);

@@ -25,21 +25,32 @@ type ViewsProps = {
 const keyAct = (ev: ScheduleEvent, p: ViewsProps) =>
   scheduleMath.onKeyActivate(() => p.onEventClick?.(ev));
 
+const renderSlot = (iso: string, busy: boolean, p: ViewsProps) =>
+  busy ? (
+    <Box key={iso} className="schedule_slot" aria-hidden="true" />
+  ) : (
+    <M3eButton
+      key={iso}
+      variant="text"
+      className="schedule_slot"
+      disabled={Boolean(p.readonly)}
+      aria-label={iso}
+      onClick={() => p.onSlotClick?.(iso)}
+    />
+  );
+
 const dayCol = (d: Cell, p: ViewsProps) => {
   const b = { startHour: p.hours[0] ?? 8, endHour: (p.hours.at(-1) ?? 19) + 1 };
   const evs = scheduleMath.layoutDayEvents(p.events, d.key, b);
   return (
     <Box key={d.key} className="schedule_col" data-date={d.key}>
-      {p.hours.map((h) => (
-        <M3eButton
-          key={h}
-          variant="text"
-          className="schedule_slot"
-          disabled={Boolean(p.readonly)}
-          aria-label={scheduleMath.buildSlotIso(d.key, h)}
-          onClick={() => p.onSlotClick?.(scheduleMath.buildSlotIso(d.key, h))}
-        />
-      ))}
+      {p.hours.map((h) =>
+        renderSlot(
+          scheduleMath.buildSlotIso(d.key, h),
+          scheduleMath.isSlotBusy(evs, h, b),
+          p
+        )
+      )}
       {evs.map((it) => (
         <ScheduleCard
           key={it.event.id}
@@ -55,14 +66,13 @@ const dayCol = (d: Cell, p: ViewsProps) => {
 };
 
 const daysHead = (days: readonly Cell[]) => (
-  <Box className="schedule_days_head" role="row">
+  <Box className="schedule_days_head">
     <Box className="schedule_gutter_head" aria-hidden="true" />
     {days.map((d) => (
       <Box
         key={d.key}
         className="schedule_day_head"
         data-selected={String(d.isSelected)}
-        role="columnheader"
       >
         <Box className="schedule_day_wd">{d.weekdayShort}</Box>
         <Box className="schedule_day_num">{d.day}</Box>
@@ -77,7 +87,7 @@ const timeGrid = (p: ViewsProps) => {
     <Box
       className="schedule_timegrid"
       data-cols={String(days.length)}
-      role="grid"
+      role="group"
     >
       {daysHead(days)}
       <Box className="schedule_grid_body">
@@ -121,10 +131,10 @@ const monthCell = (c: Cell, p: ViewsProps) => (
 );
 
 const monthGrid = (p: ViewsProps) => (
-  <Box className="schedule_month_wrap" role="grid">
-    <Box className="schedule_month_head" role="row">
+  <Box className="schedule_month_wrap" role="group">
+    <Box className="schedule_month_head">
       {calendarMath.getWeekdayHeaders(p.lang).map((wd) => (
-        <Box key={wd} className="schedule_month_wd" role="columnheader">
+        <Box key={wd} className="schedule_month_wd">
           {wd}
         </Box>
       ))}

@@ -92,6 +92,7 @@ describe('switch-shadow domain module', () => {
   it('binds a native change listener once to sync data-active on slotted AnimationDecorator children', async () => {
     const hostAttrs: Record<string, string> = {};
     const listeners: (() => void)[] = [];
+    const eventTypes: string[] = [];
     const childAttrs: Record<string, string> = {};
     const queried: string[] = [];
 
@@ -103,7 +104,8 @@ describe('switch-shadow domain module', () => {
       setAttribute: (name, value) => {
         hostAttrs[name] = value;
       },
-      addEventListener: (_type, listener) => {
+      addEventListener: (type, listener) => {
+        eventTypes.push(type);
         listeners.push(listener);
       },
       querySelectorAll: (selector) => {
@@ -121,6 +123,7 @@ describe('switch-shadow domain module', () => {
     switchShadow.attachSwitchSlots(host);
     switchShadow.attachSwitchSlots(host);
     expect(hostAttrs['data-anim-sync']).toBe('true');
+    expect(eventTypes).toEqual(['change']);
     expect(listeners).toHaveLength(1);
 
     listeners[0]?.();

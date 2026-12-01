@@ -40,7 +40,7 @@ export function CalendarSheet(props: CalendarSheetProps): ReactElement {
     <M3eButton
       variant="text"
       className="calendar_tear_trigger"
-      aria-label={props.tearAriaLabel}
+      title={props.tearAriaLabel}
       data-testid="calendar-tear-btn"
       onClick={props.onTear}
     >

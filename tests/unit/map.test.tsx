@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Map3D } from '../../src/components/molecules/map.tsx';
+import { mapRuntime } from '../../src/theme/map-runtime.ts';
 
 describe('Map3D Molecule', () => {
   it('renders foldable Accordeon 3D map with MapPin anchor and controls', () => {
@@ -16,6 +17,9 @@ describe('Map3D Molecule', () => {
     expect(html).toContain('class="map_root custom_map"');
     expect(html).toContain('data-testid="map-3d"');
     expect(html).toContain('data-testid="map-accordeon"');
+    expect(html).toContain(
+      'aria-label="Campus Paris-Saclay — Interactive 3D vector map"'
+    );
     expect(html).toContain('data-testid="map-canvas-host"');
     expect(html).toContain('data-testid="map-pin-anchor"');
     expect(html).toContain('Campus Paris-Saclay');
@@ -30,13 +34,16 @@ describe('Map3D Molecule', () => {
     const flatHtml = renderToStaticMarkup(
       <Map3D foldable={false} showPin={false} locale="fr" />
     );
+    expect(flatHtml).toContain('class="map_root"');
     expect(flatHtml).not.toContain('data-testid="map-accordeon"');
     expect(flatHtml).not.toContain('data-testid="map-pin-anchor"');
+    expect(flatHtml).not.toContain('data-testid="map-controls"');
     expect(flatHtml).toContain('Carte vectorielle 3D interactive');
 
     const fbHtml = renderToStaticMarkup(
       <Map3D
         disableWebGL={true}
+        showControls={true}
         foldable={false}
         latitude={48.8584}
         longitude={2.2945}
@@ -44,6 +51,7 @@ describe('Map3D Molecule', () => {
       />
     );
     expect(fbHtml).toContain('data-testid="map-fallback"');
+    expect(fbHtml).not.toContain('data-testid="map-controls"');
     expect(fbHtml).toContain('48.8584, 2.2945');
     expect(fbHtml).toContain('Tour Eiffel');
   });
@@ -76,7 +84,7 @@ describe('Map3D Molecule', () => {
     expect(setProps['--map-width']).toBe('480px');
     expect(setProps['--map-height']).toBe('300px');
 
-    const [acc, controls] = (
+    const [acc, , controls] = (
       el.props as {
         readonly children: [
           {
@@ -94,6 +102,7 @@ describe('Map3D Molecule', () => {
               };
             };
           },
+          unknown,
           {
             props: {
               children: {
@@ -104,10 +113,43 @@ describe('Map3D Molecule', () => {
         ];
       }
     ).children;
+    const mountSpy = vi.spyOn(mapRuntime, 'mountHost');
+    const actionSpy = vi.spyOn(mapRuntime, 'runAction');
     acc.props.onToggle?.(false);
     acc.props.children.props.children[1].props.ref?.(null);
     controls.props.children[0]?.props.onClick?.({ currentTarget: null });
+    expect(mountSpy).toHaveBeenCalledWith(null, expect.any(Object), {
+      onFoldChange: expect.any(Function),
+    });
+    expect(actionSpy).toHaveBeenCalledWith(null, 'toggle-fold');
+    mountSpy.mockRestore();
+    actionSpy.mockRestore();
     expect(toggled).toEqual([false]);
     expect(acc.props.mode).toBe('mesh');
+  });
+
+  it('handles optional dimensions and omitted fold callback cleanly', () => {
+    const noCbEl = Map3D({ showControls: true });
+    const noDimProps: Record<string, string> = {};
+    (
+      noCbEl.props as {
+        readonly ref?: (n: {
+          style: { setProperty: (k: string, v: string) => void };
+        }) => void;
+      }
+    ).ref?.({
+      style: {
+        setProperty: (k, v) => {
+          noDimProps[k] = v;
+        },
+      },
+    });
+    expect(Object.keys(noDimProps)).toEqual([]);
+    const [noCbAcc] = (
+      noCbEl.props as {
+        readonly children: [{ props: { onToggle?: (f: boolean) => void } }];
+      }
+    ).children;
+    noCbAcc.props.onToggle?.(true);
   });
 });

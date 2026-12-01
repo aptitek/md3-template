@@ -15,11 +15,7 @@ export type ScheduleEvent = {
   readonly subtitle?: string;
 };
 
-type CalDate = {
-  readonly year: number;
-  readonly month: number;
-  readonly day: number;
-};
+type CalDate = ReturnType<typeof calendarMath.normalizeDate>;
 
 export type ScheduleCalendarProps = {
   readonly id?: string;
@@ -43,17 +39,11 @@ type ParsedIso = {
   readonly date: CalDate;
   readonly minutes: number;
 };
-
-type PositionedEvent = {
-  readonly event: ScheduleEvent;
-  readonly topPct: number;
-  readonly heightPct: number;
-  readonly col: number;
-  readonly cols: number;
-  readonly tone: ScheduleEventTone;
-  readonly timeRange: string;
-  readonly duration: string;
-};
+type PositionedEvent = Pick<
+  RawSlot,
+  'event' | 'tone' | 'timeRange' | 'duration'
+> &
+  Record<'topPct' | 'heightPct' | 'col' | 'cols', number>;
 
 const DEFAULT_DATE: CalDate = { year: 2026, month: 12, day: 1 };
 const VIEW_ORDER: readonly ScheduleView[] = ['day', 'week', 'month', 'agenda'];
@@ -86,8 +76,8 @@ const parseClockMins = (timePart?: string): number => {
 };
 
 function parseIsoParts(raw: string): ParsedIso | null {
-  const [datePart = '', timePart] = raw.split('T');
-  const date = calendarMath.parseDateKey(datePart);
+  const [datePart, timePart] = raw.split('T');
+  const date = calendarMath.parseDateKey(String(datePart));
   if (!date) return null;
   return {
     dateKey: calendarMath.formatDateKey(date),
@@ -171,17 +161,10 @@ function layoutDayEvents(
   const minStart = bounds.startHour * 60;
   const span = Math.max(60, (bounds.endHour - bounds.startHour) * 60);
   return items.map((it) => ({
-    event: it.event,
-    topPct: Math.max(0, Math.min(100, ((it.startMin - minStart) / span) * 100)),
-    heightPct: Math.max(
-      4,
-      Math.min(100, ((it.endMin - it.startMin) / span) * 100)
-    ),
-    col: it.col,
+    ...it,
     cols,
-    tone: it.tone,
-    timeRange: it.timeRange,
-    duration: it.duration,
+    topPct: domUtils.clamp(((it.startMin - minStart) / span) * 100, 0, 100),
+    heightPct: domUtils.clamp(((it.endMin - it.startMin) / span) * 100, 4, 100),
   }));
 }
 
@@ -201,21 +184,28 @@ function buildDayList(date: CalDate, view: ScheduleView, locale: 'en' | 'fr') {
   return view === 'day' ? week.filter((c) => c.isSelected) : week;
 }
 
-const groupAgenda = (events: readonly ScheduleEvent[], locale: 'en' | 'fr') => {
-  const rows = events
-    .flatMap(toSlot)
-    .toSorted((a, b) => a.event.start.localeCompare(b.event.start));
-  const keys = Array.from(new Set(rows.map((r) => r.dateKey)));
-  return keys.map((key) => {
-    const items = rows.filter((r) => r.dateKey === key);
-    const first = items[0]?.date ?? DEFAULT_DATE;
-    return {
-      dateKey: key,
-      heading: `${calendarMath.formatWeekday(first, locale)} ${first.day} ${calendarMath.formatMonth(first.month, locale)}`,
-      items,
-    };
-  });
+type AgendaBucket = Pick<RawSlot, 'dateKey' | 'date'> & {
+  readonly items: readonly RawSlot[];
 };
+
+const addBucket = (acc: readonly AgendaBucket[], row: RawSlot) => {
+  const prev = acc.at(-1);
+  if (prev && prev.dateKey === row.dateKey) {
+    return acc.with(-1, { ...prev, items: [...prev.items, row] });
+  }
+  return [...acc, { dateKey: row.dateKey, date: row.date, items: [row] }];
+};
+
+const groupAgenda = (events: readonly ScheduleEvent[], locale: 'en' | 'fr') =>
+  events
+    .flatMap(toSlot)
+    .toSorted((a, b) => a.event.start.localeCompare(b.event.start))
+    .reduce<readonly AgendaBucket[]>(addBucket, [])
+    .map(({ dateKey, date, items }) => ({
+      dateKey,
+      heading: `${calendarMath.formatWeekday(date, locale)} ${date.day} ${calendarMath.formatMonth(date.month, locale)}`,
+      items,
+    }));
 
 const formatHeading = (
   date: CalDate,
@@ -264,9 +254,21 @@ const onKeyActivate =
     fn();
   };
 
+const isSlotBusy = (
+  evs: readonly PositionedEvent[],
+  hour: number,
+  b: { readonly startHour: number; readonly endHour: number }
+): boolean => {
+  const span = b.endHour - b.startHour;
+  const top = ((hour - b.startHour) / span) * 100;
+  const bot = ((hour + 1 - b.startHour) / span) * 100;
+  return evs.some((it) => it.topPct < bot && it.topPct + it.heightPct > top);
+};
+
 export const scheduleMath = {
   DEFAULT_DATE,
   VIEW_ORDER,
+  isSlotBusy,
   resolveLang,
   resolveConfig,
   applyEventVars,

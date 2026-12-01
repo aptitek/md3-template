@@ -1,18 +1,29 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   DigitalClock,
   Switch,
 } from '../../src/components/molecules/digital-clock.tsx';
+import { digitalClockDom } from '../../src/theme/digital-clock-dom.ts';
 
 describe('DigitalClock Atom', () => {
   it('renders split-flap 24h time clock with + on left, - on right, and selected minutes flap', () => {
     const html = renderToStaticMarkup(<DigitalClock />);
+    expect(html).toContain('class="digital_clock"');
+    expect(html).toContain(
+      'role="spinbutton" tabindex="0" aria-label="Digital flip clock time selector"'
+    );
+    expect(html).not.toContain('digital-clock-span');
+    expect(html).not.toContain('digital_clock_arrow');
     expect(html).toContain('data-mode="time"');
+    expect(html).not.toContain('digital-clock-ampm-start');
     expect(html).toContain('data-format="24h"');
     expect(html).toContain('data-segment="minutes"');
+    expect(html).toContain('data-testid="digital-clock"');
     expect(html).toContain('data-testid="digital-clock-plus"');
     expect(html).toContain('data-testid="digital-clock-minus"');
+    expect(html).toContain('aria-label="10 Hours segment"');
+    expect(html).toContain('aria-label="15 Minutes segment"');
     expect(html).toContain('aria-label="Increase selected time unit"');
     expect(html).toContain('aria-label="Decrease selected time unit"');
     expect(html).toContain('>1<');
@@ -62,17 +73,22 @@ describe('DigitalClock Atom', () => {
     expect(periodHtml).toContain('data-meridiem="AM"');
     expect(periodHtml).toContain('data-meridiem="PM"');
     expect(periodHtml).toContain('data-testid="digital-clock-ampm-start"');
+    expect(periodHtml).toContain('data-testid="digital-clock-ampm-end"');
     expect(periodHtml).toContain('Horloge numérique à volets basculants');
   });
 
   it('omits +/- buttons and active selection in readonly mode and wires handlers', () => {
     const roHtml = renderToStaticMarkup(
-      <DigitalClock mode="readonly" ariaLabel="Read only time" />
+      <DigitalClock mode="readonly" format="12h" ariaLabel="Read only time" />
     );
     expect(roHtml).not.toContain('digital-clock-plus');
     expect(roHtml).not.toContain('digital-clock-minus');
+    expect(roHtml).not.toContain('role="spinbutton"');
     expect(roHtml).not.toContain('data-selected="true"');
     expect(roHtml).toContain('aria-label="Read only time"');
+    expect(roHtml).toContain('data-endpoint-group="start"');
+    expect(roHtml).toContain('aria-label="Digital flip clock time selector"');
+    expect(roHtml).toContain('data-disabled="true"');
 
     const updated: unknown[] = [];
     const segments: string[] = [];
@@ -108,7 +124,10 @@ describe('DigitalClock Atom', () => {
         ];
       }
     ).children;
+    const bindSpy = vi.spyOn(digitalClockDom, 'bindHost');
     (el.props as { readonly ref?: (n: null) => void }).ref?.(null);
+    expect(bindSpy).toHaveBeenCalledTimes(1);
+    bindSpy.mockRestore();
     children[0].props.onClick?.();
     children[2].props.onClick?.();
     children[1].props.onKeyDown?.({ key: 'ArrowUp', preventDefault: () => {} });

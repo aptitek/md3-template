@@ -2,6 +2,44 @@ const CX = 120;
 const CY = 120;
 const WAVE_R = 108;
 
+const round2 = (v: number): number => Math.round(v * 100) / 100;
+const wrapMod = (v: number, mod: number): number => ((v % mod) + mod) % mod;
+
+const polarPoint = (deg: number, radius: number) => {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return {
+    x: round2(CX + radius * Math.cos(rad)),
+    y: round2(CY + radius * Math.sin(rad)),
+  };
+};
+
+const computeArcSpanDeg = (startDeg: number, endDeg: number): number =>
+  wrapMod(endDeg - startDeg, 360) || 360;
+
+function buildSectorAt(startDeg: number, endDeg: number, r: number): string {
+  const span = computeArcSpanDeg(startDeg, endDeg);
+  if (span >= 359.999) {
+    return `M${CX} ${CY - r} A${r} ${r} 0 1 1 ${CX} ${CY + r} A${r} ${r} 0 1 1 ${CX} ${CY - r} Z`;
+  }
+  const start = polarPoint(startDeg, r);
+  const end = polarPoint(startDeg + span, r);
+  return `M${CX} ${CY} L${start.x} ${start.y} A${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${end.x} ${end.y} Z`;
+}
+
+const buildPeriodSectorPath = (
+  startDeg: number,
+  endDeg: number,
+  radius?: number
+): string => buildSectorAt(startDeg, endDeg, radius ?? 86);
+
+const FULL_WAVY_RING = `${Array.from({ length: 180 }, (_, i) => {
+  const pt = polarPoint(
+    i * 2,
+    WAVE_R + Math.sin(((i * 2) / 360) * 18 * Math.PI * 2) * 3.2
+  );
+  return `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
+}).join(' ')} Z`;
+
 export type PeriodHandlePos = {
   readonly deg: number;
   readonly r: number;
@@ -77,6 +115,11 @@ const patchPeriodHandles = (
 };
 
 export const analogClockPeriod = {
+  round2,
+  wrapMod,
+  polarPoint,
+  FULL_WAVY_RING,
+  buildPeriodSectorPath,
   periodHandlePos,
   periodMarkerSvg,
   patchPeriodHandles,

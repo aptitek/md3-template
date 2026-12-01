@@ -37,6 +37,11 @@ function notifySelect(
   props.onSelect?.(event?.currentTarget);
 }
 
+const buildFlapLabel = (props: SplitFlapProps): string | undefined =>
+  props.ariaLabel
+    ? `${props.value.padStart(2, '0')} ${props.ariaLabel}`
+    : undefined;
+
 export function SplitFlap(props: SplitFlapProps): ReactElement {
   const cards = renderCards(props);
   if (props.readonly) return cards;
@@ -44,7 +49,7 @@ export function SplitFlap(props: SplitFlapProps): ReactElement {
     <M3eButton
       variant="text"
       className="digital_clock_flap_trigger"
-      aria-label={props.ariaLabel}
+      aria-label={buildFlapLabel(props)}
       aria-pressed={Boolean(props.selected)}
       onClick={(e) => notifySelect(props, e)}
     >

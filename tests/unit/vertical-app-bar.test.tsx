@@ -94,6 +94,7 @@ describe('VerticalAppBar Molecule', () => {
     expect(frHtml).toContain('data-orientation="horizontal"');
     expect(frHtml).toContain('data-testid="app-rail-item-courses"');
     expect(frHtml).toContain('data-testid="app-rail-badge-courses"');
+    expect(frHtml).toContain('vertical-app-bar_badge');
     expect(frHtml).toContain('data-testid="app-rail-badge-custom"');
     expect(frHtml).not.toContain('data-testid="app-rail-badge-home"');
     expect(frHtml).not.toContain('data-testid="app-rail-chip-home"');

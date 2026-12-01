@@ -78,6 +78,8 @@ describe('Accordeon Spatial & Canvas Attribute Helpers', () => {
       expect(frames).toHaveLength(1);
       frames[0]?.(performance.now() + 600);
       expect(getAccordeonMeshController(rootHost)?.getProgress()).toBe(1);
+      accordeonSpatial.syncRoot(rootHost, 3, {});
+      expect(frames).toHaveLength(1);
 
       attrs.set('data-folded', 'true');
       accordeonSpatial.handleToggle({ defaultFolded: true }, rootHost);

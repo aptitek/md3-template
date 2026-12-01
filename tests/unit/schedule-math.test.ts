@@ -75,17 +75,108 @@ describe('schedule-math pure layout and navigation', () => {
 
     expect(scheduleMath.resolveLang('fr-FR')).toBe('fr');
     expect(scheduleMath.resolveLang('en-US')).toBe('en');
+    expect(scheduleMath.resolveLang('en-fr')).toBe('en');
     expect(scheduleMath.viewLabel('week', 'fr')).toBe('Semaine');
     expect(scheduleMath.formatHeading(d, 'day', 'en')).toContain('Tuesday');
     expect(scheduleMath.formatHeading(d, 'week', 'fr')).toContain('S49');
     expect(scheduleMath.formatHeading(d, 'month', 'en')).toBe('December 2026');
     expect(scheduleMath.buildSlotIso('2026-12-01', 9)).toBe('2026-12-01T09:00');
 
+    const unsorted = [
+      {
+        id: 'late',
+        title: 'Late',
+        start: '2026-12-03T11:00',
+        end: '2026-12-03T11:00',
+      },
+      {
+        id: 'early',
+        title: 'Early',
+        start: '2026-12-01T09:00',
+        end: '2026-12-01T10:00',
+      },
+    ];
+    const sortedAgenda = scheduleMath.groupAgenda(unsorted, 'en');
+    expect(sortedAgenda.map((g) => g.dateKey)).toEqual([
+      '2026-12-01',
+      '2026-12-03',
+    ]);
+    const clampedEv = scheduleMath.layoutDayEvents(unsorted, '2026-12-03', {
+      startHour: 8,
+      endHour: 18,
+    })[0]!;
+    expect(clampedEv.tone).toBe('primary');
+    expect(clampedEv.duration).toBe('15m');
+    expect(clampedEv.timeRange).toBe('11:00 – 11:15');
+    expect(
+      scheduleMath.layoutDayEvents(
+        [
+          {
+            id: 'b',
+            title: 'B',
+            start: '2026-12-01T11:00',
+            end: '2026-12-01T12:00',
+          },
+          {
+            id: 'a',
+            title: 'A',
+            start: '2026-12-01T09:00',
+            end: '2026-12-01T10:00',
+          },
+        ],
+        '2026-12-01',
+        { startHour: 8, endHour: 18 }
+      )[0]!.event.id
+    ).toBe('a');
+
     const agenda = scheduleMath.groupAgenda(EVENTS, 'en');
     expect(agenda).toHaveLength(2);
-    expect(agenda[0]?.dateKey).toBe('2026-12-01');
-    expect(agenda[0]?.items).toHaveLength(3);
-    expect(agenda[1]?.items[0]?.duration).toBe('1h');
+    expect(agenda[0]!.dateKey).toBe('2026-12-01');
+    expect(agenda[0]!.heading).toBe('Tuesday 1 December');
+    expect(agenda[0]!.items).toHaveLength(3);
+    expect(agenda[1]!.items[0]!.duration).toBe('1h');
+  });
+
+  it('handles cross-day fallback, back-to-back lanes, CSS vars, and keyboard activation', () => {
+    const d = { year: 2026, month: 12, day: 1 };
+    // Different-day end falls back to +60m, and back-to-back events share lane 0
+    const crossAndTouch = scheduleMath.layoutDayEvents(
+      [
+        {
+          id: 'cross',
+          title: 'Cross',
+          start: '2026-12-01T09:00',
+          end: '2026-12-02T11:00',
+        },
+        {
+          id: 'touch',
+          title: 'Touch',
+          start: '2026-12-01T10:00',
+          end: '2026-12-01T11:00',
+        },
+      ],
+      '2026-12-01',
+      { startHour: 8, endHour: 18 }
+    );
+    expect(crossAndTouch[0]?.duration).toBe('1h');
+    expect(crossAndTouch[1]?.col).toBe(0);
+    expect(crossAndTouch[1]?.cols).toBe(1);
+    expect(
+      scheduleMath.isSlotBusy(crossAndTouch, 9, { startHour: 8, endHour: 18 })
+    ).toBe(true);
+    expect(
+      scheduleMath.isSlotBusy(crossAndTouch, 11, { startHour: 8, endHour: 18 })
+    ).toBe(false);
+    expect(scheduleMath.resolveConfig({}).events).toEqual([]);
+    let activated = 0;
+    expect(scheduleMath.parseIsoParts('')).toBe(null);
+    const spaceKeyFn = scheduleMath.onKeyActivate(() => {
+      activated += 1;
+    });
+    spaceKeyFn({ key: ' ', preventDefault: () => {} });
+    expect(activated).toBe(1);
+    spaceKeyFn({ key: 'a', preventDefault: () => {} });
+    expect(activated).toBe(1);
 
     const laid = scheduleMath.layoutDayEvents(EVENTS, '2026-12-01', {
       startHour: 8,

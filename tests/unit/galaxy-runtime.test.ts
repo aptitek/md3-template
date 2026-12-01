@@ -85,6 +85,37 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
 
     const orphanFail: GalaxyCanvasHost = { getContext: () => null };
     expect(galaxyRuntime.mount(orphanFail, cfg)).toBeUndefined();
+
+    const parentRoot = new FakeEl() as unknown as Element;
+    const parentFail: GalaxyCanvasHost = {
+      parentElement: parentRoot,
+      getContext: () => null,
+    };
+    expect(galaxyRuntime.mount(parentFail, cfg)).toBeUndefined();
+    expect((parentRoot as unknown as FakeEl).attrs.get('data-mode')).toBe(
+      'fallback'
+    );
+
+    const cancelZero = vi.fn();
+    setGlobal('cancelAnimationFrame', cancelZero);
+    const harness = createMockWebGlHarness();
+    const frozenCanvas: GalaxyCanvasHost = {
+      clientWidth: 100,
+      clientHeight: 100,
+      getContext: () => harness.gl,
+    };
+    const cleanupFrozen = galaxyRuntime.mount(frozenCanvas, cfg);
+    cleanupFrozen?.();
+    expect(cancelZero).toHaveBeenCalledTimes(0);
+
+    // Null/unmounted hosts and missing getBoundingClientRect are safe
+    galaxyRuntime.syncRoot(null, cfg);
+    galaxyRuntime.handlePointerLeave(null);
+    galaxyRuntime.handlePointerMove(null, true, {
+      clientX: 10,
+      clientY: 10,
+      currentTarget: {},
+    });
   });
 
   it('drives rAF loop, ResizeObserver, MutationObserver, theme sampling, and pointer interactions', () => {
@@ -185,7 +216,7 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
       clientY: 150,
       currentTarget: { getBoundingClientRect: () => rect },
     });
-    const firstTick = [...rafQueue.values()][0];
+    const [firstTick] = rafQueue.values();
     const drawsBeforeSkip = harness.getStats().drawCalls;
     setGlobal('document', { documentElement: docRoot, hidden: true });
     firstTick?.(1500);
@@ -204,6 +235,15 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
     secondTick?.(2500);
     expect(harness.uniforms.get('uMouse')).toEqual([0.54, 0.54]);
     expect(harness.uniforms.get('uMouseActiveFactor')).toBeCloseTo(0.08, 6);
+    galaxyRuntime.handlePointerMove(rootEl, true, {
+      clientX: 120,
+      clientY: 100,
+      currentTarget: { getBoundingClientRect: () => rect },
+    });
+    galaxyRuntime.getInstance(rootEl)?.renderFrame(2516);
+    expect(
+      (harness.uniforms.get('uMouse') as readonly [number, number])[0]
+    ).toBeLessThan(0.54);
 
     galaxyRuntime.handlePointerMove(rootEl, true, {
       clientX: -50,
@@ -225,17 +265,34 @@ describe('Galaxy Runtime Lifecycle, Pointer Smoothing & Observers', () => {
       disableAnimation: true,
       spikeCount: 8,
     });
+    const lastScheduledBeforeFreeze = [...rafQueue.keys()].at(-1);
+    const queuedBeforeFreeze = rafQueue.size;
     galaxyRuntime.syncRoot(rootEl, frozenCfg);
     expect(harness.uniforms.get('uSpikeCount')).toBe(8);
+    expect(cancelSpy).toHaveBeenCalledWith(lastScheduledBeforeFreeze);
+    expect(rafQueue.size).toBe(queuedBeforeFreeze - 1);
+
+    const resumedCfg = galaxyShaders.resolveGalaxyConfig({
+      disableAnimation: false,
+      spikeCount: 4,
+    });
+    galaxyRuntime.syncRoot(rootEl, resumedCfg);
+    expect(rafQueue.size).toBe(queuedBeforeFreeze);
+    const resumedRafId = [...rafQueue.keys()].at(-1);
+    galaxyRuntime.syncRoot(rootEl, frozenCfg);
+    expect(cancelSpy).toHaveBeenCalledWith(resumedRafId);
 
     galaxyRuntime.handlePointerLeave(rootEl);
     expect(harness.uniforms.get('uMouse')).toEqual([0.5, 0.5]);
     expect(harness.uniforms.get('uMouseActiveFactor')).toBe(0);
 
-    cleanup?.();
+    const cancelsBeforeCleanup = cancelSpy.mock.calls.length;
+    cleanup!();
     expect(roDisconnect).toHaveBeenCalledTimes(1);
     expect(moDisconnect).toHaveBeenCalledTimes(1);
-    expect(cancelSpy).toHaveBeenCalled();
+    expect(cancelSpy).toHaveBeenCalledTimes(cancelsBeforeCleanup);
+    cleanup!();
+    expect(cancelSpy).toHaveBeenCalledTimes(cancelsBeforeCleanup);
     expect(galaxyRuntime.getInstance(canvasHost)).toBeUndefined();
     expect(galaxyRuntime.getInstance(rootEl)).toBeUndefined();
   });

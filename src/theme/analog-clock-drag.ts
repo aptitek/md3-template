@@ -37,9 +37,16 @@ const availableTargets = (s: RenderState): readonly DragTarget[] =>
     ? ['hour', 'minute', 'period-start', 'period-end']
     : ['hour', 'minute'];
 
+const NEXT_PERIOD: Readonly<Record<DragTarget, DragTarget>> = {
+  hour: 'minute',
+  minute: 'period-start',
+  'period-start': 'period-end',
+  'period-end': 'hour',
+};
+
 function cycleTarget(cur: DragTarget, s: RenderState): DragTarget {
-  const list = availableTargets(s);
-  return list[(list.indexOf(cur) + 1) % list.length] ?? 'hour';
+  if (s.mode === 'period') return NEXT_PERIOD[cur];
+  return cur === 'hour' ? 'minute' : 'hour';
 }
 
 function handleDist(off: Offset, deg: number, radius: number): number {

@@ -37,12 +37,18 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     expect(html).toContain('data-testid="trading-card-flip"');
     expect(html).toContain('data-testid="trading-card-front"');
     expect(html).toContain('data-testid="trading-card-back"');
-    expect(html).toContain('data-elevation="4"');
+    expect(html).toContain(
+      'data-elevation="4" data-testid="trading-card-front"'
+    );
+    expect(html).toContain(
+      'data-elevation="4" data-testid="trading-card-back"'
+    );
     expect(html).toContain('data-testid="trading-card-front-holo"');
     expect(html).toContain('data-testid="trading-card-back-holo"');
     expect(html).toContain('data-has-mask="true"');
     expect(html).toContain('data-testid="trading-card-front-sheen"');
     expect(html).toContain('data-testid="trading-card-back-sheen"');
+    expect(html).toContain('class="flip_card_face flip_card_front"');
     expect(html).toContain('flip_card_back is-facing-away');
     expect(html).not.toContain('flip_card_front is-facing-away');
   });
@@ -56,6 +62,7 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
         ariaLabel="Static Showcase"
       />
     );
+    expect(staticHtml).toContain('class="flip-card flip_card_root"');
     expect(staticHtml).toContain('role="region"');
     expect(staticHtml).toContain('aria-label="Static Showcase"');
     expect(staticHtml).toContain('data-interactive="false"');
@@ -70,6 +77,7 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
         frontContent={<Box />}
         backContent={<Box />}
         defaultFlipped={true}
+        elevation={0}
         locale="fr"
         showHolo={true}
       />
@@ -81,6 +89,13 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     expect(frFlippedHtml).toContain('data-flipped="true"');
     expect(frFlippedHtml).toContain('flip_card_front is-facing-away');
     expect(frFlippedHtml).toContain('data-has-mask="false"');
+    expect(frFlippedHtml).toContain(
+      'data-elevation="0" data-testid="flip-card-front"'
+    );
+    expect(frFlippedHtml).toContain(
+      'data-elevation="0" data-testid="flip-card-back"'
+    );
+    expect(frFlippedHtml).not.toContain('elevation="2"');
   });
 
   it('wires ref, click, keyboard, pointer move, and pointer leave handlers on both interactive and static cards', () => {
@@ -141,8 +156,10 @@ describe('FlipCard Molecule (3D Holographic Trading Card)', () => {
     const staticEl = FlipCard({
       frontContent: <Box />,
       tiltStrength: 1,
+      ratio: '3/4',
     });
     staticEl.props.ref?.(host);
+    expect(vars.get('--flip-card-ratio')).toBe('3/4');
     staticEl.props.onPointerMove?.({
       clientX: 0,
       clientY: 200,

@@ -1,4 +1,4 @@
-import { type ReactElement, type UIEvent, useState } from 'react';
+import React, { type ReactElement, type UIEvent } from 'react';
 import { M3eButton } from '@m3e/react/button';
 import { M3eIcon } from '@m3e/react/icon';
 import { Box } from 'styled-system/jsx';
@@ -124,8 +124,8 @@ const emitActive = (
 
 export function Timeline(props: TimelineProps): ReactElement {
   const cfg = timelineState.resolveConfig(props);
-  const [active, setActive] = useState(cfg.initial);
-  const [lockUntil, setLockUntil] = useState(0);
+  const [active, setActive] = React.useState(cfg.initial);
+  const [lockUntil, setLockUntil] = React.useState(0);
   const select = (idx: number, host: unknown) => {
     const clamped = timelineState.clampIndex(idx, props.entries.length);
     setLockUntil(timelineState.lockMs(500));

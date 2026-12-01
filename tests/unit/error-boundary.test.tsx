@@ -61,6 +61,7 @@ describe('Strategic Error Boundary Component & Validator Gate', () => {
     expect(withStackHtml).toContain('m3e-card');
     expect(withStackHtml).toContain('md3-surface-card--size_md');
     expect(withStackHtml).toContain('[component:card]');
+    expect(withStackHtml).toContain('<h1 class="fs_xl fw_700">');
     expect(withStackHtml).toContain('<pre');
 
     const warningHtml = renderToStaticMarkup(

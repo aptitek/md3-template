@@ -1,4 +1,4 @@
-import { isValidElement, type ReactNode } from 'react';
+import React, { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { ScheduleCalendar } from '../../src/components/organisms/schedule-calendar.tsx';
@@ -26,6 +26,47 @@ const EVENTS: readonly ScheduleEvent[] = [
   },
 ];
 
+function findOnEventChange(
+  node: ReactNode
+): ((ev: ScheduleEvent) => void) | null {
+  if (!node || typeof node !== 'object') return null;
+  if (Array.isArray(node)) {
+    for (const c of node) {
+      const hit = findOnEventChange(c);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (
+    !isValidElement<{
+      onEventChange?: (ev: ScheduleEvent) => void;
+      children?: ReactNode;
+    }>(node)
+  )
+    return null;
+  return typeof node.props.onEventChange === 'function'
+    ? node.props.onEventChange
+    : findOnEventChange(node.props.children);
+}
+
+function findByTestId(
+  node: ReactNode,
+  tid: string
+): Record<string, unknown> | null {
+  if (!node || typeof node !== 'object') return null;
+  if (Array.isArray(node)) {
+    for (const c of node) {
+      const h = findByTestId(c, tid);
+      if (h) return h;
+    }
+    return null;
+  }
+  if (!isValidElement<Record<string, unknown>>(node)) return null;
+  return node.props['data-testid'] === tid
+    ? node.props
+    : findByTestId(node.props.children as ReactNode, tid);
+}
+
 describe('ScheduleCalendar Organism', () => {
   it('renders week, day, month, and agenda views with M3E toolbar and localized labels', () => {
     const weekHtml = renderToStaticMarkup(
@@ -38,25 +79,40 @@ describe('ScheduleCalendar Organism', () => {
       />
     );
     expect(weekHtml).toContain('id="sched-week"');
+    expect(weekHtml).toContain('data-testid="schedule-calendar"');
+    expect(weekHtml).toContain('aria-label="Interactive schedule calendar"');
     expect(weekHtml).toContain('class="schedule_cal custom_sched"');
     expect(weekHtml).toContain('data-view="week"');
+    expect(weekHtml).toContain('data-testid="schedule-view-week"');
+    expect(weekHtml).toContain('data-testid="schedule-view-day"');
     expect(weekHtml).toContain('data-testid="schedule-prev"');
     expect(weekHtml).toContain('data-testid="schedule-today"');
+    expect(weekHtml).toContain('>Today<');
     expect(weekHtml).toContain('data-testid="schedule-next"');
     expect(weekHtml).toContain('TypeScript Architecture');
     expect(weekHtml).toContain('Room B204');
     expect(weekHtml).toContain('Dr. Laurent');
 
     const dayHtml = renderToStaticMarkup(
-      <ScheduleCalendar events={EVENTS} initialView="day" readonly={true} />
+      <ScheduleCalendar
+        events={EVENTS}
+        initialView="day"
+        readonly={true}
+        ariaLabel="Custom schedule"
+        dataTestId="custom-sched"
+      />
     );
+    expect(dayHtml).toContain('class="schedule_cal"');
     expect(dayHtml).toContain('data-cols="1"');
+    expect(dayHtml).toContain('aria-label="Custom schedule"');
+    expect(dayHtml).toContain('data-testid="custom-sched"');
 
     const monthHtml = renderToStaticMarkup(
       <ScheduleCalendar events={EVENTS} initialView="month" locale="fr" />
     );
     expect(monthHtml).toContain('data-view="month"');
     expect(monthHtml).toContain('Décembre 2026');
+    expect(monthHtml).toContain('>Aujourd’hui<');
     expect(monthHtml).toContain('schedule_month_pill');
 
     const agendaHtml = renderToStaticMarkup(
@@ -119,28 +175,18 @@ describe('ScheduleCalendar Organism', () => {
         onEventChange={onChange}
       />
     );
-    const findOnEventChange = (
-      node: ReactNode
-    ): ((ev: ScheduleEvent) => void) | null => {
-      if (!node) return null;
-      if (Array.isArray(node)) {
-        for (const c of node) {
-          const hit = findOnEventChange(c);
-          if (hit) return hit;
-        }
-        return null;
-      }
-      if (
-        !isValidElement<{
-          onEventChange?: (ev: ScheduleEvent) => void;
-          children?: ReactNode;
-        }>(node)
-      )
-        return null;
-      if (typeof node.props.onEventChange === 'function')
-        return node.props.onEventChange;
-      return findOnEventChange(node.props.children);
-    };
+    const weekBtn = findByTestId(captured, 'schedule-view-week')!;
+    const dayBtn = findByTestId(captured, 'schedule-view-day')!;
+    expect(weekBtn.variant).toBe('filled');
+    expect(weekBtn['aria-pressed']).toBe(true);
+    expect(dayBtn.variant).toBe('text');
+    expect(dayBtn['aria-pressed']).toBe(false);
+    expect(findByTestId(captured, 'schedule-prev')!['aria-label']).toBe(
+      'Previous date'
+    );
+    expect(findByTestId(captured, 'schedule-next')!['aria-label']).toBe(
+      'Next date'
+    );
     const changeFn = findOnEventChange(captured);
     changeFn?.({
       ...EVENTS[0]!,
@@ -148,5 +194,69 @@ describe('ScheduleCalendar Organism', () => {
       end: '2026-12-01T13:00',
     });
     expect(onChange).toHaveBeenCalledTimes(1);
+    renderToStaticMarkup(
+      <Capture
+        events={EVENTS}
+        initialDate={{ year: 2026, month: 12, day: 1 }}
+        initialView="week"
+      />
+    );
+    findOnEventChange(captured)?.({
+      ...EVENTS[0]!,
+      start: '2026-12-01T11:00',
+      end: '2026-12-01T13:00',
+    });
+  });
+
+  it('updates React state setters for nav, today, view switcher, and event replacement', () => {
+    const onChange = vi.fn();
+    const setters: Array<ReturnType<typeof vi.fn>> = [];
+    const stateSpy = vi
+      .spyOn(React, 'useState')
+      .mockImplementation((init?: unknown) => {
+        const setter = vi.fn();
+        setters.push(setter);
+        return [init, setter];
+      });
+    try {
+      const tree = ScheduleCalendar({
+        events: EVENTS,
+        initialDate: { year: 2026, month: 12, day: 1 },
+        initialView: 'week',
+        onEventChange: onChange,
+      });
+      const [setDate, setView, setEvents] = setters;
+      const clickTid = (tid: string) =>
+        (findByTestId(tree, tid)!.onClick as () => void)();
+      clickTid('schedule-prev');
+      expect(setDate).toHaveBeenLastCalledWith({
+        year: 2026,
+        month: 11,
+        day: 24,
+      });
+      clickTid('schedule-next');
+      expect(setDate).toHaveBeenLastCalledWith({
+        year: 2026,
+        month: 12,
+        day: 8,
+      });
+      clickTid('schedule-today');
+      expect(setDate).toHaveBeenLastCalledWith({
+        year: 2026,
+        month: 12,
+        day: 1,
+      });
+      clickTid('schedule-view-day');
+      expect(setView).toHaveBeenLastCalledWith('day');
+      const updated = {
+        ...EVENTS[0]!,
+        start: '2026-12-01T11:00',
+        end: '2026-12-01T13:00',
+      };
+      findOnEventChange(tree)!(updated);
+      expect(setEvents).toHaveBeenCalledWith([updated, EVENTS[1]]);
+    } finally {
+      stateSpy.mockRestore();
+    }
   });
 });

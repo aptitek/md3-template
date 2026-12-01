@@ -47,8 +47,22 @@ describe('calendar-math domain module', () => {
     const dec1 = { year: 2026, month: 12, day: 1 };
     expect(calendarMath.getWeekdayIndex(dec1)).toBe(1); // Tuesday
     expect(calendarMath.getIsoWeek(dec1)).toBe(49);
+    expect(calendarMath.getIsoWeek({ year: 2026, month: 12, day: 6 })).toBe(49);
     expect(calendarMath.formatWeekBadge(dec1, 'en')).toBe('W49');
     expect(calendarMath.formatWeekBadge(dec1, 'fr')).toBe('S49');
+    expect(
+      calendarMath.formatWeekBadge({ year: 2026, month: 1, day: 5 }, 'en')
+    ).toBe('W02');
+    expect(
+      calendarMath.buildSheetModel(
+        calendarMath.resolveState({ view: 'simple', value: dec1 })
+      ).weekBadge
+    ).toBeUndefined();
+    expect(
+      calendarMath.buildSheetModel(
+        calendarMath.resolveState({ view: 'complete', value: dec1 })
+      ).weekBadge
+    ).toBe('W49');
     expect(calendarMath.formatMonth(12, 'en')).toBe('December');
     expect(calendarMath.formatMonth(12, 'fr')).toBe('Décembre');
     expect(calendarMath.formatWeekday(dec1, 'en')).toBe('Tuesday');
@@ -128,5 +142,53 @@ describe('calendar-math domain module', () => {
     const ro = calendarMath.resolveState({ mode: 'readonly', locale: 'fr-FR' });
     expect(ro.isReadonly).toBe(true);
     expect(ro.locale).toBe('fr');
+    expect(calendarMath.resolveState({ locale: 'en-fr' }).locale).toBe('en');
+    expect(calendarMath.parseDateKey('x2026-12-01')).toBe(null);
+    expect(calendarMath.parseDateKey('2026-12-01x')).toBe(null);
+    expect(calendarMath.getNavMeta(1)).toEqual({
+      icon: 'chevron_right',
+      key: 'calendarNext',
+      testId: 'calendar-next',
+    });
+    expect(calendarMath.getNavMeta(-1)).toEqual({
+      icon: 'chevron_left',
+      key: 'calendarPrev',
+      testId: 'calendar-prev',
+    });
+    expect(
+      calendarMath.shouldTearSheet(
+        'month',
+        { year: 2026, month: 12, day: 1 },
+        { year: 2025, month: 12, day: 1 }
+      )
+    ).toBe(true);
+    expect(
+      calendarMath.shouldTearSheet(
+        'month',
+        { year: 2026, month: 12, day: 1 },
+        { year: 2026, month: 11, day: 1 }
+      )
+    ).toBe(true);
+    expect(
+      calendarMath.shouldTearSheet(
+        'simple',
+        { year: 2026, month: 12, day: 1 },
+        { year: 2025, month: 12, day: 1 }
+      )
+    ).toBe(true);
+    expect(
+      calendarMath.shouldTearSheet(
+        'simple',
+        { year: 2026, month: 12, day: 1 },
+        { year: 2026, month: 11, day: 1 }
+      )
+    ).toBe(true);
+    const decCells = calendarMath.buildMonthCells(
+      { year: 2026, month: 12, day: 1 },
+      'en'
+    );
+    expect(decCells[0]?.isCurrentMonth).toBe(false);
+    expect(decCells[1]?.isCurrentMonth).toBe(true);
+    expect(decCells.at(-1)?.isCurrentMonth).toBe(false);
   });
 });

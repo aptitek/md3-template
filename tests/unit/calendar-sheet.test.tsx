@@ -14,6 +14,7 @@ describe('CalendarSheet Atom', () => {
     expect(html).toContain('>1<');
     expect(html).toContain('Tuesday');
     expect(html).toContain('W49');
+    expect(html).toContain('title="Tear off"');
     expect(html).toContain('data-testid="calendar-tear-btn"');
 
     const roHtml = renderToStaticMarkup(

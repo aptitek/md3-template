@@ -261,6 +261,7 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     expect(preventDefault).toHaveBeenCalledTimes(1);
     expect(onFlip).toHaveBeenLastCalledWith(false);
     expect(attrs.get('data-flipped')).toBe('false');
+    expect(attrs.get('aria-expanded')).toBe('false');
 
     flipCardMotion.handleKeyDown(props, {
       key: ' ',
@@ -269,8 +270,10 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     });
     expect(preventDefault).toHaveBeenCalledTimes(2);
     expect(onFlip).toHaveBeenLastCalledWith(true);
+    expect(attrs.get('aria-expanded')).toBe('true');
 
     const controlledFlip = vi.fn();
+    attrs.set('data-flipped', 'true');
     flipCardMotion.toggleFlip(
       {
         frontContent: 'F',
@@ -283,11 +286,56 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     expect(controlledFlip).toHaveBeenCalledWith(false);
     expect(attrs.get('data-flipped')).toBe('true');
 
+    const controlledOverride = vi.fn();
+    attrs.set('data-flipped', 'false');
+    flipCardMotion.toggleFlip(
+      {
+        frontContent: 'F',
+        backContent: 'B',
+        isFlipped: true,
+        onFlip: controlledOverride,
+      },
+      host
+    );
+    expect(controlledOverride).toHaveBeenCalledWith(false);
+
+    // Toggle without onFlip callback or style, syncCardHost without style, and pointerLeave on host without style are safe
+    flipCardMotion.toggleFlip(
+      { frontContent: 'F', backContent: 'B' },
+      { setAttribute: () => {} }
+    );
+    flipCardMotion.syncCardHost(
+      { setAttribute: () => {} },
+      { frontContent: 'F', ratio: '1/1' },
+      false
+    );
+    flipCardMotion.handlePointerLeave(props, { setAttribute: () => {} });
+
+    const defFlip = vi.fn();
     flipCardMotion.toggleFlip({ frontContent: 'F' }, host);
     flipCardMotion.toggleFlip(
-      { frontContent: 'F', backContent: 'B', defaultFlipped: true },
-      {}
+      {
+        frontContent: 'F',
+        backContent: 'B',
+        defaultFlipped: true,
+        onFlip: defFlip,
+      },
+      null
     );
+    expect(defFlip).toHaveBeenCalledWith(false);
+    flipCardMotion.handlePointerMove(props, {
+      clientX: 10,
+      clientY: 10,
+      currentTarget: null,
+    });
+    flipCardMotion.handlePointerLeave(props, null);
+    Reflect.deleteProperty(globalThis, 'Element');
+    const noElFlip = vi.fn();
+    flipCardMotion.handleClick(
+      { frontContent: 'F', backContent: 'B', onFlip: noElFlip },
+      { target: {}, currentTarget: null }
+    );
+    expect(noElFlip).toHaveBeenCalledWith(true);
 
     flipCardMotion.handlePointerMove(props, {
       clientX: 300,
@@ -297,16 +345,37 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
     expect(vars.get('--flip-card-rotate-x')).toBe('15.00deg');
     expect(vars.get('--flip-card-rotate-y')).toBe('15.00deg');
     expect(vars.get('--mouse-x')).toBe('100%');
+    expect(vars.get('--mouse-y')).toBe('0%');
     expect(vars.get('--sheen-x')).toBe('0%');
+    expect(vars.get('--sheen-y')).toBe('100%');
     expect(vars.get('--holo-foil-x')).toBe('88%');
+    expect(vars.get('--holo-foil-y')).toBe('12%');
     expect(vars.get('--holo-intensity')).toBe('1');
     expect(attrs.get('data-hovering')).toBe('true');
 
     flipCardMotion.handlePointerLeave(props, host);
     expect(vars.get('--flip-card-rotate-x')).toBe('0.00deg');
     expect(vars.get('--mouse-x')).toBe('50%');
+    expect(vars.get('--sheen-y')).toBe('50%');
+    expect(vars.get('--holo-foil-y')).toBe('50%');
     expect(vars.get('--holo-intensity')).toBe('0');
     expect(attrs.get('data-hovering')).toBe('false');
+
+    // Non-flippable syncCardHost omits aria-expanded & ratio when absent; tiltStrength:0 ignores pointerLeave
+    const staticMock = createFakeCardHost();
+    flipCardMotion.syncCardHost(staticMock.host, { frontContent: 'F' }, false);
+    expect(staticMock.attrs.has('aria-expanded')).toBe(false);
+    expect(staticMock.vars.has('--flip-card-ratio')).toBe(false);
+    staticMock.vars.set('--mouse-x', '99%');
+    flipCardMotion.handlePointerLeave(
+      { frontContent: 'F', tiltStrength: 0 },
+      staticMock.host
+    );
+    expect(staticMock.vars.get('--mouse-x')).toBe('99%');
+
+    const noFlip = vi.fn();
+    flipCardMotion.toggleFlip({ frontContent: 'F', onFlip: noFlip }, host);
+    expect(noFlip).not.toHaveBeenCalled();
 
     flipCardMotion.handlePointerMove(
       { frontContent: 'F', tiltStrength: 0 },
@@ -321,10 +390,6 @@ describe('FlipCard Motion & Optical Physics Engine', () => {
       clientY: 10,
       currentTarget: {},
     });
-    flipCardMotion.handlePointerLeave(
-      { frontContent: 'F', tiltStrength: 0 },
-      host
-    );
     flipCardMotion.handlePointerLeave(props, {});
   });
 });

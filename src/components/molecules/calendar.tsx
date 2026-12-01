@@ -39,8 +39,6 @@ const renderCellFace = (c: Cell): ReactElement => (
     data-date={c.key}
     data-selected={String(c.isSelected)}
     data-outside={String(!c.isCurrentMonth)}
-    role="gridcell"
-    aria-selected={c.isSelected}
   >
     {String(c.day)}
   </Box>
@@ -53,7 +51,8 @@ function renderCell(c: Cell, s: Resolved, p: CalendarProps): ReactElement {
       key={c.key}
       variant="text"
       className="calendar_cell_btn"
-      aria-label={c.key}
+      aria-label={`${c.day} (${c.key})`}
+      aria-pressed={c.isSelected}
       onClick={calendarDom.makeSelectCell(s, c.key, p.onChange)}
     >
       {renderCellFace(c)}
@@ -65,17 +64,17 @@ function renderGrid(s: Resolved, p: CalendarProps): ReactElement {
   return (
     <Box
       className="calendar_grid_wrap"
-      role="grid"
+      role="group"
       aria-label={label(p, 'calendarLabel')}
     >
-      <Box className="calendar_grid_head" role="row">
+      <Box className="calendar_grid_head">
         {calendarMath.getWeekdayHeaders(s.locale).map((h) => (
-          <Box key={h} className="calendar_weekday_col" role="columnheader">
+          <Box key={h} className="calendar_weekday_col">
             {h}
           </Box>
         ))}
       </Box>
-      <Box className="calendar_grid" role="row">
+      <Box className="calendar_grid">
         <Box className="calendar_selector_pill" aria-hidden="true" />
         {calendarMath.buildGridCells(s).map((c) => renderCell(c, s, p))}
       </Box>

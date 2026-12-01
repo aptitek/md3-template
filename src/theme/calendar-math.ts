@@ -156,8 +156,7 @@ function makeCell(
     day: date.day,
     weekdayShort: String(WEEKDAYS_SHORT[locale][getWeekdayIndex(date)]),
     isSelected: isSameDate(date, selected),
-    isCurrentMonth:
-      date.month === selected.month && date.year === selected.year,
+    isCurrentMonth: date.month === selected.month,
   };
 }
 
