@@ -49,8 +49,9 @@ describe('analog-clock-svg runtime module', () => {
     expect(periodSvg).toContain('analog_clock_wave');
     expect(periodSvg).toContain('analog_clock_handle_hour');
     expect(periodSvg).toContain('analog_clock_handle_minute');
-    expect(periodSvg).toContain('>09</text>');
-    expect(periodSvg).toContain('>30</text>');
+    expect(periodSvg).toContain('>12</text>');
+    expect(periodSvg).toContain('>15</text>');
+    expect(periodSvg).not.toContain('analog_clock_sector');
     expect(periodSvg).not.toContain('analog_clock_hand_hour');
 
     const twelveHourSvg = analogClockRuntime.renderClockSvg({
@@ -77,20 +78,20 @@ describe('analog-clock-svg runtime module', () => {
     const changes: [ClockTime, ClockTime | undefined][] = [];
     const onChange = (s: ClockTime, e?: ClockTime) => changes.push([s, e]);
 
-    // Inner ring drag updates hour hand (3 o'clock -> 03:30)
+    // Inner ring drag updates end hour hand (3 o'clock -> 15:15)
     analogClockRuntime.handlePointerDown(
       { clientX: 130, clientY: 100, currentTarget: host },
       onChange
     );
-    expect(changes[0]?.[0]).toEqual({ hours: 3, minutes: 30 });
-    expect(changes[0]?.[1]).toEqual({ hours: 12, minutes: 15 });
+    expect(changes[0]?.[0]).toEqual({ hours: 9, minutes: 30 });
+    expect(changes[0]?.[1]).toEqual({ hours: 15, minutes: 15 });
 
     // Drag continues with locked hand until pointerUp
     analogClockRuntime.handlePointerMove(
       { clientX: 100, clientY: 130, currentTarget: host },
       onChange
     );
-    expect(changes[1]?.[0]).toEqual({ hours: 6, minutes: 30 });
+    expect(changes[1]?.[1]).toEqual({ hours: 18, minutes: 15 });
 
     analogClockRuntime.handlePointerUp({
       clientX: 100,
@@ -175,7 +176,7 @@ describe('analog-clock-svg runtime module', () => {
       PERIOD_STATE,
       (s, e) => updates.push([s, e])
     );
-    expect(updates[0]?.[0]).toEqual({ hours: 9, minutes: 35 });
+    expect(updates[0]?.[1]).toEqual({ hours: 12, minutes: 20 });
     expect(prevented).toBe(1);
 
     analogClockRuntime.handleKeyDown(
@@ -266,8 +267,8 @@ describe('analog-clock-svg runtime module', () => {
     expect(nodes['.analog_clock_handle_upright_hour']?.attrs.style).toContain(
       'transform:rotate(-'
     );
-    expect(nodes['.analog_clock_handle_text_hour']?.state.text).toBe('09');
-    expect(nodes['.analog_clock_handle_text_minute']?.state.text).toBe('30');
+    expect(nodes['.analog_clock_handle_text_hour']?.state.text).toBe('12');
+    expect(nodes['.analog_clock_handle_text_minute']?.state.text).toBe('15');
     expect(nodes['.analog_clock_wave_clip']?.attrs.d).toContain('M');
     expect(readout.state.text).toBe('09:30 – 12:15 · 2h 45m');
 
@@ -284,27 +285,28 @@ describe('analog-clock-svg runtime module', () => {
     const { host } = makePatchableHost();
     analogClockRuntime.syncStage(host, PERIOD_STATE);
     const periodChanges: [ClockTime, ClockTime | undefined][] = [];
-    // Clicking period-end selects ONLY period-end without jumping, then dragging moves ONLY period-end
+    // Clicking outer blue handle (start minute at 6 o'clock -> y=190) selects ONLY period-end, dragging sets start minutes
     analogClockRuntime.handlePointerDown(
-      { clientX: 111, clientY: 15, currentTarget: host },
+      { clientX: 100, clientY: 190, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
     expect(host.getAttribute('data-selected-handle')).toBe('period-end');
     expect(periodChanges).toHaveLength(0);
     analogClockRuntime.handlePointerMove(
-      { clientX: 165, clientY: 100, currentTarget: host },
+      { clientX: 190, clientY: 100, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
     analogClockRuntime.handlePointerUp({
-      clientX: 165,
+      clientX: 190,
       clientY: 100,
       currentTarget: host,
     });
-    expect(periodChanges[0]?.[1]?.hours).toBe(15);
+    expect(periodChanges[0]?.[0]).toEqual({ hours: 9, minutes: 15 });
+    expect(periodChanges[0]?.[1]).toEqual({ hours: 12, minutes: 15 });
 
-    // Clicking period-start selects ONLY period-start without moving period-end
+    // Clicking outer green handle (start hour at 9:15 -> x=11, y=88) selects ONLY period-start
     analogClockRuntime.handlePointerDown(
-      { clientX: 17, clientY: 78, currentTarget: host },
+      { clientX: 11, clientY: 88, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
     expect(host.getAttribute('data-selected-handle')).toBe('period-start');
@@ -312,8 +314,8 @@ describe('analog-clock-svg runtime module', () => {
       { clientX: 100, clientY: 20, currentTarget: host },
       (s, e) => periodChanges.push([s, e])
     );
-    expect(periodChanges[1]?.[0]?.hours).toBe(0);
-    expect(periodChanges[1]?.[1]?.hours).toBe(15);
+    expect(periodChanges[1]?.[0]).toEqual({ hours: 12, minutes: 15 });
+    expect(periodChanges[1]?.[1]).toEqual({ hours: 12, minutes: 15 });
 
     // Keyboard handle cycling & direct selection (Enter / h / m / s / e)
     let keyPrev = 0;
@@ -351,10 +353,10 @@ describe('analog-clock-svg runtime module', () => {
     expect(base.log.replaces).toBe(1);
     const alignedSvg = analogClockRuntime.renderClockSvg({
       ...PERIOD_STATE,
-      start: { hours: 9, minutes: 0 },
-      end: { hours: 9, minutes: 0 },
+      start: { hours: 0, minutes: 0 },
+      end: { hours: 3, minutes: 30 },
     });
-    expect(alignedSvg).toContain('rotate(259deg)');
-    expect(alignedSvg).toContain('rotate(281deg)');
+    expect(alignedSvg).toContain('rotate(-11deg)');
+    expect(alignedSvg).toContain('rotate(11deg)');
   });
 });

@@ -134,14 +134,20 @@ const buildFullWavyRingPath = (): string =>
 const shortestAngle = (prevDeg: number, targetDeg: number): number =>
   round2(prevDeg + (wrapMod(targetDeg - prevDeg + 180, 360) - 180));
 
-const applyHourFromAngle = (deg: number, cur: ClockTime): ClockTime =>
-  normalizeTime({
-    hours: (cur.hours >= 12 ? 12 : 0) + (Math.round(deg / 30) % 12),
-    minutes: cur.minutes,
-  });
+const resolveRolloverDelta = (
+  prev: number,
+  next: number,
+  half: number
+): number => (next - prev < -half ? 1 : next - prev > half ? -1 : 0);
 
-const resolveRolloverDelta = (prev: number, next: number): number =>
-  next - prev < -30 ? 1 : next - prev > 30 ? -1 : 0;
+const applyHourFromAngle = (deg: number, cur: ClockTime): ClockTime => {
+  const n = wrapMod(Math.round(deg / 30), 12);
+  const h =
+    (cur.hours >= 12 ? 12 : 0) +
+    resolveRolloverDelta(cur.hours % 12, n, 6) * 12 +
+    n;
+  return normalizeTime({ hours: h, minutes: cur.minutes });
+};
 
 function applyMinuteFromAngle(
   deg: number,
@@ -150,7 +156,7 @@ function applyMinuteFromAngle(
 ): ClockTime {
   const step = Math.max(1, Math.min(30, Math.round(minuteStep)));
   const snapped = wrapMod(Math.round(Math.round(deg / 6) / step) * step, 60);
-  const delta = resolveRolloverDelta(cur.minutes, snapped);
+  const delta = resolveRolloverDelta(cur.minutes, snapped, 30);
   return normalizeTime({ hours: cur.hours + delta, minutes: snapped });
 }
 
@@ -214,10 +220,10 @@ const periodMarkup = (
   clipId = 'ac-clip',
   sel = 'hour'
 ) => {
-  const sD = timeToAngles(s.start).hourDeg;
+  const sA = timeToAngles(s.start);
   const eD = timeToAngles(s.end).hourDeg;
-  const degs: readonly [number, number] = [sD, eD];
-  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${buildPeriodSectorPath(sD, eD, WAVE_R + 10)}" /></clipPath></defs><path class="analog_clock_sector" d="${buildPeriodSectorPath(sD, eD)}" /><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g>${analogClockPeriod.periodMarkerSvg('start', degs, sel === 'period-start')}${analogClockPeriod.periodMarkerSvg('end', degs, sel === 'period-end')}`;
+  const degs: readonly [number, number] = [sA.hourDeg, sA.minuteDeg];
+  return `<defs><clipPath id="${clipId}"><path class="analog_clock_wave_clip" d="${buildPeriodSectorPath(sA.hourDeg, eD, WAVE_R + 10)}" /></clipPath></defs><g clip-path="url(#${clipId})"><path class="analog_clock_wave" d="${FULL_WAVY_RING}" /></g>${analogClockPeriod.periodMarkerSvg('start', degs, sel === 'period-start')}${analogClockPeriod.periodMarkerSvg('end', degs, sel === 'period-end')}`;
 };
 
 const buildPeriodSvg = (

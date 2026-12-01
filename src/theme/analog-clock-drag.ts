@@ -29,8 +29,7 @@ const SELECT_KEYS: Readonly<Record<string, DragTarget>> = {
   E: 'period-end',
 };
 
-const isEnd = (s: RenderState): boolean =>
-  s.mode === 'period' && s.activeEndpoint === 'end';
+const isEnd = (s: RenderState): boolean => s.hasPeriod;
 const activeTime = (s: RenderState): ClockTime => (isEnd(s) ? s.end : s.start);
 
 const availableTargets = (s: RenderState): readonly DragTarget[] =>
@@ -72,10 +71,8 @@ function hitCandidates(s: RenderState, off: Offset): readonly HitCandidate[] {
     },
   ];
   if (s.mode !== 'period') return base;
-  const degs: readonly [number, number] = [
-    analogClockMath.timeToAngles(s.start).hourDeg,
-    analogClockMath.timeToAngles(s.end).hourDeg,
-  ];
+  const st = analogClockMath.timeToAngles(s.start);
+  const degs: readonly [number, number] = [st.hourDeg, st.minuteDeg];
   return [...base, periodHit('start', off, degs), periodHit('end', off, degs)];
 }
 
@@ -125,7 +122,7 @@ function applyTarget(
   if (target === 'period-end') {
     return {
       ...s,
-      end: analogClockMath.applyHourFromAngle(deg, s.end),
+      start: analogClockMath.applyMinuteFromAngle(deg, s.start, s.minuteStep),
     };
   }
   return applyHand(s, deg, target);
@@ -146,11 +143,14 @@ function resolveKeySelect(
   return matchDirect(key, s);
 }
 
+const isMinuteTarget = (t: DragTarget): boolean =>
+  t === 'minute' || t === 'period-end';
+
 const stepAmount = (
   target: DragTarget,
   step: number,
   shift?: boolean
-): number => (shift || target !== 'minute' ? 60 : step);
+): number => (shift || !isMinuteTarget(target) ? 60 : step);
 
 const stepActive = (s: RenderState, delta: number): RenderState =>
   isEnd(s)
@@ -162,16 +162,10 @@ function stepEndpoint(
   target: DragTarget,
   delta: number
 ): RenderState {
-  if (target === 'period-start') {
+  if (target === 'period-start' || target === 'period-end') {
     return {
       ...s,
       start: analogClockMath.stepTime(s.start, delta),
-    };
-  }
-  if (target === 'period-end') {
-    return {
-      ...s,
-      end: analogClockMath.stepTime(s.end, delta),
     };
   }
   return stepActive(s, delta);
@@ -208,11 +202,12 @@ type Angles = Record<'hour' | 'minute' | 'start' | 'end', number>;
 
 function initialAngles(s: RenderState): Angles {
   const a = analogClockMath.timeToAngles(activeTime(s));
+  const st = analogClockMath.timeToAngles(s.start);
   return {
     hour: a.hourDeg,
     minute: a.minuteDeg,
-    start: analogClockMath.timeToAngles(s.start).hourDeg,
-    end: analogClockMath.timeToAngles(s.end).hourDeg,
+    start: st.hourDeg,
+    end: st.minuteDeg,
   };
 }
 

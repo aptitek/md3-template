@@ -52,7 +52,12 @@ describe('analog-clock-drag interaction module', () => {
 
     const movedEnd = analogClockDrag.applyTarget(period, 90, 'period-end');
     expect(movedEnd.activeEndpoint).toBe('start');
-    expect(movedEnd.end).toEqual({ hours: 15, minutes: 30 });
+    expect(movedEnd.start).toEqual({ hours: 9, minutes: 15 });
+    expect(movedEnd.end).toEqual({ hours: 12, minutes: 30 });
+
+    const movedMin = analogClockDrag.applyTarget(period, 180, 'period-end');
+    expect(movedMin.start).toEqual({ hours: 9, minutes: 30 });
+    expect(movedMin.end).toEqual({ hours: 12, minutes: 30 });
 
     let prevented = 0;
     const keyRes = analogClockDrag.stepByKey(
@@ -63,10 +68,10 @@ describe('analog-clock-drag interaction module', () => {
           prevented += 1;
         },
       },
-      movedEnd,
+      movedMin,
       'period-end'
     );
-    expect(keyRes?.end).toEqual({ hours: 16, minutes: 30 });
+    expect(keyRes?.start).toEqual({ hours: 10, minutes: 30 });
     expect(prevented).toBe(1);
 
     const ro = analogClockMath.resolveClockState({ mode: 'readonly' });
@@ -79,11 +84,11 @@ describe('analog-clock-drag interaction module', () => {
 
     const aligned = analogClockMath.resolveClockState({
       mode: 'period',
-      value: { hours: 9, minutes: 0 },
-      endValue: { hours: 9, minutes: 0 },
+      value: { hours: 0, minutes: 0 },
+      endValue: { hours: 3, minutes: 30 },
     });
-    const sPt = analogClockMath.polarPoint(259, 109);
-    const ePt = analogClockMath.polarPoint(281, 112);
+    const sPt = analogClockMath.polarPoint(-11, 109);
+    const ePt = analogClockMath.polarPoint(11, 112);
     expect(
       analogClockDrag.pickTarget(null, aligned, {
         dx: sPt.x - 120,

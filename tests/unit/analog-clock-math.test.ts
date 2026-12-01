@@ -92,11 +92,25 @@ describe('analog-clock-math domain module', () => {
     expect(Math.round(analogClockMath.pointToAngleDeg(-50, 0))).toBe(270);
 
     expect(
-      analogClockMath.applyHourFromAngle(90, { hours: 10, minutes: 20 })
+      analogClockMath.applyHourFromAngle(90, { hours: 5, minutes: 20 })
     ).toEqual({ hours: 3, minutes: 20 });
     expect(
       analogClockMath.applyHourFromAngle(90, { hours: 14, minutes: 20 })
     ).toEqual({ hours: 15, minutes: 20 });
+
+    // 24h rollover across 12 o'clock respects CW vs CCW drag direction for hours
+    expect(
+      analogClockMath.applyHourFromAngle(0, { hours: 11, minutes: 0 })
+    ).toEqual({ hours: 12, minutes: 0 });
+    expect(
+      analogClockMath.applyHourFromAngle(0, { hours: 23, minutes: 0 })
+    ).toEqual({ hours: 0, minutes: 0 });
+    expect(
+      analogClockMath.applyHourFromAngle(330, { hours: 12, minutes: 0 })
+    ).toEqual({ hours: 11, minutes: 0 });
+    expect(
+      analogClockMath.applyHourFromAngle(330, { hours: 0, minutes: 0 })
+    ).toEqual({ hours: 23, minutes: 0 });
 
     expect(
       analogClockMath.applyMinuteFromAngle(93, { hours: 10, minutes: 0 }, 5)
@@ -105,13 +119,19 @@ describe('analog-clock-math domain module', () => {
       analogClockMath.applyMinuteFromAngle(180, { hours: 10, minutes: 0 }, 0)
     ).toEqual({ hours: 10, minutes: 30 });
 
-    // Multi-turn minute rollover across 12 o'clock increments/decrements hours
+    // Multi-turn minute rollover across 12 o'clock increments/decrements hours across 12 and 24
     expect(
-      analogClockMath.applyMinuteFromAngle(30, { hours: 10, minutes: 55 }, 5)
-    ).toEqual({ hours: 11, minutes: 5 });
+      analogClockMath.applyMinuteFromAngle(30, { hours: 11, minutes: 55 }, 5)
+    ).toEqual({ hours: 12, minutes: 5 });
     expect(
-      analogClockMath.applyMinuteFromAngle(330, { hours: 10, minutes: 5 }, 5)
-    ).toEqual({ hours: 9, minutes: 55 });
+      analogClockMath.applyMinuteFromAngle(30, { hours: 23, minutes: 55 }, 5)
+    ).toEqual({ hours: 0, minutes: 5 });
+    expect(
+      analogClockMath.applyMinuteFromAngle(330, { hours: 12, minutes: 5 }, 5)
+    ).toEqual({ hours: 11, minutes: 55 });
+    expect(
+      analogClockMath.applyMinuteFromAngle(330, { hours: 0, minutes: 5 }, 5)
+    ).toEqual({ hours: 23, minutes: 55 });
     expect(analogClockMath.periodHandlePos('start', 270, 270).deg).toBe(259);
   });
 });

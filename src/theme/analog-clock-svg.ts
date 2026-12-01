@@ -66,17 +66,17 @@ function renderClockSvg(
 
 function patchPeriod(h: AnalogClockHost, e: Entry): void {
   if (!e.state.hasPeriod) return;
-  const sD = analogClockMath.timeToAngles(e.state.start).hourDeg;
+  const sA = analogClockMath.timeToAngles(e.state.start);
   const eD = analogClockMath.timeToAngles(e.state.end).hourDeg;
-  setAttr(h, '.analog_clock_sector', [
-    'd',
-    analogClockMath.buildPeriodSectorPath(sD, eD),
-  ]);
   setAttr(h, '.analog_clock_wave_clip', [
     'd',
-    analogClockMath.buildPeriodSectorPath(sD, eD, analogClockMath.WAVE_R + 10),
+    analogClockMath.buildPeriodSectorPath(
+      sA.hourDeg,
+      eD,
+      analogClockMath.WAVE_R + 10
+    ),
   ]);
-  analogClockPeriod.patchPeriodHandles(h, [sD, eD], {
+  analogClockPeriod.patchPeriodHandles(h, [sA.hourDeg, sA.minuteDeg], {
     angles: e.angles,
     selected: e.selected,
   });

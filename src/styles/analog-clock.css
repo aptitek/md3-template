@@ -75,10 +75,6 @@
   stroke-width: 3.4;
 }
 
-.analog_clock_sector {
-  fill: color-mix(in srgb, var(--theme-primary) 16%, transparent);
-}
-
 .analog_clock_wave {
   stroke: var(--theme-primary);
   stroke-width: 3.8;
